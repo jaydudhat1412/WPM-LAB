@@ -1,0 +1,2664 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WPM LAB</title>
+<meta name="tp-server" content="off">
+<meta name="description" content="WPM LAB - Free typing practice: timed tests, a climbing race against bots, live online races, daily goals and progress tracking.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  // If the Tailwind CDN is unreachable the page still works, just unstyled.
+  if (window.tailwind) tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          bg: 'var(--bg)',
+          surface: 'var(--surface)',
+          surface2: 'var(--surface-2)',
+          border: 'var(--border)',
+          ink: 'var(--ink)',
+          muted: 'var(--muted)',
+          accent: 'var(--accent)',
+        },
+        fontFamily: {
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  /* ---------- Theme tokens ---------- */
+  :root {
+    --bg: #FBFAF7;
+    --surface: #FFFFFF;
+    --surface-2: #F2F0EA;
+    --border: #E3E0D7;
+    --ink: #1C1F24;
+    --muted: #68707C;
+    --accent: #F5B83D;
+    --accent-ink: #20140A;
+    --accent-text: #92540A;
+    --good: #0F8F7A;
+    --bad: #C8392F;
+    --focus: #2563EB;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0F1419;
+      --surface: #171E26;
+      --surface-2: #1C242E;
+      --border: #232E3A;
+      --ink: #E6EDF3;
+      --muted: #8493A3;
+      --accent: #F5B83D;
+      --accent-ink: #20140A;
+      --accent-text: #F5B83D;
+      --good: #5CC8B8;
+      --bad: #FF7B7B;
+      --focus: #5CA8F5;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0F1419;
+    --surface: #171E26;
+    --surface-2: #1C242E;
+    --border: #232E3A;
+    --ink: #E6EDF3;
+    --muted: #8493A3;
+    --accent: #F5B83D;
+    --accent-ink: #20140A;
+    --accent-text: #F5B83D;
+    --good: #5CC8B8;
+    --bad: #FF7B7B;
+    --focus: #5CA8F5;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { overflow-x: hidden; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+
+  a, button, input, select { font-family: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.55; }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  kbd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  /* ---------- Pills, chips, buttons ---------- */
+  .pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; min-width: 52px; padding: 0 16px; border-radius: 10px;
+    font-size: 14px; font-weight: 500; border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink);
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 100ms ease;
+    white-space: nowrap;
+  }
+  .pill:active { transform: scale(0.97); }
+  .nav-pill { min-height: 40px; min-width: auto; padding: 0 14px; }
+  .pill-sm { min-height: 40px; min-width: auto; padding: 0 12px; }
+  .pill-active {
+    background: var(--accent); border-color: var(--accent);
+    color: var(--accent-ink); font-weight: 700;
+  }
+  .pill small { font-size: 11px; opacity: 0.75; margin-left: 6px; font-weight: 500; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 0 14px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    font-size: 14px; font-weight: 500; white-space: nowrap;
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+  .chip .box {
+    width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid currentColor;
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+  }
+  .chip[aria-pressed="true"] {
+    border-color: var(--accent); color: var(--accent-text); font-weight: 600;
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  }
+  .chip[aria-pressed="true"] .box::after {
+    content: ''; width: 8px; height: 8px; border-radius: 2px; background: currentColor;
+  }
+
+  .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink);
+    transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .icon-sm { width: 40px; height: 40px; }
+  .icon-btn:hover { border-color: var(--accent); }
+  .icon-btn[aria-pressed="true"] { color: var(--accent-text); border-color: var(--accent); }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 0 24px; border-radius: 10px; font-size: 15px; font-weight: 700;
+    background: var(--accent); color: var(--accent-ink);
+    transition: filter 150ms ease, transform 100ms ease;
+  }
+  .btn-primary:hover { filter: brightness(1.05); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 0 24px; border-radius: 10px; font-size: 15px; font-weight: 600;
+    background: transparent; color: var(--ink); border: 1px solid var(--border);
+    transition: border-color 150ms ease, background 150ms ease;
+  }
+  .btn-secondary:hover { border-color: var(--accent); background: var(--surface); }
+
+  .field {
+    width: 100%; min-height: 44px; padding: 0 14px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 15px;
+  }
+  .field::placeholder { color: var(--muted); }
+
+  /* ---------- Stat tiles ---------- */
+  .stat-tile {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 16px;
+  }
+  .stat-label {
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+  }
+  .stat-value {
+    font-family: 'JetBrains Mono', monospace; font-weight: 600;
+    line-height: 1.15; margin-top: 4px; font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Typing card (used by practice, race and online) ---------- */
+  .typing-card {
+    position: relative;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+  }
+  /* The viewport is exactly 3 text lines tall so no line is ever cut in half. */
+  .typing-viewport {
+    overflow: hidden;
+    font-size: clamp(1.05rem, 0.85vw + 0.75rem, 1.45rem);
+    line-height: 1.95;
+    height: calc(1.95em * 3);
+  }
+  .typing-text {
+    position: relative;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1em;
+    letter-spacing: 0.01em;
+    color: var(--muted);
+    margin: 0;
+  }
+  .ch { transition: color 80ms ease; }
+  .ch.correct { color: var(--ink); }
+  .ch.incorrect { color: var(--bad); background: color-mix(in srgb, var(--bad) 16%, transparent); border-radius: 2px; }
+  .caret {
+    position: absolute; top: 0; left: 0; width: 2px; border-radius: 2px;
+    background: var(--accent);
+    transition: transform 100ms ease, height 100ms ease, opacity 150ms ease;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.25; } }
+  .start-hint {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    text-align: center; font-size: 14px; color: var(--muted);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    border-radius: 20px; transition: opacity 150ms ease;
+  }
+
+  /* ---------- Views ---------- */
+  .view { opacity: 0; transform: translateY(6px); transition: opacity 220ms ease, transform 220ms ease; }
+  .view.view-visible { opacity: 1; transform: none; }
+  .view.hidden { display: none; }
+
+  /* ---------- Misc ---------- */
+  .progress-track { background: var(--border); }
+  .progress-fill { background: var(--accent); transition: width 120ms ease; }
+
+  table.history-table { border-collapse: collapse; }
+  table.history-table td, table.history-table th { white-space: nowrap; }
+
+  @keyframes pop {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+
+  .pb-banner {
+    display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px;
+    background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+    border: 1px solid var(--accent); animation: pop 420ms cubic-bezier(.2,1.4,.4,1);
+  }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; z-index: 50;
+    transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 12px;
+    background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 600;
+    transition: opacity 200ms ease, transform 200ms ease;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- Cliff / lanes ---------- */
+  .cliff {
+    position: relative; overflow: hidden;
+    background: linear-gradient(to top,
+      color-mix(in srgb, var(--surface) 92%, #854d0e 8%) 0%,
+      color-mix(in srgb, var(--surface) 93%, #475569 7%) 45%,
+      color-mix(in srgb, var(--surface) 88%, #0284c7 12%) 82%,
+      color-mix(in srgb, var(--accent) 18%, var(--surface)) 100%
+    );
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 22px 14px 14px 50px;
+    --lane-h: clamp(210px, 32vh, 290px);
+    --tok: 38px;
+    box-shadow: inset 0 2px 14px color-mix(in srgb, var(--ink) 4%, transparent);
+  }
+  .cliff-altitude-ruler {
+    position: absolute; left: 8px; top: 22px; height: var(--lane-h); width: 38px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    pointer-events: none; z-index: 3;
+    font-size: 9px; font-weight: 700; color: var(--muted);
+    border-right: 1px dashed color-mix(in srgb, var(--border) 80%, transparent);
+    padding-right: 4px;
+    user-select: none;
+  }
+  .ruler-mark { display: flex; align-items: center; white-space: nowrap; line-height: 1; }
+  .ruler-mark span { font-size: 9px; opacity: 0.85; }
+  .ruler-mark.mark-100 span { color: var(--accent-text); font-weight: 800; opacity: 1; }
+  .cliff-grid { display: grid; gap: 0 8px; position: relative; z-index: 2; }
+  .lane-col { min-width: 0; }
+  .lane {
+    position: relative; height: var(--lane-h); border-radius: 12px;
+    background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(25% - 1px),
+      color-mix(in srgb, var(--border) 60%, transparent) calc(25% - 1px),
+      color-mix(in srgb, var(--border) 60%, transparent) 25%);
+    border: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+    box-shadow: inset 0 0 12px color-mix(in srgb, var(--ink) 3%, transparent);
+  }
+  .lane::before {
+    content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px;
+    background: repeating-linear-gradient(to bottom, var(--border) 0 6px, transparent 6px 12px);
+  }
+  .summit {
+    position: absolute; top: 0; left: -1px; right: -1px; height: 5px; border-radius: 3px 3px 0 0;
+    background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #ffffff));
+    box-shadow: 0 0 10px var(--accent);
+  }
+  .climber {
+    position: absolute; left: 50%; bottom: 0; z-index: 2;
+    width: var(--tok); height: var(--tok); margin-left: calc(var(--tok) / -2);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+    background: var(--surface-2); color: var(--ink); border: 2px solid var(--c, var(--muted));
+    transform: translateY(calc(var(--p, 0) * (var(--lane-h) - var(--tok)) * -1));
+    transition: transform 140ms linear;
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+  .cliff.instant .climber { transition: none; }
+  .climber.bot { border-style: dashed; }
+  .climber.you {
+    background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+    font-weight: 800;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  .climber.you.surge {
+    box-shadow: 0 0 20px var(--accent), 0 0 35px var(--accent-text);
+  }
+  .climber .crown {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    font-size: 13px; line-height: 1; pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));
+    animation: crownFloat 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes crownFloat {
+    0% { transform: translateX(-50%) translateY(0); }
+    100% { transform: translateX(-50%) translateY(-3px) scale(1.08); }
+  }
+  @keyframes slip {
+    0%, 100% { transform: translateY(calc(var(--p, 0) * (var(--lane-h) - var(--tok)) * -1)); }
+    25% { transform: translateY(calc(var(--p, 0) * (var(--lane-h) - var(--tok)) * -1)) translateX(-4px); }
+    75% { transform: translateY(calc(var(--p, 0) * (var(--lane-h) - var(--tok)) * -1)) translateX(4px); }
+  }
+  .climber.slip { animation: slip 320ms ease; }
+  .typing-card.has-error {
+    border-color: color-mix(in srgb, var(--bad) 65%, var(--border)) !important;
+    box-shadow: 0 0 14px color-mix(in srgb, var(--bad) 25%, transparent) !important;
+  }
+  .summit-banner {
+    position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    animation: pop 380ms cubic-bezier(.2,1.2,.4,1); text-align: center; padding: 20px;
+    border-radius: 18px; backdrop-filter: blur(4px);
+  }
+  .climber .badge {
+    position: absolute; top: -10px; right: -10px; min-width: 22px; height: 22px; padding: 0 5px;
+    border-radius: 11px; display: flex; align-items: center; justify-content: center;
+    background: var(--ink); color: var(--bg); font-size: 10px; font-weight: 800;
+    animation: pop 300ms cubic-bezier(.2,1.4,.4,1);
+  }
+  .lane-col.left { opacity: 0.45; }
+  .lane-name {
+    margin-top: 8px; text-align: center; font-size: 12px; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .lane-sub {
+    text-align: center; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .countdown {
+    position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    font-family: 'JetBrains Mono', monospace; font-weight: 800;
+    font-size: clamp(56px, 12vw, 96px); color: var(--accent-text);
+  }
+  .countdown span { animation: pop 450ms cubic-bezier(.2,1.2,.4,1); }
+  .countdown.hidden { display: none; }
+
+  /* ---------- Standings / seats ---------- */
+  .standing {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; gap: 12px; align-items: center;
+    padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+  }
+  .standing.you { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+  .place-dot {
+    width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; background: var(--surface-2); color: var(--ink); border: 1px solid var(--border);
+  }
+  .place-dot.first { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .tag {
+    display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; font-size: 10px; font-weight: 700;
+    letter-spacing: 0.04em; text-transform: uppercase; border: 1px solid var(--border); color: var(--muted);
+    vertical-align: middle;
+  }
+  .seat {
+    display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface);
+  }
+  .seat.empty { border-style: dashed; color: var(--muted); background: transparent; }
+  .seat.you { border-color: var(--accent); }
+
+  .week-dot {
+    width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; border: 2px solid var(--border); color: var(--muted); background: var(--surface);
+  }
+  .week-dot.met { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .week-dot.part { border-color: var(--accent); color: var(--accent-text); }
+  .week-dot.today { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  @media (max-width: 479px) {
+    .nav-pill { padding: 0 9px; font-size: 13px; }
+    .icon-sm { width: 38px; height: 38px; }
+    .cliff { padding: 16px 6px 10px 42px; --tok: 30px; }
+    .cliff-altitude-ruler { left: 4px; width: 34px; font-size: 8px; }
+    .cliff-grid { gap: 0 4px; }
+    .lane-name { font-size: 11px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<div aria-live="polite" class="sr-only" id="sr-status"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============ NAV ============ -->
+<nav class="w-full border-b" style="border-color: var(--border)">
+  <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+    <div class="flex items-center gap-2.5">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6-11 4 7 3-4 5 8z"/></svg>
+      <span class="font-extrabold text-lg tracking-tight">WPM LAB</span>
+    </div>
+    <div class="flex items-center gap-1.5 w-full sm:w-auto justify-between sm:justify-end">
+      <div class="flex items-center gap-1.5">
+        <a href="#" data-nav-view="test" class="pill nav-pill" aria-current="page">Practice</a>
+        <a href="#" data-nav-view="race" class="pill nav-pill">Race</a>
+        <a href="#" data-nav-view="online" class="pill nav-pill">Online</a>
+        <a href="#" data-nav-view="history" class="pill nav-pill">History</a>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="sound-toggle" class="icon-btn icon-sm" aria-label="Sound effects" aria-pressed="false" title="Sound effects" type="button">
+          <svg id="icon-sound-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
+          <svg id="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="hidden"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        </button>
+        <button id="theme-toggle" class="icon-btn icon-sm" aria-label="Toggle light and dark theme" type="button">
+          <svg id="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="hidden"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:py-8">
+
+  <!-- ============ PRACTICE VIEW ============ -->
+  <section id="view-test" class="view">
+
+    <!-- daily goal + streak -->
+    <div id="goal-card" class="stat-tile mb-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div class="flex items-center gap-3">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.4 1 2 2 2-.5-3 0-6 1-8z"/></svg>
+        <div>
+          <div class="stat-label">Daily streak</div>
+          <div id="goal-streak" class="stat-value text-xl">0 days</div>
+        </div>
+      </div>
+      <div class="flex-1 min-w-[180px]">
+        <div class="flex justify-between items-baseline text-xs mb-1.5">
+          <span class="stat-label">Today's goal</span>
+          <span id="goal-text" class="font-mono" style="color:var(--muted)">0 / 5 min</span>
+        </div>
+        <div class="h-2 rounded-full overflow-hidden progress-track"><div id="goal-bar" class="h-full progress-fill" style="width:0%"></div></div>
+      </div>
+      <div id="goal-week" class="flex gap-1.5" role="img" aria-label="Last 7 days"></div>
+      <label class="text-xs flex items-center gap-2" style="color:var(--muted)">Goal
+        <select id="goal-select" class="field" style="width:auto; min-height:40px; padding:0 10px">
+          <option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <div role="group" aria-label="Test duration" id="duration-pills" class="flex gap-2">
+        <button type="button" class="pill" data-duration="15" aria-pressed="false">15s</button>
+        <button type="button" class="pill" data-duration="30" aria-pressed="false">30s</button>
+        <button type="button" class="pill pill-active" data-duration="60" aria-pressed="true">60s</button>
+        <button type="button" class="pill" data-duration="120" aria-pressed="false">120s</button>
+      </div>
+      <div class="flex flex-wrap gap-2 items-center">
+        <div role="group" aria-label="Difficulty" id="difficulty-pills" class="flex gap-2">
+          <button type="button" class="pill" data-difficulty="easy" aria-pressed="false">Easy</button>
+          <button type="button" class="pill pill-active" data-difficulty="medium" aria-pressed="true">Medium</button>
+          <button type="button" class="pill" data-difficulty="hard" aria-pressed="false">Hard</button>
+        </div>
+        <button type="button" id="new-text-btn" class="pill" style="min-width:auto">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mr-1.5"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>
+          New text
+        </button>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div role="group" aria-label="Text add-ons" id="addon-chips" class="flex flex-wrap gap-2">
+        <button type="button" class="chip" data-addon="caps" aria-pressed="false"><span class="box"></span>Capitals</button>
+        <button type="button" class="chip" data-addon="nums" aria-pressed="false"><span class="box"></span>Numbers</button>
+        <button type="button" class="chip" data-addon="punct" aria-pressed="false"><span class="box"></span>Punctuation</button>
+      </div>
+      <div id="pb-badge" class="text-sm flex items-center gap-2" style="color:var(--muted)"></div>
+    </div>
+
+    <div id="stats-row" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+      <div class="stat-tile">
+        <div class="stat-label">Time left</div>
+        <div id="stat-time" class="stat-value text-2xl sm:text-3xl" style="color:var(--accent-text)">1:00</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">WPM</div>
+        <div id="stat-wpm" class="stat-value text-2xl sm:text-3xl">0</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Accuracy</div>
+        <div id="stat-accuracy" class="stat-value text-2xl sm:text-3xl">100%</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Mistakes</div>
+        <div id="stat-mistakes" class="stat-value text-2xl sm:text-3xl" style="color:var(--bad)">0</div>
+      </div>
+    </div>
+
+    <div id="typing-card" class="typing-card p-5 sm:p-8 select-none">
+      <div id="typing-viewport" class="typing-viewport relative">
+        <div id="typing-text" class="typing-text"></div>
+        <div id="caret" class="caret"></div>
+      </div>
+      <div id="start-hint" class="start-hint">Click here or just start typing to begin</div>
+    </div>
+    <label for="hidden-input" class="sr-only">Type the paragraph shown above</label>
+    <input id="hidden-input" class="sr-only" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" aria-label="Typing input">
+
+    <div class="mt-4">
+      <div class="h-1.5 rounded-full overflow-hidden progress-track">
+        <div id="progress-bar" class="h-full progress-fill" style="width:0%"></div>
+      </div>
+      <div class="flex flex-wrap justify-between items-center gap-2 mt-3 text-xs" style="color:var(--muted)">
+        <div class="flex items-center gap-1.5"><kbd>Tab</kbd><span>restart</span><span class="mx-1">·</span><kbd>Esc</kbd><span>reset</span></div>
+        <div>Click the text to focus, then just type</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRACTICE RESULTS ============ -->
+  <section id="view-results" class="view hidden">
+    <div class="mb-5">
+      <h1 class="text-2xl font-extrabold">Test complete</h1>
+      <p id="res-subtitle" class="text-sm mt-1" style="color:var(--muted)">60 seconds · Medium</p>
+    </div>
+
+    <div id="res-pb" class="pb-banner mb-4 hidden" role="status">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>
+      <div>
+        <div id="res-pb-title" class="font-extrabold">New personal best!</div>
+        <div id="res-pb-sub" class="text-sm" style="color:var(--muted)"></div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-4 mb-4">
+      <div class="flex-1 min-w-[220px] flex flex-col gap-4">
+        <div class="stat-tile flex-1">
+          <div class="stat-label">WPM</div>
+          <div id="res-wpm" class="stat-value" style="font-size:3.2rem; color:var(--accent-text)">0</div>
+          <div class="text-xs mt-1" style="color:var(--muted)">words per minute</div>
+        </div>
+        <div class="stat-tile flex-1">
+          <div class="stat-label">Accuracy</div>
+          <div id="res-accuracy" class="stat-value" style="font-size:3.2rem; color:var(--good)">0%</div>
+          <div class="text-xs mt-1" style="color:var(--muted)">of all keystrokes</div>
+        </div>
+      </div>
+      <div class="flex-[2] min-w-[300px] stat-tile">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+          <div class="font-semibold text-sm">Speed over time</div>
+        </div>
+        <div id="res-chart"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+      <div class="stat-tile"><div class="stat-label">Raw WPM</div><div id="res-raw" class="stat-value text-xl">0</div></div>
+      <div class="stat-tile"><div class="stat-label">Consistency</div><div id="res-consistency" class="stat-value text-xl">—</div></div>
+      <div class="stat-tile"><div class="stat-label">Mistakes</div><div id="res-mistakes" class="stat-value text-xl" style="color:var(--bad)">0</div></div>
+      <div class="stat-tile"><div class="stat-label">Time</div><div id="res-time" class="stat-value text-xl">0s</div></div>
+    </div>
+
+    <p id="res-goal-line" class="text-sm mb-6" style="color:var(--muted)"></p>
+
+    <div class="flex flex-wrap gap-3">
+      <button type="button" id="res-try-again" class="btn-primary">Try again</button>
+      <button type="button" id="res-new-text" class="btn-secondary">Next paragraph</button>
+      <a href="#" data-nav-view="history" class="btn-secondary">View history</a>
+    </div>
+  </section>
+
+  <!-- ============ BOT RACE VIEW ============ -->
+  <section id="view-race" class="view hidden">
+
+    <div id="race-setup">
+      <h1 class="text-2xl font-extrabold">Race the bots</h1>
+      <p class="text-sm mt-1 mb-5" style="color:var(--muted)">Climb to the summit before four bots do. Type the passage exactly — a mistake holds you back until you fix it.</p>
+
+      <div class="stat-tile mb-3">
+        <div class="stat-label mb-2">Bot speed</div>
+        <div id="race-speed-pills" role="group" aria-label="Bot speed" class="flex flex-wrap gap-2">
+          <button type="button" class="pill" data-speed="relaxed" aria-pressed="false">Relaxed</button>
+          <button type="button" class="pill pill-active" data-speed="even" aria-pressed="true">Even match</button>
+          <button type="button" class="pill" data-speed="fierce" aria-pressed="false">Fierce</button>
+        </div>
+        <p id="race-speed-note" class="text-xs mt-2" style="color:var(--muted)"></p>
+      </div>
+      <div class="stat-tile mb-5">
+        <div class="stat-label mb-2">Mountain altitude & climb distance</div>
+        <div id="race-length-pills" role="group" aria-label="Mountain altitude and climb distance" class="flex flex-wrap gap-2">
+          <button type="button" class="pill" data-meters="250" data-words="60" aria-pressed="false">Short<small>250m Sprint</small></button>
+          <button type="button" class="pill pill-active" data-meters="500" data-words="120" aria-pressed="true">Medium<small>500m Ascent</small></button>
+          <button type="button" class="pill" data-meters="1000" data-words="250" aria-pressed="false">Long<small>1000m Summit</small></button>
+        </div>
+      </div>
+      <button type="button" id="race-start-btn" class="btn-primary">Start race</button>
+    </div>
+
+    <div id="race-arena" class="hidden">
+      <div class="flex items-center justify-between text-xs font-semibold mb-2 px-1" style="color:var(--muted)">
+        <div id="race-battle-status" class="flex items-center gap-1.5 font-bold" style="color:var(--ink)">🏁 Ready to climb</div>
+        <div id="race-streak" class="hidden font-mono px-2 py-0.5 rounded-full" style="background:color-mix(in srgb, var(--accent) 15%, var(--surface)); color:var(--accent-text)">⚡ 0 streak</div>
+      </div>
+      <div class="cliff mb-4">
+        <div id="race-altitude-ruler" class="cliff-altitude-ruler" aria-hidden="true"></div>
+        <div id="race-lanes"></div>
+        <div id="race-countdown" class="countdown hidden" aria-hidden="true"><span>3</span></div>
+        <div id="race-summit-banner" class="summit-banner hidden" aria-hidden="true">
+          <div class="text-4xl mb-1">🏔️</div>
+          <div id="race-summit-title" class="text-xl font-extrabold" style="color:var(--accent-text)">Summit Conquered!</div>
+          <div id="race-summit-sub" class="text-sm font-semibold mt-1" style="color:var(--ink)"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-3 mb-4">
+        <div class="stat-tile"><div class="stat-label">WPM</div><div id="race-wpm" class="stat-value text-2xl">0</div></div>
+        <div class="stat-tile"><div class="stat-label">Accuracy</div><div id="race-acc" class="stat-value text-2xl">100%</div></div>
+        <div class="stat-tile"><div class="stat-label">Altitude</div><div id="race-prog" class="stat-value text-2xl" style="color:var(--accent-text)">0m</div></div>
+      </div>
+      <div id="race-card" class="typing-card p-5 sm:p-8 select-none">
+      <div id="race-viewport" class="typing-viewport relative">
+        <div id="race-text" class="typing-text"></div>
+        <div id="race-caret" class="caret"></div>
+      </div>
+    </div>
+    <label for="race-input" class="sr-only">Type the paragraph shown above</label>
+    <input id="race-input" class="sr-only" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" aria-label="Typing input">
+      <div class="flex flex-wrap justify-between items-center gap-2 mt-4 text-xs" style="color:var(--muted)">
+        <div class="flex items-center gap-1.5"><kbd>Esc</kbd><span>quit race</span></div>
+        <button type="button" id="race-quit-btn" class="pill pill-sm">Quit race</button>
+      </div>
+    </div>
+
+    <div id="race-results" class="hidden">
+      <div class="mb-5">
+        <h1 id="race-res-title" class="text-2xl font-extrabold">You came 1st</h1>
+        <p id="race-res-sub" class="text-sm mt-1" style="color:var(--muted)"></p>
+      </div>
+      <div class="grid grid-cols-3 gap-3 mb-4">
+        <div class="stat-tile"><div class="stat-label">WPM</div><div id="race-res-wpm" class="stat-value text-2xl" style="color:var(--accent-text)">0</div></div>
+        <div class="stat-tile"><div class="stat-label">Accuracy</div><div id="race-res-acc" class="stat-value text-2xl" style="color:var(--good)">0%</div></div>
+        <div class="stat-tile"><div class="stat-label">Time</div><div id="race-res-time" class="stat-value text-2xl">0s</div></div>
+      </div>
+      <div id="race-standings" class="flex flex-col gap-2 mb-6"></div>
+      <div class="flex flex-wrap gap-3">
+        <button type="button" id="race-again-btn" class="btn-primary">Race again</button>
+        <button type="button" id="race-settings-btn" class="btn-secondary">Change settings</button>
+        <a href="#" data-nav-view="history" class="btn-secondary">View history</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ONLINE VIEW ============ -->
+  <section id="view-online" class="view hidden">
+
+    <div id="on-connect">
+      <h1 class="text-2xl font-extrabold">Race online</h1>
+      <p class="text-sm mt-1 mb-5" style="color:var(--muted)">Race up to five real people at the same time. Everyone types the same passage; first to the summit wins.</p>
+
+      <div id="on-error" class="hidden mb-4 p-4 rounded-xl text-sm" role="alert" style="border:1px solid var(--bad); color:var(--ink); background: color-mix(in srgb, var(--bad) 10%, var(--surface))"></div>
+
+      <div class="stat-tile mb-3">
+        <label class="stat-label" for="on-name">Your name</label>
+        <input id="on-name" class="field mt-2" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Guest123">
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-3 mb-3">
+        <button type="button" id="on-quick" class="btn-primary">Quick race</button>
+        <button type="button" id="on-create" class="btn-secondary">Create private room</button>
+        <div class="flex gap-2">
+          <input id="on-code" class="field font-mono" style="text-transform:uppercase; letter-spacing:0.15em" maxlength="4" autocomplete="off" spellcheck="false" placeholder="CODE" aria-label="Room code">
+          <button type="button" id="on-join" class="btn-secondary" style="padding:0 18px">Join</button>
+        </div>
+      </div>
+
+      <details class="stat-tile">
+        <summary class="cursor-pointer text-sm font-semibold">Server settings</summary>
+        <label for="on-server" class="stat-label block mt-3">Server URL</label>
+        <input id="on-server" class="field mt-2 font-mono" style="font-size:13px" autocomplete="off" spellcheck="false">
+        <p class="text-xs mt-2" style="color:var(--muted)">Online races need the Python server running (<span class="font-mono">python main.py</span>). When you open the site through that server, this fills itself in.</p>
+      </details>
+    </div>
+
+    <div id="on-lobby" class="hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h1 id="on-lobby-title" class="text-2xl font-extrabold">Lobby</h1>
+          <p id="on-lobby-status" class="text-sm mt-1" style="color:var(--muted)"></p>
+        </div>
+        <div id="on-code-box" class="flex items-center gap-3 stat-tile" style="padding:8px 8px 8px 16px">
+          <div>
+            <div class="stat-label">Room code</div>
+            <div id="on-room-code" class="font-mono font-extrabold text-2xl" style="color:var(--accent-text); letter-spacing:0.12em">----</div>
+          </div>
+          <button type="button" id="on-copy" class="pill pill-sm">Copy</button>
+        </div>
+      </div>
+      <div id="on-seats" class="flex flex-col gap-2 mb-5"></div>
+      <div class="flex flex-wrap gap-3">
+        <button type="button" id="on-start" class="btn-primary">Start race</button>
+        <button type="button" id="on-leave" class="btn-secondary">Leave room</button>
+      </div>
+    </div>
+
+    <div id="on-arena" class="hidden">
+      <div class="cliff mb-4">
+        <div id="on-lanes"></div>
+        <div id="on-countdown" class="countdown hidden" aria-hidden="true"><span>3</span></div>
+      </div>
+      <div class="grid grid-cols-3 gap-3 mb-4">
+        <div class="stat-tile"><div class="stat-label">WPM</div><div id="on-wpm" class="stat-value text-2xl">0</div></div>
+        <div class="stat-tile"><div class="stat-label">Accuracy</div><div id="on-acc" class="stat-value text-2xl">100%</div></div>
+        <div class="stat-tile"><div class="stat-label">Climbed</div><div id="on-prog" class="stat-value text-2xl" style="color:var(--accent-text)">0%</div></div>
+      </div>
+      <div id="online-card" class="typing-card p-5 sm:p-8 select-none">
+      <div id="online-viewport" class="typing-viewport relative">
+        <div id="online-text" class="typing-text"></div>
+        <div id="online-caret" class="caret"></div>
+      </div>
+    </div>
+    <label for="online-input" class="sr-only">Type the paragraph shown above</label>
+    <input id="online-input" class="sr-only" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" aria-label="Typing input">
+      <div class="flex flex-wrap justify-between items-center gap-2 mt-4 text-xs" style="color:var(--muted)">
+        <div id="on-arena-note">Fix mistakes to keep climbing</div>
+        <button type="button" id="on-arena-leave" class="pill pill-sm">Leave race</button>
+      </div>
+    </div>
+
+    <div id="on-results" class="hidden">
+      <div class="mb-5">
+        <h1 id="on-res-title" class="text-2xl font-extrabold">Results</h1>
+        <p id="on-res-sub" class="text-sm mt-1" style="color:var(--muted)"></p>
+      </div>
+      <div id="on-standings" class="flex flex-col gap-2 mb-6"></div>
+      <div class="flex flex-wrap gap-3">
+        <button type="button" id="on-again" class="btn-primary">Race again</button>
+        <button type="button" id="on-res-leave" class="btn-secondary">Leave room</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY VIEW ============ -->
+  <section id="view-history" class="view hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="text-2xl font-extrabold">Your progress</h1>
+        <p class="text-sm mt-1" style="color:var(--muted)">Saved in this browser only</p>
+      </div>
+      <button type="button" id="clear-history-btn" class="btn-secondary text-sm" style="min-height:40px; padding:0 16px;">Clear history</button>
+    </div>
+
+    <div id="history-empty" class="stat-tile text-center py-14 px-6">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-3" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+      <p class="font-semibold mb-1">No tests yet</p>
+      <p class="text-sm mb-4" style="color:var(--muted)">Finish a practice test or a race and it'll show up here.</p>
+      <a href="#" data-nav-view="test" class="btn-primary inline-flex">Start a test</a>
+    </div>
+
+    <div id="history-content" class="hidden">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+        <div class="stat-tile"><div class="stat-label">Tests taken</div><div id="hist-count" class="stat-value text-xl">0</div></div>
+        <div class="stat-tile"><div class="stat-label">Best WPM</div><div id="hist-best" class="stat-value text-xl" style="color:var(--accent-text)">0</div></div>
+        <div class="stat-tile"><div class="stat-label">Average WPM</div><div id="hist-avg-wpm" class="stat-value text-xl">0</div></div>
+        <div class="stat-tile"><div class="stat-label">Average accuracy</div><div id="hist-avg-acc" class="stat-value text-xl" style="color:var(--good)">0%</div></div>
+      </div>
+
+      <div class="stat-tile mb-4">
+        <div class="font-semibold text-sm mb-2">WPM — recent tests</div>
+        <div id="history-chart"></div>
+      </div>
+
+      <div class="stat-tile overflow-x-auto">
+        <table class="history-table w-full text-sm min-w-[520px]">
+          <thead>
+            <tr>
+              <th class="text-left py-2.5 px-3 text-xs font-semibold tracking-wider uppercase" style="color:var(--muted)">Date</th>
+              <th class="text-left py-2.5 px-3 text-xs font-semibold tracking-wider uppercase" style="color:var(--muted)">Mode</th>
+              <th class="text-right py-2.5 px-3 text-xs font-semibold tracking-wider uppercase" style="color:var(--muted)">WPM</th>
+              <th class="text-right py-2.5 px-3 text-xs font-semibold tracking-wider uppercase" style="color:var(--muted)">Accuracy</th>
+              <th class="text-right py-2.5 px-3 text-xs font-semibold tracking-wider uppercase" style="color:var(--muted)">Mistakes</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="text-center text-xs py-6 px-4" style="color: var(--muted)">
+  Built with HTML, Tailwind CSS and JavaScript. Online races use a small Python server. Your history stays in this browser.
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var WORDS = {
+    easy: [
+      "the", "and", "you", "that", "was", "for", "are", "with", "his", "they", "this", "have",
+      "from", "one", "had", "word", "but", "not", "what", "all", "were", "when", "your", "can",
+      "said", "there", "use", "each", "which", "she", "how", "their", "will", "other", "about",
+      "out", "many", "then", "them", "these", "some", "her", "would", "make", "like", "him",
+      "into", "time", "has", "look", "two", "more", "write", "see", "number", "way", "could",
+      "people", "my", "than", "first", "water", "been", "call", "who", "oil", "its", "now", "find",
+      "long", "down", "day", "did", "get", "come", "made", "may", "part", "over", "new", "sound",
+      "take", "only", "little", "work", "know", "place", "year", "live", "me", "back", "give",
+      "most", "very", "after", "thing", "our", "just", "name", "good", "man", "think", "say",
+      "great", "where", "help", "through", "much", "before", "line", "right", "too", "mean", "old",
+      "any", "same", "tell", "boy", "follow", "came", "want", "show", "also", "around", "form",
+      "three", "small", "set", "put", "end", "does", "another", "well", "large", "must", "big",
+      "even", "such", "because", "turn", "here", "why", "ask", "went", "men", "read", "need",
+      "land", "different", "home", "us", "move", "try", "kind", "hand", "picture", "again",
+      "change", "off", "play", "spell", "air", "away", "animal", "house", "point", "page",
+      "letter", "mother", "answer", "found", "study", "still", "learn", "should", "world", "high",
+      "every", "near", "add", "food", "between", "own", "below", "country", "plant", "last",
+      "school", "father", "keep", "tree", "never", "start", "city", "earth", "eye", "light",
+      "thought", "head", "under", "story", "saw", "left", "few", "while", "along", "might",
+      "close", "something", "seem", "next", "hard", "open", "example", "begin", "life", "always",
+      "those", "both", "paper", "together", "got", "group", "often", "run", "important", "until",
+      "children", "side", "feet", "car", "mile", "night", "walk", "white", "sea", "began", "grow",
+      "took", "river", "four", "carry", "state", "once", "book", "hear", "stop", "without",
+      "second", "late", "miss", "idea", "enough", "eat", "face", "watch", "far", "real", "almost",
+      "let", "above", "girl", "sometimes", "mountain", "cut", "young", "talk", "soon", "list",
+      "song", "being", "leave", "family"
+    ],
+    medium: [
+      "window", "garden", "morning", "evening", "kitchen", "library", "bridge", "forest", "river",
+      "mountain", "winter", "summer", "autumn", "spring", "planet", "market", "station", "village",
+      "castle", "island", "harbor", "ticket", "letter", "pocket", "mirror", "candle", "basket",
+      "blanket", "button", "pencil", "bottle", "camera", "silver", "golden", "purple", "orange",
+      "yellow", "simple", "gentle", "careful", "quiet", "sudden", "steady", "bright", "heavy",
+      "narrow", "shallow", "smooth", "rough", "ancient", "modern", "single", "double", "common",
+      "secret", "famous", "honest", "curious", "clever", "patient", "proper", "ready", "rapid",
+      "active", "alive", "alone", "angry", "anxious", "awake", "aware", "basic", "brave", "brief",
+      "broad", "busy", "calm", "certain", "cheap", "clean", "clear", "close", "cold", "cool",
+      "correct", "crazy", "crowded", "curved", "daily", "dark", "dead", "dear", "deep", "dirty",
+      "distant", "early", "empty", "equal", "exact", "fair", "false", "fancy", "final", "firm",
+      "fixed", "flat", "fluffy", "foreign", "formal", "fresh", "friendly", "funny", "general",
+      "giant", "global", "grand", "grateful", "happy", "hungry", "ideal", "junior", "known",
+      "later", "lazy", "legal", "likely", "lively", "local", "lonely", "loose", "loud", "lovely",
+      "lucky", "major", "mild", "mixed", "natural", "neat", "nervous", "noisy", "normal",
+      "obvious", "official", "pale", "plain", "pleasant", "polite", "popular", "pretty", "private",
+      "proud", "public", "quick", "rare", "ripe", "round", "royal", "safe", "salty", "scary",
+      "serious", "sharp", "shiny", "short", "silent", "silly", "slim", "slow", "smart", "soft",
+      "solid", "sorry", "sour", "special", "strange", "strict", "strong", "sunny", "sweet",
+      "thick", "thin", "tight", "tiny", "tough", "unique", "upper", "usual", "vast", "warm",
+      "weak", "whole", "wide", "wild", "wise", "carry", "listen", "travel", "borrow", "gather",
+      "follow", "create", "deliver", "explain", "imagine", "measure", "notice", "prepare",
+      "protect", "refuse", "remember", "return", "search", "select", "settle", "support", "teach",
+      "thank", "wander", "whisper", "wonder"
+    ],
+    hard: [
+      "extraordinary", "comfortable", "responsibility", "development", "environment",
+      "opportunity", "relationship", "understanding", "information", "experience", "performance",
+      "technology", "organization", "communication", "temperature", "imagination", "adventure",
+      "atmosphere", "boundary", "calculate", "celebrate", "challenge", "character", "collection",
+      "community", "complicated", "conclusion", "confidence", "consider", "construct",
+      "continuous", "convenient", "creative", "curiosity", "decision", "definite", "delicate",
+      "democracy", "departure", "determine", "difficult", "direction", "discipline", "discovery",
+      "distance", "education", "electric", "emergency", "encourage", "engineer", "enormous",
+      "entertain", "especially", "establish", "evidence", "exchange", "exciting", "executive",
+      "exercise", "expensive", "explanation", "familiar", "fantastic", "favorite", "financial",
+      "flexible", "foundation", "frequently", "generation", "generous", "government", "guarantee",
+      "guidance", "happiness", "historical", "hospital", "identify", "illustrate", "immediate",
+      "important", "improve", "incredible", "independent", "individual", "influence", "instrument",
+      "intelligence", "interesting", "introduce", "investigate", "knowledge", "landscape",
+      "language", "laboratory", "literature", "magnificent", "maintain", "material", "mechanical",
+      "memorable", "merchant", "mysterious", "necessary", "neighborhood", "objective", "observe",
+      "occasion", "ordinary", "original", "particular", "passenger", "peaceful", "personal",
+      "philosophy", "physical", "pleasure", "political", "possible", "powerful", "practical",
+      "precious", "pressure", "primary", "principle", "privilege", "probably", "professional",
+      "programming", "progress", "promise", "properly", "protection", "psychology", "quality",
+      "question", "reasonable", "recognize", "recommend", "reflection", "remarkable", "represent",
+      "reputation", "research", "resource", "response", "restaurant", "revolution", "scientific",
+      "secondary", "separate", "sequence", "significant", "situation", "solution", "specific",
+      "standard", "strategy", "structure", "successful", "sufficient", "surprising", "survival",
+      "sympathy", "telescope", "temporary", "tradition", "transport", "tremendous", "unexpected",
+      "universe", "valuable", "variety", "vegetable", "victory", "vocabulary", "workshop",
+      "yesterday"
+    ]
+  };
+
+
+
+  /* =========================================================
+     Small helpers
+  ========================================================= */
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  function formatClock(totalSeconds){
+    var m = Math.floor(totalSeconds / 60);
+    var s = Math.floor(totalSeconds % 60);
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function capitalize(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+  function ordinal(n){
+    var v = n % 100;
+    if (v >= 11 && v <= 13) return n + 'th';
+    return n + (['th','st','nd','rd'][n % 10] || 'th');
+  }
+  function randInt(a, b){ return a + Math.floor(Math.random() * (b - a + 1)); }
+  function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+  function lsGet(key, fallback){
+    try {
+      var raw = localStorage.getItem(key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch (e){ return fallback; }
+  }
+  function lsSet(key, value){
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e){}
+  }
+  function srSay(msg){ var s = $('sr-status'); if (s) s.textContent = msg; }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3200);
+  }
+
+  function setActivePill(container, activeBtn){
+    var buttons = container.querySelectorAll('button');
+    for (var i = 0; i < buttons.length; i++){
+      var b = buttons[i];
+      var isActive = b === activeBtn;
+      b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      b.classList.toggle('pill-active', isActive);
+    }
+  }
+
+  /* =========================================================
+     Settings (everything the user can choose, saved in the browser)
+  ========================================================= */
+  var SETTINGS_KEY = 'tp_settings_v2';
+  var Settings = (function(){
+    var DEFAULTS = {
+      duration: 60, difficulty: 'medium',
+      caps: false, nums: false, punct: false,
+      sound: false, goalMin: 5, name: '', server: ''
+    };
+    var data = {};
+    function sanitize(raw){
+      var o = {};
+      var r = (raw && typeof raw === 'object') ? raw : {};
+      o.duration   = [15, 30, 60, 120].indexOf(r.duration) !== -1 ? r.duration : DEFAULTS.duration;
+      o.difficulty = ['easy', 'medium', 'hard'].indexOf(r.difficulty) !== -1 ? r.difficulty : DEFAULTS.difficulty;
+      o.caps  = r.caps === true;
+      o.nums  = r.nums === true;
+      o.punct = r.punct === true;
+      o.sound = r.sound === true;
+      o.goalMin = [5, 10, 15, 30].indexOf(r.goalMin) !== -1 ? r.goalMin : DEFAULTS.goalMin;
+      o.name   = typeof r.name === 'string' ? r.name.slice(0, 14) : '';
+      o.server = typeof r.server === 'string' ? r.server.slice(0, 200) : '';
+      return o;
+    }
+    data = sanitize(lsGet(SETTINGS_KEY, null));
+    return {
+      get: function(k){ return data[k]; },
+      set: function(k, v){ data[k] = v; data = sanitize(data); lsSet(SETTINGS_KEY, data); }
+    };
+  })();
+
+  /* =========================================================
+     Daily goal + streak.  Practice time (any mode) is added up per day.
+     A day "counts" for the streak once its time reached the goal.
+  ========================================================= */
+  var DAYS_KEY = 'tp_days_v1';
+  var Days = (function(){
+    function key(d){
+      var m = d.getMonth() + 1, day = d.getDate();
+      return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+    }
+    function load(){
+      var o = lsGet(DAYS_KEY, {});
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    }
+    function daysAgo(n){
+      var d = new Date();
+      d.setHours(12, 0, 0, 0);      // noon: stays on the right date across daylight-saving changes
+      d.setDate(d.getDate() - n);
+      return d;
+    }
+    function entry(all, k){
+      var e = all[k];
+      if (!e || typeof e !== 'object') return { s: 0, t: 0, m: 0 };
+      return { s: Number(e.s) || 0, t: Number(e.t) || 0, m: e.m ? 1 : 0 };
+    }
+    return {
+      add: function(seconds){
+        var all = load();
+        var k = key(new Date());
+        var d = entry(all, k);
+        var wasMet = !!d.m;
+        d.s += Math.max(0, Math.round(seconds));
+        d.t += 1;
+        if (!d.m && d.s >= Settings.get('goalMin') * 60) d.m = 1;
+        all[k] = d;
+        var cutoff = key(daysAgo(400));
+        Object.keys(all).forEach(function(kk){ if (kk < cutoff) delete all[kk]; });
+        lsSet(DAYS_KEY, all);
+        return { justMet: !wasMet && !!d.m, streak: this.streak() };
+      },
+      today: function(){ return entry(load(), key(new Date())); },
+      streak: function(){
+        var all = load();
+        var n = 0, i = 0;
+        if (entry(all, key(daysAgo(0))).m){ n = 1; i = 1; }
+        else { i = 1; }           // today isn't finished yet: it doesn't break the streak
+        while (i < 400 && entry(all, key(daysAgo(i))).m){ n++; i++; }
+        return n;
+      },
+      week: function(){
+        var all = load(), out = [];
+        for (var i = 6; i >= 0; i--){
+          var d = daysAgo(i);
+          var e = entry(all, key(d));
+          out.push({ label: ['S','M','T','W','T','F','S'][d.getDay()], met: !!e.m, part: e.s > 0, today: i === 0 });
+        }
+        return out;
+      }
+    };
+  })();
+
+  /* =========================================================
+     Personal bests (one per duration + difficulty + add-on combination)
+  ========================================================= */
+  var PB_KEY = 'tp_pb_v1';
+  var PB = (function(){
+    function load(){
+      var o = lsGet(PB_KEY, {});
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    }
+    return {
+      key: function(duration, difficulty, addons){ return duration + '|' + difficulty + '|' + (addons || 'plain'); },
+      get: function(k){ return Number(load()[k]) || 0; },
+      submit: function(k, wpm){
+        var all = load();
+        var prev = Number(all[k]) || 0;
+        if (wpm > prev && wpm > 0){
+          all[k] = wpm;
+          lsSet(PB_KEY, all);
+          return { isNew: true, prev: prev };
+        }
+        return { isNew: false, prev: prev };
+      }
+    };
+  })();
+
+  /* =========================================================
+     Sound effects, synthesized in the browser (no audio files).
+     Off by default; only starts after the person turns it on.
+  ========================================================= */
+  var Sound = (function(){
+    var ctx = null;
+    function ensure(){
+      if (!Settings.get('sound')) return null;
+      try {
+        if (!ctx){
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+      } catch (e){ return null; }
+      return ctx;
+    }
+    function tone(freq, dur, type, vol, delay, slideTo){
+      var c = ensure();
+      if (!c) return;
+      var t0 = c.currentTime + (delay || 0);
+      var osc = c.createOscillator();
+      var g = c.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g); g.connect(c.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.02);
+    }
+    return {
+      prime: function(){ ensure(); },
+      error: function(){
+        if (!Settings.get('sound')) return;
+        // Distinct, punchy dual-tone error buzz
+        tone(220, 0.08, 'sawtooth', 0.14, 0, 140);
+        tone(150, 0.10, 'square', 0.09, 0.015, 95);
+      },
+      key: function(ok){
+        if (!Settings.get('sound')) return;
+        if (ok) tone(620 + Math.random() * 120, 0.035, 'triangle', 0.05);
+        else this.error();
+      },
+      beep: function(){ tone(440, 0.12, 'sine', 0.12); },
+      go: function(){ tone(880, 0.28, 'sine', 0.14); },
+      finish: function(){ tone(523, 0.14, 'sine', 0.12); tone(659, 0.14, 'sine', 0.12, 0.12); tone(784, 0.26, 'sine', 0.12, 0.24); },
+      pb: function(){ [523, 659, 784, 1047].forEach(function(f, i){ tone(f, 0.18, 'triangle', 0.13, i * 0.1); }); }
+    };
+  })();
+
+  /* =========================================================
+     Paragraph builder: random lowercase words by default.
+     Optional add-ons: capitals, numbers, punctuation, mixed.
+  ========================================================= */
+  function buildText(o){
+    var pool;
+    if (o.difficulty === 'mixed') pool = WORDS.easy.concat(WORDS.medium);
+    else pool = WORDS[o.difficulty] || WORDS.medium;
+    var out = [], length = 0, count = 0;
+    var last = '', beforeLast = '';
+    var selectedCount = (o.caps ? 1 : 0) + (o.nums ? 1 : 0) + (o.punct ? 1 : 0);
+    // When multiple add-ons are selected (e.g. Caps + Nums or all three), it naturally behaves like mixed!
+    var isMixed = selectedCount >= 2;
+    var hasCaps = !!o.caps;
+    var hasNums = !!o.nums;
+    var hasPunct = !!o.punct;
+    var capNext = hasCaps;
+    var sentenceLeft = randInt(5, 10);
+    var MIXED_ACRONYMS = ['API', 'HTTP', 'URL', 'CSS', 'HTML', 'JSON', 'SQL', 'SSH', 'TCP', 'IP', 'RAM', 'CPU', 'AI', 'OS'];
+    var MIXED_SYMBOLS = ['@', '#', '$', '%', '&', '*', '+', '=', '/', '_'];
+
+    function done(){ return o.words ? count >= o.words : length >= o.chars; }
+    while (!done()){
+      var base = pool[Math.floor(Math.random() * pool.length)];
+      if (base === last || base === beforeLast) continue;     // never repeat a word close together
+      beforeLast = last; last = base;
+      var w = base;
+
+      if (isMixed && Math.random() < 0.16){
+        var r = Math.random();
+        if (r < 0.28){
+          w = pick(MIXED_ACRONYMS);
+        } else if (r < 0.52){
+          var sym = pick(MIXED_SYMBOLS);
+          if (sym === '$' || sym === '#') w = sym + randInt(1, 999);
+          else if (sym === '%') w = randInt(1, 100) + '%';
+          else if (sym === '@') w = '@' + base;
+          else if (sym === '_') w = base + '_' + pick(pool).slice(0, 4);
+          else w = base + sym + randInt(1, 9);
+        } else if (r < 0.74){
+          w = pick(['v' + randInt(1, 5) + '.' + randInt(0, 9), String(randInt(10, 999)), String(randInt(1990, 2030))]);
+        } else {
+          w = pick(['"' + base + '"', '(' + base + ')', "'" + base + "'"]);
+        }
+      } else {
+        if (hasNums && Math.random() < 0.12){
+          w = String(Math.random() < 0.4 ? randInt(1, 99) : randInt(100, 9999));
+        } else if (hasCaps && (capNext || Math.random() < 0.14)){
+          w = capitalize(w);
+        }
+      }
+      capNext = false;
+      sentenceLeft--;
+      if (hasPunct){
+        if (sentenceLeft <= 0){
+          w += pick(['.', '.', '.', '?', '!']);
+          sentenceLeft = randInt(5, 10);
+          capNext = hasCaps;
+        } else if (Math.random() < 0.12){
+          w += Math.random() < 0.85 ? ',' : (Math.random() < 0.5 ? ';' : ':');
+        }
+      }
+      out.push(w);
+      length += w.length + 1;
+      count++;
+    }
+    var text = out.join(' ');
+    if (hasPunct && !/[.?!]$/.test(text)) text = text.replace(/[,;:]$/, '') + '.';
+    return text;
+  }
+
+  /* =========================================================
+     Typing engine, shared by Practice, Bot race and Online race.
+     It draws the text, colours letters, moves the caret, and counts keystrokes.
+     The mode on top decides what the timer / finish line means.
+  ========================================================= */
+  function createTyper(cfg){
+    var input = cfg.input, textEl = cfg.text, viewport = cfg.viewport, caretEl = cfg.caret, hintEl = cfg.hint || null;
+    var t = {
+      target: '', els: [], prev: '',
+      total: 0, correct: 0, wrong: 0,
+      prefix: 0, started: false, done: false, locked: false
+    };
+
+    function render(){
+      textEl.textContent = '';
+      t.els = [];
+      var frag = document.createDocumentFragment();
+      for (var i = 0; i < t.target.length; i++){
+        var s = document.createElement('span');
+        s.className = 'ch';
+        s.textContent = t.target[i];
+        t.els.push(s);
+        frag.appendChild(s);
+      }
+      textEl.appendChild(frag);
+      textEl.appendChild(caretEl);
+    }
+    function recolor(typed){
+      for (var i = 0; i < t.els.length; i++){
+        t.els[i].className = i < typed.length ? (typed[i] === t.target[i] ? 'ch correct' : 'ch incorrect') : 'ch';
+      }
+    }
+    function autoScroll(y){
+      var lineHeight = parseFloat(getComputedStyle(textEl).lineHeight) || 30;
+      var vh = viewport.clientHeight;
+      var inView = y - viewport.scrollTop;
+      var lines = Math.max(1, Math.round(vh / lineHeight));
+      var line = Math.round(y / lineHeight);
+      // When the caret reaches the last visible line, scroll so it sits on the middle line.
+      if (inView >= (lines - 1) * lineHeight - 2){
+        viewport.scrollTo({ top: Math.max(0, (line - 1) * lineHeight), behavior: 'smooth' });
+      } else if (inView < 0){
+        viewport.scrollTo({ top: Math.max(0, line * lineHeight), behavior: 'smooth' });
+      }
+    }
+    function position(len){
+      if (!t.els.length) return;
+      var box = textEl.getBoundingClientRect();
+      var rect;
+      if (len < t.els.length) rect = t.els[len].getBoundingClientRect();
+      else {
+        var l = t.els[t.els.length - 1].getBoundingClientRect();
+        rect = { left: l.right, top: l.top, height: l.height };
+      }
+      var x = rect.left - box.left, y = rect.top - box.top;
+      caretEl.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+      caretEl.style.height = rect.height + 'px';
+      autoScroll(y);
+    }
+    function begin(){
+      t.started = true;
+      if (hintEl){
+        hintEl.style.opacity = '0';
+        setTimeout(function(){ if (t.started) hintEl.style.display = 'none'; }, 160);
+      }
+      if (cfg.onStart) cfg.onStart();
+    }
+
+    input.addEventListener('beforeinput', function(e){
+      if (t.done || t.locked){ e.preventDefault(); return; }
+      if (e.inputType === 'deleteContentBackward' && !t.started) e.preventDefault();
+    });
+    input.addEventListener('paste', function(e){ e.preventDefault(); });
+    input.addEventListener('drop', function(e){ e.preventDefault(); });
+    input.addEventListener('cut', function(e){ e.preventDefault(); });
+
+    // All scoring happens here, by comparing the new value with the previous one.
+    // This works for normal keys AND for mobile keyboards that send composition events.
+    input.addEventListener('input', function(){
+      if (t.done || t.locked){ input.value = t.prev; return; }
+      var typed = input.value;
+      if (typed.length > t.target.length){
+        typed = typed.slice(0, t.target.length);
+        input.value = typed;
+      }
+      var prev = t.prev;
+      if (typed.length > prev.length && typed.indexOf(prev) === 0){
+        if (!t.started) begin();
+        for (var i = prev.length; i < typed.length; i++){
+          t.total++;
+          var ok = typed[i] === t.target[i];
+          if (ok) t.correct++; else t.wrong++;
+          if (cfg.onKey) cfg.onKey(ok);
+        }
+      } else if (!t.started && typed.length > 0){
+        begin();
+      }
+      t.prev = typed;
+      var p = 0;
+      while (p < typed.length && typed[p] === t.target[p]) p++;
+      t.prefix = p;
+      recolor(typed);
+      position(typed.length);
+      if (cfg.onInput) cfg.onInput(typed.length, t.prefix);
+      var finished = cfg.requireExact ? typed === t.target : typed.length >= t.target.length;
+      if (finished){
+        t.done = true;
+        if (cfg.onComplete) cfg.onComplete();
+      }
+    });
+
+    input.addEventListener('keydown', function(e){
+      if (e.key === 'Tab'){
+        e.preventDefault();
+        if (cfg.onTab) cfg.onTab();
+      } else if (e.key === 'Escape'){
+        e.preventDefault();
+        if (cfg.onEsc) cfg.onEsc();
+      } else if (
+        // Moving the cursor or selecting text would break the position tracking.
+        ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].indexOf(e.key) !== -1 ||
+        ((e.ctrlKey || e.metaKey) && ['a','A','x','X','v','V'].indexOf(e.key) !== -1)
+      ){
+        e.preventDefault();
+      }
+    });
+    // Keep the input's cursor pinned to the end (e.g. after a mouse click inside it).
+    input.addEventListener('focus', function(){
+      var n = input.value.length;
+      try { input.setSelectionRange(n, n); } catch (e){}
+    });
+    if (cfg.card) cfg.card.addEventListener('click', function(){ input.focus(); });
+
+    t.setTarget = function(str){
+      t.target = str;
+      t.prev = ''; t.total = 0; t.correct = 0; t.wrong = 0; t.prefix = 0;
+      t.started = false; t.done = false;
+      input.value = '';
+      viewport.scrollTop = 0;
+      render();
+      recolor('');
+      if (hintEl){ hintEl.style.display = 'flex'; hintEl.style.opacity = '1'; }
+      requestAnimationFrame(function(){ position(0); });
+    };
+    t.lock = function(v){ t.locked = !!v; };
+    t.focus = function(){ input.focus(); };
+    t.typed = function(){ return t.prev; };
+    t.reposition = function(){ requestAnimationFrame(function(){ position(t.prev.length); }); };
+    t.finalCorrect = function(){
+      var n = Math.min(t.prev.length, t.target.length), c = 0;
+      for (var i = 0; i < n; i++){ if (t.prev[i] === t.target[i]) c++; }
+      return c;
+    };
+    t.accuracy = function(){ return t.total ? Math.round(t.correct / t.total * 100) : 100; };
+    t.appendTarget = function(extra){
+      // Append more text without resetting state (for continuous / unlimited modes).
+      t.target += extra;
+      var frag = document.createDocumentFragment();
+      for (var i = 0; i < extra.length; i++){
+        var s = document.createElement('span');
+        s.className = 'ch';
+        s.textContent = extra[i];
+        t.els.push(s);
+        frag.appendChild(s);
+      }
+      textEl.insertBefore(frag, caretEl);
+    };
+    if (window.ResizeObserver) new ResizeObserver(function(){ if (t.els.length) t.reposition(); }).observe(textEl);
+    return t;
+  }
+
+  /* =========================================================
+     Cliff (the climbing lanes used by Bot race and Online race)
+  ========================================================= */
+  function initials(name){
+    var s = String(name || '?').replace(/[^A-Za-z0-9]/g, '');
+    return (s.slice(0, 2) || '?').toUpperCase();
+  }
+  function createCliff(container, players){
+    container.textContent = '';
+    var grid = el('div', 'cliff-grid');
+    grid.style.gridTemplateColumns = 'repeat(' + players.length + ', minmax(0, 1fr))';
+    var map = {};
+    var crownHolder = null;      // id of the current leader
+    players.forEach(function(p, i){
+      var col = el('div', 'lane-col');
+      var lane = el('div', 'lane');
+      lane.appendChild(el('div', 'summit'));
+      var c = el('div', 'climber' + (p.you ? ' you' : '') + (p.bot ? ' bot' : ''), p.you ? 'YOU' : initials(p.name));
+      if (!p.you) c.style.setProperty('--c', 'hsl(' + ((i * 67 + 200) % 360) + ' 55% 58%)');
+      lane.appendChild(c);
+      var nm = el('div', 'lane-name', p.name);
+      if (p.you) nm.style.color = 'var(--accent-text)';
+      var sub = el('div', 'lane-sub', '0 WPM');
+      col.appendChild(lane); col.appendChild(nm); col.appendChild(sub);
+      grid.appendChild(col);
+      map[p.id] = { col: col, climber: c, sub: sub, badge: null, crownEl: null, frac: 0 };
+    });
+    container.appendChild(grid);
+
+    function updateCrown(){
+      var best = null, bestFrac = -1;
+      Object.keys(map).forEach(function(id){
+        if (map[id].frac > bestFrac){ bestFrac = map[id].frac; best = id; }
+      });
+      if (best === crownHolder || bestFrac <= 0) return;
+      // Remove old crown
+      if (crownHolder && map[crownHolder] && map[crownHolder].crownEl){
+        map[crownHolder].crownEl.remove();
+        map[crownHolder].crownEl = null;
+      }
+      crownHolder = best;
+      var crown = el('span', 'crown', '👑');
+      map[best].climber.appendChild(crown);
+      map[best].crownEl = crown;
+    }
+
+    return {
+      set: function(id, frac){
+        var m = map[id]; if (!m) return;
+        var validFrac = Math.max(0, Math.min(1, frac));
+        m.frac = Math.max(m.frac || 0, validFrac);
+        m.climber.style.setProperty('--p', m.frac.toFixed(4));
+        updateCrown();
+      },
+      sub: function(id, text){ var m = map[id]; if (m) m.sub.textContent = text; },
+      place: function(id, n){
+        var m = map[id]; if (!m) return;
+        if (!m.badge){ m.badge = el('span', 'badge'); m.climber.appendChild(m.badge); }
+        m.badge.textContent = ordinal(n);
+        this.set(id, 1);
+      },
+      surge: function(id, isSurging){
+        var m = map[id]; if (!m) return;
+        m.climber.classList.toggle('surge', !!isSurging);
+      },
+      slip: function(id){
+        var m = map[id]; if (!m) return;
+        m.climber.classList.remove('slip');
+        void m.climber.offsetWidth;
+        m.climber.classList.add('slip');
+      },
+      left: function(id){ var m = map[id]; if (m){ m.col.classList.add('left'); m.sub.textContent = 'left'; } }
+    };
+  }
+
+  function runCountdown(overlay, onGo, timers){
+    // 3 - 2 - 1 - GO. `timers` collects timeout ids so the caller can cancel.
+    var steps = ['3', '2', '1', 'GO'];
+    overlay.classList.remove('hidden');
+    steps.forEach(function(label, i){
+      timers.push(setTimeout(function(){
+        overlay.textContent = '';
+        overlay.appendChild(el('span', null, label));
+        if (label === 'GO') Sound.go(); else Sound.beep();
+        if (label === 'GO'){
+          onGo();
+          timers.push(setTimeout(function(){ overlay.classList.add('hidden'); }, 500));
+        }
+      }, i * 1000));
+    });
+  }
+  function clearTimers(list){
+    while (list.length) clearTimeout(list.pop());
+  }
+
+  function renderStandings(container, rows, youId){
+    container.textContent = '';
+    rows.forEach(function(r){
+      var row = el('div', 'standing' + (r.id === youId ? ' you' : ''));
+      row.appendChild(el('span', 'place-dot' + (r.place === 1 ? ' first' : ''), r.place ? String(r.place) : '–'));
+      var name = el('div', 'font-semibold truncate', r.name);
+      if (r.id === youId) name.appendChild(el('span', 'tag', 'you'));
+      if (r.bot) name.appendChild(el('span', 'tag', 'bot'));
+      row.appendChild(name);
+      row.appendChild(el('span', 'text-xs', r.finished ? '' : (r.pct + '%')));
+      row.lastChild.style.color = 'var(--muted)';
+      var w = el('span', 'font-mono font-semibold', r.wpm + ' WPM');
+      w.style.color = 'var(--accent-text)';
+      row.appendChild(w);
+      container.appendChild(row);
+    });
+  }
+
+  /* =========================================================
+     Chart (hand-drawn SVG, fed with real sampled data)
+  ========================================================= */
+  function buildLineChartSVG(data, ariaLabel){
+    if (!data || data.length < 2){
+      return '<p class="text-sm py-10 text-center" style="color:var(--muted)">Not enough data yet — finish a longer test to see a graph.</p>';
+    }
+    var w = 720, h = 220, padL = 42, padR = 12, padT = 14, padB = 14;
+    var innerW = w - padL - padR, innerH = h - padT - padB;
+    var maxVal = Math.max.apply(null, data);
+    var niceMax = Math.max(10, Math.ceil((maxVal || 10) / 10) * 10);
+    var x = function(i){ return padL + (data.length <= 1 ? 0 : (i / (data.length - 1)) * innerW); };
+    var y = function(v){ return padT + innerH - (v / niceMax) * innerH; };
+
+    var gridParts = [];
+    var steps = 4;
+    for (var s = 0; s <= steps; s++){
+      var val = Math.round(niceMax * s / steps);
+      var yy = y(val);
+      gridParts.push('<line x1="' + padL + '" y1="' + yy.toFixed(1) + '" x2="' + (w - padR) + '" y2="' + yy.toFixed(1) + '" style="stroke:var(--border)" stroke-width="1"/>');
+      gridParts.push('<text x="' + (padL - 8) + '" y="' + (yy + 4).toFixed(1) + '" font-size="11" style="fill:var(--muted)" text-anchor="end" font-family="Inter,sans-serif">' + val + '</text>');
+    }
+    var pts = [], dots = [];
+    for (var i = 0; i < data.length; i++){
+      var px = x(i).toFixed(1), py = y(Number(data[i]) || 0).toFixed(1);
+      pts.push(px + ',' + py);
+      dots.push('<circle cx="' + px + '" cy="' + py + '" r="3.5" style="fill:var(--accent)"/>');
+    }
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" class="w-full h-auto block" role="img" aria-label="' + esc(ariaLabel) + '">' +
+      gridParts.join('') +
+      '<polyline points="' + pts.join(' ') + '" fill="none" style="stroke:var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' +
+      dots.join('') +
+      '</svg>';
+  }
+
+  /* =========================================================
+     History (localStorage). Each entry has a mode: practice, race or online.
+  ========================================================= */
+  var HISTORY_KEY = 'tp_history_v1';
+  function loadHistory(){
+    var arr = lsGet(HISTORY_KEY, []);
+    return Array.isArray(arr) ? arr : [];
+  }
+  function saveHistoryEntry(entry){
+    var arr = loadHistory();
+    arr.push(entry);
+    if (arr.length > 50) arr = arr.slice(-50);
+    lsSet(HISTORY_KEY, arr);
+  }
+  function clearHistory(){
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e){}
+  }
+  function recentAverageWpm(){
+    var h = loadHistory().filter(function(x){ return x && x.mode !== 'online' && Number(x.wpm) > 0; }).slice(-10);
+    if (!h.length) return 0;
+    return Math.round(h.reduce(function(a, x){ return a + Number(x.wpm); }, 0) / h.length);
+  }
+
+
+  /* =========================================================
+     PRACTICE MODE (timed test)
+  ========================================================= */
+  var P = {
+    active: false, startTime: null, timerId: null,
+    wpmSamples: [], instSamples: [], lastSampleSecond: -1, lastSampleCorrect: 0
+  };
+  var pEl = {
+    time: $('stat-time'), wpm: $('stat-wpm'), acc: $('stat-accuracy'), mist: $('stat-mistakes'),
+    progress: $('progress-bar'), durationPills: $('duration-pills'), difficultyPills: $('difficulty-pills'),
+    newText: $('new-text-btn'), addons: $('addon-chips'), pb: $('pb-badge'),
+    goalStreak: $('goal-streak'), goalText: $('goal-text'), goalBar: $('goal-bar'),
+    goalWeek: $('goal-week'), goalSelect: $('goal-select')
+  };
+
+  var typer = createTyper({
+    input: $('hidden-input'), text: $('typing-text'), viewport: $('typing-viewport'),
+    caret: $('caret'), card: $('typing-card'), hint: $('start-hint'),
+    onStart: function(){ practiceBegin(); },
+    onKey: function(ok){ Sound.key(ok); },
+    onInput: function(len){
+      pEl.progress.style.width = Math.min(100, (len / Math.max(1, typer.target.length)) * 100) + '%';
+      if (P.active) updateLiveStats();
+    },
+    onComplete: function(){ practiceFinish('completed'); },
+    onTab: function(){ practiceSetup(); typer.focus(); },
+    onEsc: function(){ practiceSetup(); typer.focus(); }
+  });
+
+  function addonCode(){
+    return (Settings.get('caps') ? 'c' : '') + (Settings.get('nums') ? 'n' : '') + (Settings.get('punct') ? 'p' : '');
+  }
+  function addonNames(code){
+    var n = [];
+    if (code.indexOf('c') !== -1) n.push('capitals');
+    if (code.indexOf('n') !== -1) n.push('numbers');
+    if (code.indexOf('p') !== -1) n.push('punctuation');
+    return n;
+  }
+  function pbKeyNow(){ return PB.key(Settings.get('duration'), Settings.get('difficulty'), addonCode()); }
+
+  function renderPbBadge(){
+    var best = PB.get(pbKeyNow());
+    pEl.pb.textContent = '';
+    if (!best){
+      pEl.pb.textContent = 'No personal best yet for these settings';
+      return;
+    }
+    var b = el('span', 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full font-semibold');
+    b.style.cssText = 'background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border:1px solid var(--accent); color: var(--accent-text)';
+    b.textContent = 'Personal best  ' + best + ' WPM';
+    pEl.pb.appendChild(b);
+  }
+
+  function renderGoalCard(){
+    var goal = Settings.get('goalMin');
+    var today = Days.today();
+    var mins = today.s / 60;
+    var streak = Days.streak();
+    pEl.goalStreak.textContent = streak + (streak === 1 ? ' day' : ' days');
+    pEl.goalText.textContent = (mins >= 10 ? Math.round(mins) : (Math.round(mins * 10) / 10)) + ' / ' + goal + ' min';
+    pEl.goalBar.style.width = Math.min(100, (today.s / (goal * 60)) * 100) + '%';
+    pEl.goalSelect.value = String(goal);
+    pEl.goalWeek.textContent = '';
+    Days.week().forEach(function(d){
+      var cls = 'week-dot' + (d.met ? ' met' : (d.part ? ' part' : '')) + (d.today ? ' today' : '');
+      pEl.goalWeek.appendChild(el('span', cls, d.label));
+    });
+  }
+
+  function syncPracticeControls(){
+    var d = String(Settings.get('duration')), f = Settings.get('difficulty');
+    setActivePill(pEl.durationPills, pEl.durationPills.querySelector('[data-duration="' + d + '"]'));
+    setActivePill(pEl.difficultyPills, pEl.difficultyPills.querySelector('[data-difficulty="' + f + '"]'));
+    pEl.addons.querySelectorAll('[data-addon]').forEach(function(b){
+      b.setAttribute('aria-pressed', Settings.get(b.getAttribute('data-addon')) ? 'true' : 'false');
+    });
+  }
+
+  function practiceSetup(){
+    if (P.timerId){ clearInterval(P.timerId); P.timerId = null; }
+    P.active = false; P.startTime = null;
+    P.wpmSamples = []; P.instSamples = []; P.lastSampleSecond = -1; P.lastSampleCorrect = 0;
+    var dur = Settings.get('duration');
+    var chars = Math.max(260, Math.ceil((150 * 5 / 60) * dur * 1.3));   // enough text for a very fast typist
+    typer.setTarget(buildText({
+      chars: chars, difficulty: Settings.get('difficulty'),
+      caps: Settings.get('caps'), nums: Settings.get('nums'), punct: Settings.get('punct')
+    }));
+    pEl.progress.style.width = '0%';
+    pEl.time.textContent = formatClock(dur);
+    pEl.wpm.textContent = '0';
+    pEl.acc.textContent = '100%';
+    pEl.mist.textContent = '0';
+    renderPbBadge();
+    renderGoalCard();
+  }
+
+  function practiceBegin(){
+    if (P.active) return;
+    Sound.prime();
+    P.active = true;
+    P.startTime = Date.now();
+    P.timerId = setInterval(practiceTick, 100);
+  }
+  function elapsedSeconds(){ return P.startTime ? (Date.now() - P.startTime) / 1000 : 0; }
+  function liveWpm(elapsed){
+    return Math.round((typer.finalCorrect() / 5) / (Math.max(elapsed, 0.05) / 60));
+  }
+  function updateLiveStats(){
+    pEl.wpm.textContent = String(liveWpm(elapsedSeconds()));
+    pEl.acc.textContent = typer.accuracy() + '%';
+    pEl.mist.textContent = String(typer.wrong);
+  }
+  function practiceTick(){
+    var elapsed = elapsedSeconds();
+    var remaining = Settings.get('duration') - elapsed;
+    if (remaining <= 0){ practiceFinish('time'); return; }
+    pEl.time.textContent = formatClock(Math.ceil(remaining));
+    updateLiveStats();
+    var sec = Math.floor(elapsed);
+    if (sec > P.lastSampleSecond && sec >= 1){
+      P.lastSampleSecond = sec;
+      var now = typer.finalCorrect();
+      P.wpmSamples.push(liveWpm(elapsed));
+      P.instSamples.push(Math.max(0, Math.round(((now - P.lastSampleCorrect) / 5) * 60)));
+      P.lastSampleCorrect = now;
+    }
+  }
+  function computeConsistency(samples){
+    if (!samples || samples.length < 2) return null;
+    var mean = samples.reduce(function(a, b){ return a + b; }, 0) / samples.length;
+    if (mean <= 0) return 100;
+    var variance = samples.reduce(function(a, b){ return a + Math.pow(b - mean, 2); }, 0) / samples.length;
+    return Math.max(0, Math.min(100, Math.round(100 - (Math.sqrt(variance) / mean) * 100)));
+  }
+
+  function practiceFinish(reason){
+    if (!P.active) return;
+    P.active = false;
+    if (P.timerId){ clearInterval(P.timerId); P.timerId = null; }
+    var duration = Settings.get('duration');
+    var elapsed = Math.max(reason === 'completed' ? elapsedSeconds() : duration, 0.1);
+    var typed = typer.typed();
+    var netWpm = Math.round((typer.finalCorrect() / 5) / (elapsed / 60));
+    var rawWpm = Math.round((typed.length / 5) / (elapsed / 60));
+    var code = addonCode();
+    var result = {
+      date: Date.now(), mode: 'practice', duration: duration, difficulty: Settings.get('difficulty'), addons: code,
+      wpm: netWpm, rawWpm: rawWpm, accuracy: typer.accuracy(), mistakes: typer.wrong,
+      consistency: computeConsistency(P.instSamples), elapsedSeconds: Math.round(elapsed),
+      samples: P.wpmSamples.slice()
+    };
+    var pb = PB.submit(PB.key(duration, result.difficulty, code), netWpm);
+    saveHistoryEntry(result);
+    var goal = Days.add(elapsed);
+    renderResults(result, pb);
+    if (pb.isNew) Sound.pb(); else Sound.finish();
+    if (goal.justMet) toast('Daily goal reached! ' + goal.streak + '-day streak');
+    srSay('Test complete. ' + netWpm + ' words per minute, ' + result.accuracy + '% accuracy.');
+    showView('results');
+  }
+
+  /* ---------- results screen ---------- */
+  function renderResults(r, pb){
+    var extras = addonNames(r.addons || '');
+    $('res-subtitle').textContent = r.duration + ' seconds · ' + capitalize(r.difficulty) + (extras.length ? ' · ' + extras.join(', ') : '');
+    $('res-wpm').textContent = r.wpm;
+    $('res-accuracy').textContent = r.accuracy + '%';
+    $('res-raw').textContent = r.rawWpm;
+    $('res-consistency').textContent = r.consistency === null ? '—' : r.consistency + '%';
+    $('res-mistakes').textContent = r.mistakes;
+    $('res-time').textContent = r.elapsedSeconds + 's';
+    $('res-chart').innerHTML = buildLineChartSVG(r.samples, 'Words per minute across the ' + r.elapsedSeconds + ' second test');
+
+    var banner = $('res-pb');
+    if (pb.isNew){
+      banner.classList.remove('hidden');
+      banner.style.animation = 'none'; void banner.offsetWidth; banner.style.animation = '';
+      $('res-pb-title').textContent = pb.prev ? 'New personal best!' : 'First score saved — your baseline';
+      $('res-pb-sub').textContent = pb.prev ? ('+' + (r.wpm - pb.prev) + ' WPM over your previous best of ' + pb.prev) : 'Beat ' + r.wpm + ' WPM next time to set a new best.';
+    } else {
+      banner.classList.add('hidden');
+    }
+    var todaySec = Days.today().s, goalMin = Settings.get('goalMin');
+    var goalPart = todaySec >= goalMin * 60 ? 'daily goal reached' : 'today ' + (Math.round(todaySec / 6) / 10) + ' of ' + goalMin + ' min';
+    $('res-goal-line').textContent = goalPart + ' · ' + Days.streak() + '-day streak' +
+      (!pb.isNew && pb.prev ? ' · personal best ' + pb.prev + ' WPM' : '');
+  }
+
+  /* ---------- controls ---------- */
+  pEl.durationPills.addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-duration]');
+    if (!btn) return;
+    Settings.set('duration', parseInt(btn.getAttribute('data-duration'), 10));
+    syncPracticeControls();
+    practiceSetup();
+    if (e.detail > 0) typer.focus();   // mouse/touch click: ready to type; keyboard users keep their place
+  });
+  pEl.difficultyPills.addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-difficulty]');
+    if (!btn) return;
+    Settings.set('difficulty', btn.getAttribute('data-difficulty'));
+    syncPracticeControls();
+    practiceSetup();
+    if (e.detail > 0) typer.focus();
+  });
+  pEl.addons.addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-addon]');
+    if (!btn) return;
+    var k = btn.getAttribute('data-addon');
+    Settings.set(k, !Settings.get(k));
+    syncPracticeControls();
+    practiceSetup();
+    if (e.detail > 0) typer.focus();
+  });
+  pEl.newText.addEventListener('click', function(){ practiceSetup(); typer.focus(); });
+  pEl.goalSelect.addEventListener('change', function(){
+    Settings.set('goalMin', parseInt(pEl.goalSelect.value, 10));
+    renderGoalCard();
+  });
+  $('res-try-again').addEventListener('click', function(){ practiceSetup(); showView('test'); typer.focus(); });
+  $('res-new-text').addEventListener('click', function(){ practiceSetup(); showView('test'); typer.focus(); });
+
+  function practiceEnter(){
+    syncPracticeControls();
+    practiceSetup();     // leaving and coming back always starts fresh
+    typer.focus();
+  }
+  function practiceLeave(){
+    if (P.timerId){ clearInterval(P.timerId); P.timerId = null; }
+    P.active = false;
+  }
+
+
+  /* =========================================================
+     BOT RACE (you + 4 bots climb the cliff)
+  ========================================================= */
+  var BOT_NAMES = ['Ada', 'Bolt', 'Cleo', 'Dash', 'Echo', 'Finn', 'Gigi', 'Hugo', 'Iris', 'Jax', 'Kai', 'Luna'];
+  var SPEED = { relaxed: 0.72, even: 1.0, fierce: 1.28 };
+  var A = {
+    speed: 'even', meters: 500, summitMeters: 500, charsForSummit: 700, streak: 0,
+    phase: 'setup',            // setup | countdown | racing | done
+    text: '', bots: [], finished: 0, t0: 0, raf: 0, timers: [], cliff: null, youTime: 0, lastFrame: 0
+  };
+  var aEl = {
+    setup: $('race-setup'), arena: $('race-arena'), results: $('race-results'),
+    lanes: $('race-lanes'), countdown: $('race-countdown'),
+    summitBanner: $('race-summit-banner'), summitTitle: $('race-summit-title'), summitSub: $('race-summit-sub'),
+    battleStatus: $('race-battle-status'), streakEl: $('race-streak'),
+    wpm: $('race-wpm'), acc: $('race-acc'), prog: $('race-prog'),
+    speedPills: $('race-speed-pills'), lengthPills: $('race-length-pills'), note: $('race-speed-note'),
+    ruler: $('race-altitude-ruler'), card: $('race-card')
+  };
+
+  function computeRaceProgress(typed, target){
+    if (!typed || !target) return 0;
+    var p = 0;
+    while (p < typed.length && p < target.length && typed[p] === target[p]) p++;
+    var targetWords = target.split(' ');
+    var typedWords = typed.split(' ');
+    var correctChars = 0;
+    for (var i = 0; i < typedWords.length && i < targetWords.length; i++){
+      var tw = typedWords[i];
+      var targetW = targetWords[i];
+      if (i < typedWords.length - 1){
+        if (tw === targetW) correctChars += targetW.length + 1;
+      } else {
+        var m = 0;
+        while (m < tw.length && m < targetW.length && tw[m] === targetW[m]) m++;
+        correctChars += m;
+      }
+    }
+    return Math.max(p, correctChars);
+  }
+
+  var raceTyper = createTyper({
+    input: $('race-input'), text: $('race-text'), viewport: $('race-viewport'),
+    caret: $('race-caret'), card: $('race-card'), requireExact: true,
+    onKey: function(ok){
+      Sound.key(ok);
+      if (!ok){
+        A.streak = 0;
+        if (A.cliff) A.cliff.surge('you', false);
+      } else {
+        A.streak++;
+        if (A.streak >= 8 && A.cliff) A.cliff.surge('you', true);
+      }
+      updateRaceStats();
+    },
+    onInput: function(len, prefix){
+      if (A.phase !== 'racing') return;
+      // --- Continuous text: append more words when running low ---
+      if (len > A.text.length - 120){
+        var extra = ' ' + buildText({ words: 50, difficulty: 'mixed' });
+        A.text += extra;
+        raceTyper.appendTarget(extra);
+      }
+      var progress = computeRaceProgress(raceTyper.typed(), A.text);
+      var frac = Math.min(1, progress / Math.max(1, A.charsForSummit));
+      A.maxFrac = Math.max(A.maxFrac || 0, frac);
+      if (A.cliff) A.cliff.set('you', A.maxFrac);
+      updateRaceStats();
+      // Summit reached!
+      if (A.maxFrac >= 1 && A.phase === 'racing'){
+        raceYouFinished();
+      }
+    },
+    onComplete: function(){ /* text keeps growing, never fires */ },
+    onEsc: function(){ raceQuit(); }
+  });
+  raceTyper.lock(true);
+
+  function raceElapsed(){ return (performance.now() - A.t0) / 1000; }
+
+  function renderAltitudeRuler(summit){
+    if (!aEl.ruler) return;
+    aEl.ruler.textContent = '';
+    var marks = [
+      { pct: 100, label: summit + 'm', emoji: '🏔️', cls: 'mark-100' },
+      { pct: 75,  label: Math.round(summit * 0.75) + 'm', emoji: '❄️', cls: '' },
+      { pct: 50,  label: Math.round(summit * 0.50) + 'm', emoji: '🧗', cls: '' },
+      { pct: 25,  label: Math.round(summit * 0.25) + 'm', emoji: '🪨', cls: '' },
+      { pct: 0,   label: '0m',  emoji: '⛺', cls: '' }
+    ];
+    marks.forEach(function(mk){
+      var d = el('div', 'ruler-mark' + (mk.cls ? ' ' + mk.cls : ''));
+      d.innerHTML = '';
+      var s = document.createElement('span');
+      s.textContent = mk.emoji + ' ' + mk.label;
+      d.appendChild(s);
+      aEl.ruler.appendChild(d);
+    });
+  }
+
+  function updateRaceStats(){
+    var e = Math.max(raceElapsed(), 0.5);
+    aEl.wpm.textContent = String(Math.round((raceTyper.finalCorrect() / 5) / (e / 60)));
+    aEl.acc.textContent = raceTyper.accuracy() + '%';
+    var progress = computeRaceProgress(raceTyper.typed(), A.text);
+    var frac = Math.max(A.maxFrac || 0, Math.min(1, progress / Math.max(1, A.charsForSummit)));
+    A.maxFrac = frac;
+    var m = Math.round(frac * A.summitMeters);
+    aEl.prog.textContent = m + 'm (' + Math.round(frac * 100) + '%)';
+
+    // Live climb speed (m/s)
+    if (progress > 0 && e > 0.5){
+      var climbSpeed = (m / e).toFixed(1);
+      aEl.prog.textContent += ' · ▲' + climbSpeed + ' m/s';
+    }
+
+    var hasError = raceTyper.typed().length > raceTyper.prefix;
+    if (aEl.card){
+      aEl.card.classList.toggle('has-error', hasError);
+    }
+
+    if (aEl.streakEl){
+      if (A.streak >= 5){
+        aEl.streakEl.classList.remove('hidden');
+        aEl.streakEl.textContent = '⚡ ' + A.streak + (A.streak >= 10 ? ' 🔥 Surge!' : ' clean');
+      } else {
+        aEl.streakEl.classList.add('hidden');
+      }
+    }
+
+    if (aEl.battleStatus && A.phase === 'racing' && A.bots.length){
+      var ahead = A.bots.filter(function(b){ return b.finishedAt !== null || b.pos > progress; });
+      var rank = ahead.length + 1;
+      if (rank === 1){
+        var behind = A.bots.reduce(function(prev, cur){ return cur.pos > prev.pos ? cur : prev; }, A.bots[0]);
+        var leadMeters = Math.max(1, Math.round(((progress - behind.pos) / A.charsForSummit) * A.summitMeters));
+        aEl.battleStatus.textContent = '🥇 1st Place · Leading by ' + leadMeters + 'm';
+      } else {
+        var leader = ahead.reduce(function(prev, cur){ return cur.pos > prev.pos ? cur : prev; }, ahead[0]);
+        var gap = Math.max(1, Math.round(((leader.pos - progress) / A.charsForSummit) * A.summitMeters));
+        aEl.battleStatus.textContent = (rank === 2 ? '🥈 2nd Place' : (rank === 3 ? '🥉 3rd Place' : ordinal(rank) + ' Place')) + ' · ' + gap + 'm behind ' + leader.name;
+      }
+    }
+  }
+
+  function raceShow(panel){
+    ['setup', 'arena', 'results'].forEach(function(k){ aEl[k].classList.toggle('hidden', k !== panel); });
+  }
+  function renderRaceNote(){
+    var avg = recentAverageWpm();
+    var base = avg || 40;
+    aEl.note.textContent = avg
+      ? 'Bots are tuned to your recent average of ' + avg + ' WPM.'
+      : 'No tests yet, so bots are tuned to about 40 WPM. Practice to personalise them.';
+    return base;
+  }
+
+  function raceStart(){
+    raceCleanup();
+    A.maxFrac = 0;
+    // Map altitude to character target.  Higher mountain = more typing.
+    A.summitMeters = A.meters;
+    A.charsForSummit = A.meters === 250 ? 350 : (A.meters === 1000 ? 1500 : 700);
+    var base = Math.max(20, Math.min(220, recentAverageWpm() || 40)) * SPEED[A.speed];
+    // Generate 40 % more text than the summit needs; more is appended live while typing.
+    var initialWords = Math.ceil(A.charsForSummit * 1.4 / 4.8);
+    A.text = buildText({ words: initialWords, difficulty: 'mixed' });
+    var names = BOT_NAMES.slice().sort(function(){ return Math.random() - 0.5; }).slice(0, 4);
+    var mults = [0.78, 0.92, 1.06, 1.2];
+    A.bots = names.map(function(n, i){
+      var wpm = Math.max(12, base * mults[i] * (0.95 + Math.random() * 0.1));
+      return { id: 'bot' + i, name: n, bot: true, wpm: wpm, pos: 0, factor: 1, target: 1, nextChange: 0, delay: 0.3 + Math.random() * 0.6, stumbleUntil: 0, finishedAt: null, place: 0 };
+    });
+    var players = [{ id: 'you', name: 'You', you: true }].concat(A.bots.map(function(b){ return { id: b.id, name: b.name, bot: true }; }));
+    A.cliff = createCliff(aEl.lanes, players);
+    A.finished = 0; A.youTime = 0; A.phase = 'countdown'; A.streak = 0;
+    aEl.wpm.textContent = '0'; aEl.acc.textContent = '100%'; aEl.prog.textContent = '0m (0%)';
+    if (aEl.battleStatus) aEl.battleStatus.textContent = '🏁 Ready to climb ' + A.summitMeters + 'm';
+    if (aEl.streakEl) aEl.streakEl.classList.add('hidden');
+    if (aEl.summitBanner) aEl.summitBanner.classList.add('hidden');
+    renderAltitudeRuler(A.summitMeters);
+    raceTyper.lock(true);
+    raceTyper.setTarget(A.text);
+    raceShow('arena');
+    Sound.prime();
+    runCountdown(aEl.countdown, raceGo, A.timers);
+    srSay('Race starting');
+  }
+
+  function raceGo(){
+    A.phase = 'racing';
+    A.t0 = performance.now();
+    A.lastFrame = A.t0;
+    raceTyper.lock(false);
+    raceTyper.focus();
+    A.raf = requestAnimationFrame(raceFrame);
+  }
+
+  function raceFrame(now){
+    if (A.phase !== 'racing') return;
+    var dt = Math.min(0.1, (now - A.lastFrame) / 1000);
+    A.lastFrame = now;
+    var t = (now - A.t0) / 1000;
+    A.bots.forEach(function(b){
+      if (b.finishedAt !== null || t < b.delay) return;
+      if (t >= b.nextChange){
+        b.target = 0.85 + Math.random() * 0.3;
+        if (Math.random() < 0.05){ b.stumbleUntil = t + 0.4 + Math.random() * 0.5; }
+        b.nextChange = t + 0.4 + Math.random() * 0.6;
+      }
+      b.factor += (b.target - b.factor) * Math.min(1, dt * 4);
+      var f = t < b.stumbleUntil ? b.factor * 0.15 : b.factor;
+      b.pos += (b.wpm * 5 / 60) * f * dt;
+      if (b.pos >= A.charsForSummit){
+        b.pos = A.charsForSummit;
+        b.finishedAt = t;
+        b.place = ++A.finished;
+        A.cliff.place(b.id, b.place);
+        A.cliff.sub(b.id, Math.round((A.charsForSummit / 5) / (t / 60)) + ' WPM');
+      } else {
+        A.cliff.set(b.id, b.pos / A.charsForSummit);
+        A.cliff.sub(b.id, Math.round(b.wpm * b.factor) + ' WPM');
+      }
+    });
+    var youAlt = Math.round((A.maxFrac || 0) * A.summitMeters);
+    A.cliff.sub('you', aEl.wpm.textContent + ' WPM · ' + Math.min(A.summitMeters, youAlt) + 'm');
+    if (A.maxFrac) A.cliff.set('you', A.maxFrac);
+    updateRaceStats();
+    A.raf = requestAnimationFrame(raceFrame);
+  }
+
+  function raceYouFinished(){
+    if (A.phase !== 'racing') return;
+    A.phase = 'done';
+    cancelAnimationFrame(A.raf);
+    var t = raceElapsed();
+    A.youTime = t;
+    var youPlace = ++A.finished;
+    A.cliff.place('you', youPlace);
+    if (A.cliff) A.cliff.surge('you', true);
+
+    // Bots still climbing are ranked by how far they got.
+    var rest = A.bots.filter(function(b){ return b.finishedAt === null; }).sort(function(a, b){ return b.pos - a.pos; });
+    rest.forEach(function(b, i){ b.place = A.finished + 1 + i; });
+    var len = A.charsForSummit;    // use summit chars, not the ever-growing A.text.length
+    var youWpm = Math.round((len / 5) / (t / 60));
+    var acc = raceTyper.accuracy();
+    var rows = [{ id: 'you', name: 'You', place: youPlace, wpm: youWpm, finished: true, pct: 100 }];
+    A.bots.forEach(function(b){
+      var wpm = b.finishedAt !== null ? Math.round((len / 5) / (b.finishedAt / 60)) : Math.round((b.pos / 5) / (t / 60));
+      rows.push({ id: b.id, name: b.name, bot: true, place: b.place, wpm: wpm, finished: b.finishedAt !== null, pct: Math.round(b.pos / len * 100) });
+    });
+    rows.sort(function(a, b){ return a.place - b.place; });
+
+    saveHistoryEntry({
+      date: Date.now(), mode: 'race', duration: Math.round(t), difficulty: A.speed, wpm: youWpm, accuracy: acc,
+      mistakes: raceTyper.wrong, place: youPlace, players: 5, samples: []
+    });
+    var goal = Days.add(t);
+    if (goal.justMet) toast('Daily goal reached! ' + goal.streak + '-day streak');
+    if (youPlace === 1) Sound.pb(); else Sound.finish();
+
+    if (aEl.summitBanner){
+      aEl.summitBanner.classList.remove('hidden');
+      aEl.summitTitle.textContent = youPlace === 1 ? '🏆 Summit Conquered! 1st Place!' : '🏔️ Reached the Summit (' + ordinal(youPlace) + ' Place)';
+      aEl.summitSub.textContent = A.summitMeters + 'm climbed in ' + t.toFixed(1) + 's at ' + youWpm + ' WPM';
+    }
+
+    $('race-res-title').textContent = youPlace === 1 ? 'You won the race!' : 'You came ' + ordinal(youPlace) + ' of 5';
+    $('race-res-sub').textContent = A.summitMeters + 'm climb · ' + ({ relaxed: 'Relaxed', even: 'Even match', fierce: 'Fierce' })[A.speed] + ' bots';
+    $('race-res-wpm').textContent = youWpm;
+    $('race-res-acc').textContent = acc + '%';
+    $('race-res-time').textContent = t.toFixed(1) + 's';
+    renderStandings($('race-standings'), rows, 'you');
+    srSay('Race finished. You came ' + ordinal(youPlace) + '.');
+    setTimeout(function(){ if (A.phase === 'done') raceShow('results'); }, 1800);
+  }
+
+  function raceCleanup(){
+    clearTimers(A.timers);
+    cancelAnimationFrame(A.raf);
+    A.phase = 'setup';
+    A.streak = 0;
+    A.maxFrac = 0;
+    if (aEl.card) aEl.card.classList.remove('has-error');
+    if (aEl.battleStatus) aEl.battleStatus.style.color = '';
+    if (A.cliff) A.cliff.surge('you', false);
+    if (aEl.summitBanner) aEl.summitBanner.classList.add('hidden');
+    aEl.countdown.classList.add('hidden');
+    raceTyper.lock(true);
+  }
+  function raceQuit(){
+    raceCleanup();
+    raceShow('setup');
+    renderRaceNote();
+  }
+
+  aEl.speedPills.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-speed]'); if (!b) return;
+    A.speed = b.getAttribute('data-speed');
+    setActivePill(aEl.speedPills, b);
+  });
+  aEl.lengthPills.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-meters]'); if (!b) return;
+    A.meters = parseInt(b.getAttribute('data-meters'), 10);
+    setActivePill(aEl.lengthPills, b);
+  });
+  $('race-start-btn').addEventListener('click', raceStart);
+  $('race-again-btn').addEventListener('click', raceStart);
+  $('race-settings-btn').addEventListener('click', raceQuit);
+  $('race-quit-btn').addEventListener('click', raceQuit);
+
+  function raceEnter(){ raceCleanup(); raceShow('setup'); renderRaceNote(); }
+  function raceLeave(){ raceCleanup(); }
+
+
+  /* =========================================================
+     ONLINE RACE (real people, over a WebSocket to the Python server)
+  ========================================================= */
+  var O = {
+    ws: null, connectTimer: null, state: 'idle',      // idle | connecting | lobby | countdown | racing | results
+    me: '', room: null, text: '', cliff: null, timers: [], sendTimer: null, lastSent: -1,
+    t0: 0, deadline: 0, statusTimer: null, wantLeave: false, done: false, saved: false, names: {}
+  };
+  var oEl = {
+    connect: $('on-connect'), lobby: $('on-lobby'), arena: $('on-arena'), results: $('on-results'),
+    error: $('on-error'), name: $('on-name'), server: $('on-server'), code: $('on-code'),
+    quick: $('on-quick'), create: $('on-create'), join: $('on-join'),
+    status: $('on-lobby-status'), title: $('on-lobby-title'), roomCode: $('on-room-code'), codeBox: $('on-code-box'),
+    seats: $('on-seats'), start: $('on-start'),
+    lanes: $('on-lanes'), countdown: $('on-countdown'), wpm: $('on-wpm'), acc: $('on-acc'), prog: $('on-prog'),
+    note: $('on-arena-note')
+  };
+
+  var onTyper = createTyper({
+    input: $('online-input'), text: $('online-text'), viewport: $('online-viewport'),
+    caret: $('online-caret'), card: $('online-card'), requireExact: true,
+    onKey: function(ok){ Sound.key(ok); },
+    onInput: function(len, prefix){
+      if (O.state !== 'racing') return;
+      var frac = prefix / Math.max(1, O.text.length);
+      O.cliff.set(O.me, frac);
+      oEl.prog.textContent = Math.round(frac * 100) + '%';
+      var e = Math.max((performance.now() - O.t0) / 1000, 0.5);
+      oEl.wpm.textContent = String(Math.round((onTyper.finalCorrect() / 5) / (e / 60)));
+      oEl.acc.textContent = onTyper.accuracy() + '%';
+    },
+    onComplete: function(){
+      oSend({ type: 'finish', typed: onTyper.typed(), accuracy: onTyper.accuracy() });
+      O.done = true;
+      oEl.note.textContent = 'Finished! Waiting for the others…';
+    }
+  });
+  onTyper.lock(true);
+
+  /* ---------- server address ---------- */
+  function isServedByPython(){
+    var m = document.querySelector('meta[name="tp-server"]');
+    return !!m && m.getAttribute('content') === 'on';
+  }
+  function defaultServerUrl(){
+    if (isServedByPython()) return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+    return 'ws://localhost:8000/ws';
+  }
+  function normaliseServerUrl(raw){
+    var u = String(raw || '').trim();
+    if (!u) return defaultServerUrl();
+    if (/^https:\/\//i.test(u)) u = 'wss://' + u.slice(8);
+    else if (/^http:\/\//i.test(u)) u = 'ws://' + u.slice(7);
+    else if (!/^wss?:\/\//i.test(u)) u = 'ws://' + u;
+    if (!/\/ws\/?$/.test(u)) u = u.replace(/\/+$/, '') + '/ws';
+    return u;
+  }
+
+  /* ---------- panels ---------- */
+  function onShow(panel){
+    ['connect', 'lobby', 'arena', 'results'].forEach(function(k){ oEl[k].classList.toggle('hidden', k !== panel); });
+  }
+  function onError(msg){
+    oEl.error.textContent = msg;
+    oEl.error.classList.toggle('hidden', !msg);
+  }
+  function setConnecting(v){
+    [oEl.quick, oEl.create, oEl.join].forEach(function(b){ b.disabled = !!v; });
+    oEl.quick.textContent = v ? 'Connecting…' : 'Quick race';
+  }
+  function myName(){
+    var n = oEl.name.value.replace(/[^A-Za-z0-9 _-]/g, '').trim().slice(0, 14);
+    if (!n){
+      n = Settings.get('name') || ('Guest' + randInt(100, 999));
+    }
+    Settings.set('name', n);
+    oEl.name.value = n;
+    return n;
+  }
+
+  /* ---------- socket ---------- */
+  function oSend(obj){
+    if (O.ws && O.ws.readyState === 1) O.ws.send(JSON.stringify(obj));
+  }
+  function oConnect(firstMsg){
+    if (O.ws) return;
+    onError('');
+    var url = normaliseServerUrl(oEl.server.value);
+    Settings.set('server', oEl.server.value.trim() === defaultServerUrl() ? '' : oEl.server.value.trim());
+    var name = myName();
+    setConnecting(true);
+    O.state = 'connecting';
+    O.wantLeave = false;
+    var ws;
+    try { ws = new WebSocket(url); }
+    catch (e){ setConnecting(false); O.state = 'idle'; onError('That server address is not valid: ' + url); return; }
+    O.ws = ws;
+    O.connectTimer = setTimeout(function(){
+      if (ws.readyState !== 1){ try { ws.close(); } catch (e){} }
+    }, 6000);
+    ws.onopen = function(){
+      clearTimeout(O.connectTimer);
+      oSend({ type: 'hello', name: name });
+      oSend(firstMsg);
+    };
+    ws.onmessage = function(ev){
+      var msg;
+      try { msg = JSON.parse(ev.data); } catch (e){ return; }
+      if (msg && typeof msg === 'object') oHandle(msg);
+    };
+    ws.onclose = function(){
+      clearTimeout(O.connectTimer);
+      var wasConnecting = O.state === 'connecting';
+      var intended = O.wantLeave;
+      oReset();
+      onShow('connect');
+      setConnecting(false);
+      if (!intended){
+        onError(wasConnecting
+          ? 'Could not reach the race server at ' + url + '. Start it with "python main.py", or check the address under Server settings.'
+          : 'Connection to the server was lost.');
+      }
+    };
+    ws.onerror = function(){ /* onclose follows and shows the message */ };
+  }
+  function oReset(){
+    clearTimers(O.timers);
+    clearInterval(O.sendTimer); O.sendTimer = null;
+    clearInterval(O.statusTimer); O.statusTimer = null;
+    O.ws = null; O.state = 'idle'; O.room = null; O.me = ''; O.text = ''; O.done = false;
+    onTyper.lock(true);
+    oEl.countdown.classList.add('hidden');
+  }
+  function oDisconnect(){
+    O.wantLeave = true;
+    if (O.ws){ try { O.ws.close(); } catch (e){} }
+    else oReset();
+  }
+
+  /* ---------- incoming messages ---------- */
+  function oHandle(msg){
+    switch (msg.type){
+      case 'welcome': O.me = String(msg.id); break;
+      case 'room': onRoom(msg); break;
+      case 'start': onStartMsg(msg); break;
+      case 'progress': onProgress(msg); break;
+      case 'finished': onFinished(msg); break;
+      case 'results': onResults(msg); break;
+      case 'left': oDisconnect(); break;
+      case 'error':
+        setConnecting(false);
+        if (O.state === 'connecting' || O.state === 'idle'){
+          oDisconnect();
+          onShow('connect');
+          onError(String(msg.message || 'Something went wrong.'));
+        } else {
+          toast(String(msg.message || 'Something went wrong.'));
+        }
+        break;
+    }
+  }
+
+  function onRoom(msg){
+    var wasLobbyish = O.state === 'connecting' || O.state === 'lobby' || O.state === 'results';
+    O.room = msg;
+    msg.players.forEach(function(p){ O.names[p.id] = p.name; });
+    setConnecting(false);
+    if (msg.state === 'lobby'){
+      if (wasLobbyish || O.state === 'idle'){
+        O.state = 'lobby';
+        clearTimers(O.timers);
+        onShow('lobby');
+        renderLobby();
+      }
+      return;
+    }
+    // Someone left during a race: grey out their lane.
+    if ((O.state === 'racing' || O.state === 'countdown') && O.cliff){
+      var present = {};
+      msg.players.forEach(function(p){ present[p.id] = true; });
+      Object.keys(O.names).forEach(function(id){ if (!present[id] && O.cliffIds && O.cliffIds[id]) O.cliff.left(id); });
+    }
+  }
+
+  function renderLobby(){
+    var r = O.room;
+    if (!r) return;
+    oEl.title.textContent = r.public ? 'Quick race lobby' : 'Private room';
+    oEl.roomCode.textContent = r.code;
+    oEl.codeBox.classList.toggle('hidden', r.public);
+    oEl.seats.textContent = '';
+    for (var i = 0; i < r.max; i++){
+      var p = r.players[i];
+      var seat = el('div', 'seat' + (p ? (p.id === O.me ? ' you' : '') : ' empty'));
+      if (p){
+        var dot = el('span', 'place-dot', initials(p.name));
+        seat.appendChild(dot);
+        var nm = el('div', 'font-semibold truncate', p.name);
+        if (p.id === O.me) nm.appendChild(el('span', 'tag', 'you'));
+        if (p.id === r.host) nm.appendChild(el('span', 'tag', 'host'));
+        seat.appendChild(nm);
+      } else {
+        seat.appendChild(el('span', 'text-sm', 'Waiting for player…'));
+      }
+      oEl.seats.appendChild(seat);
+    }
+    var isHost = r.host === O.me;
+    oEl.start.classList.toggle('hidden', r.public || !isHost);
+    oEl.start.disabled = r.players.length < 2;
+    O.deadline = r.starts_in === null || r.starts_in === undefined ? 0 : Date.now() + r.starts_in;
+    updateLobbyStatus();
+    clearInterval(O.statusTimer);
+    O.statusTimer = setInterval(updateLobbyStatus, 250);
+  }
+  function updateLobbyStatus(){
+    var r = O.room;
+    if (!r || O.state !== 'lobby') return;
+    var n = r.players.length;
+    var text;
+    if (O.deadline){
+      text = 'Race starts in ' + Math.max(0, Math.ceil((O.deadline - Date.now()) / 1000)) + 's…';
+    } else if (r.public){
+      text = n < 2 ? 'Waiting for an opponent… the race starts 10 seconds after the second player joins.' : 'Starting soon…';
+    } else {
+      text = r.host === O.me
+        ? (n < 2 ? 'Share the room code with friends. You can start once someone joins.' : n + ' players ready. Start whenever you like.')
+        : 'Waiting for the host to start the race.';
+    }
+    oEl.status.textContent = text;
+  }
+
+  function onStartMsg(msg){
+    clearInterval(O.statusTimer); O.statusTimer = null;
+    clearTimers(O.timers);
+    O.text = String(msg.text || '');
+    O.state = 'countdown';
+    O.done = false; O.saved = false;
+    var list = msg.players.map(function(p){ return { id: p.id, name: p.name, you: p.id === O.me }; });
+    // keep your lane first so it is easy to find
+    list.sort(function(a, b){ return (b.you ? 1 : 0) - (a.you ? 1 : 0); });
+    O.cliffIds = {};
+    list.forEach(function(p){ O.cliffIds[p.id] = true; O.names[p.id] = p.name; });
+    O.cliff = createCliff(oEl.lanes, list);
+    oEl.wpm.textContent = '0'; oEl.acc.textContent = '100%'; oEl.prog.textContent = '0%';
+    oEl.note.textContent = 'Fix mistakes to keep climbing';
+    onTyper.lock(true);
+    onTyper.setTarget(O.text);
+    onShow('arena');
+    Sound.prime();
+    runCountdown(oEl.countdown, function(){
+      O.state = 'racing';
+      O.t0 = performance.now();
+      onTyper.lock(false);
+      onTyper.focus();
+      O.lastSent = -1;
+      O.sendTimer = setInterval(function(){
+        if (O.state !== 'racing' || O.done) return;
+        if (onTyper.prefix !== O.lastSent){
+          O.lastSent = onTyper.prefix;
+          oSend({ type: 'progress', pos: onTyper.prefix });
+        }
+      }, 120);
+    }, O.timers);
+    srSay('Race starting');
+  }
+
+  function onProgress(msg){
+    if (!O.cliff || !O.text) return;
+    msg.p.forEach(function(row){
+      var id = row[0];
+      if (id === O.me) return;          // your own lane follows your keyboard directly
+      if (!O.cliffIds[id]) return;
+      O.cliff.set(id, Number(row[1]) / Math.max(1, O.text.length));
+    });
+  }
+  function onFinished(msg){
+    if (!O.cliff || !O.cliffIds || !O.cliffIds[msg.id]) return;
+    O.cliff.place(msg.id, Number(msg.place) || 1);
+    O.cliff.sub(msg.id, (Number(msg.wpm) || 0) + ' WPM');
+    if (msg.id === O.me){ oEl.wpm.textContent = String(Number(msg.wpm) || 0); }
+  }
+
+  function onResults(msg){
+    if (O.state === 'results') return;
+    clearInterval(O.sendTimer); O.sendTimer = null;
+    O.state = 'results';
+    onTyper.lock(true);
+    var rows = (msg.standings || []).map(function(s){
+      return { id: s.id, name: String(s.name), place: Number(s.place), wpm: Number(s.wpm) || 0, finished: !!s.finished, pct: Number(s.pct) || 0 };
+    });
+    var mine = rows.filter(function(r){ return r.id === O.me; })[0];
+    $('on-res-title').textContent = !mine ? 'Race finished'
+      : (!mine.finished ? 'Race over' : (mine.place === 1 ? 'You won the race!' : 'You came ' + ordinal(mine.place) + ' of ' + rows.length));
+    $('on-res-sub').textContent = rows.length + ' players · same passage for everyone';
+    renderStandings($('on-standings'), rows, O.me);
+    if (mine && mine.finished && !O.saved){
+      O.saved = true;
+      var secs = mine.wpm ? Math.round((O.text.length / 5) / (mine.wpm / 60)) : 0;
+      saveHistoryEntry({
+        date: Date.now(), mode: 'online', duration: secs, difficulty: 'medium', wpm: mine.wpm,
+        accuracy: onTyper.accuracy(), mistakes: onTyper.wrong, place: mine.place, players: rows.length, samples: []
+      });
+      var goal = Days.add(secs);
+      if (goal.justMet) toast('Daily goal reached! ' + goal.streak + '-day streak');
+      if (mine.place === 1) Sound.pb(); else Sound.finish();
+    }
+    onShow('results');
+    srSay('Race finished.');
+  }
+
+  /* ---------- buttons ---------- */
+  oEl.quick.addEventListener('click', function(){ oConnect({ type: 'quick' }); });
+  oEl.create.addEventListener('click', function(){ oConnect({ type: 'create' }); });
+  oEl.join.addEventListener('click', function(){
+    var code = oEl.code.value.trim().toUpperCase();
+    if (code.length !== 4){ onError('Enter the 4-letter room code.'); oEl.code.focus(); return; }
+    oConnect({ type: 'join', code: code });
+  });
+  oEl.code.addEventListener('input', function(){
+    oEl.code.value = oEl.code.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+    if (oEl.code.value.length === 4) onError('');
+  });
+  oEl.code.addEventListener('keydown', function(e){ if (e.key === 'Enter') oEl.join.click(); });
+  oEl.start.addEventListener('click', function(){ oSend({ type: 'start' }); });
+  $('on-leave').addEventListener('click', oDisconnect);
+  $('on-arena-leave').addEventListener('click', oDisconnect);
+  $('on-res-leave').addEventListener('click', oDisconnect);
+  $('on-again').addEventListener('click', function(){ oSend({ type: 'again' }); });
+  $('on-copy').addEventListener('click', function(){
+    var code = oEl.roomCode.textContent;
+    var shareText = code;
+    try {
+      if (window.location && window.location.origin){
+        shareText = window.location.origin + window.location.pathname + '?room=' + code;
+      }
+    } catch (e){}
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(shareText).then(function(){
+        toast('Room link copied! Send to friends');
+      }, function(){
+        toast('Room code: ' + code);
+      });
+    } else {
+      toast('Room code: ' + code);
+    }
+  });
+
+  function onlineEnter(){
+    oDisconnect();
+    oEl.name.value = Settings.get('name') || '';
+    oEl.server.value = Settings.get('server') || defaultServerUrl();
+    onError('');
+    setConnecting(false);
+    onShow('connect');
+  }
+  function onlineLeave(){ oDisconnect(); }
+
+
+  /* =========================================================
+     History view
+  ========================================================= */
+  function formatDate(ts){
+    try { return new Date(ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+    catch (e){ return ''; }
+  }
+  function modeLabel(h){
+    // Everything coming out of localStorage is coerced to a safe type before it touches innerHTML.
+    var mode = ['practice', 'race', 'online'].indexOf(h.mode) !== -1 ? h.mode : 'practice';
+    if (mode === 'race') return 'Race · ' + ordinal(Number(h.place) || 1) + ' of ' + (Number(h.players) || 5);
+    if (mode === 'online') return 'Online · ' + ordinal(Number(h.place) || 1) + ' of ' + (Number(h.players) || 2);
+    var diff = ['easy', 'medium', 'hard'].indexOf(h.difficulty) !== -1 ? h.difficulty : 'medium';
+    var extras = addonNames(typeof h.addons === 'string' ? h.addons : '');
+    return (Number(h.duration) || 0) + 's · ' + capitalize(diff) + (extras.length ? ' + ' + extras.join(', ') : '');
+  }
+  function renderHistoryView(){
+    var hist = loadHistory().filter(function(h){ return h && typeof h === 'object'; });
+    if (!hist.length){
+      $('history-empty').classList.remove('hidden');
+      $('history-content').classList.add('hidden');
+      return;
+    }
+    $('history-empty').classList.add('hidden');
+    $('history-content').classList.remove('hidden');
+    var best = Math.max.apply(null, hist.map(function(h){ return Number(h.wpm) || 0; }));
+    var avgWpm = Math.round(hist.reduce(function(a, h){ return a + (Number(h.wpm) || 0); }, 0) / hist.length);
+    var avgAcc = Math.round(hist.reduce(function(a, h){ return a + (Number(h.accuracy) || 0); }, 0) / hist.length);
+    $('hist-count').textContent = hist.length;
+    $('hist-best').textContent = best;
+    $('hist-avg-wpm').textContent = avgWpm;
+    $('hist-avg-acc').textContent = avgAcc + '%';
+    var recent = hist.slice(-20);
+    $('history-chart').innerHTML = buildLineChartSVG(recent.map(function(h){ return Number(h.wpm) || 0; }), 'WPM across your last ' + recent.length + ' tests');
+    $('history-tbody').innerHTML = hist.slice().reverse().slice(0, 25).map(function(h){
+      return '<tr style="border-bottom:1px solid var(--border)">' +
+        '<td class="py-2.5 px-3">' + esc(formatDate(Number(h.date))) + '</td>' +
+        '<td class="py-2.5 px-3" style="color:var(--muted)">' + esc(modeLabel(h)) + '</td>' +
+        '<td class="py-2.5 px-3 text-right font-mono" style="color:var(--accent-text)">' + (Number(h.wpm) || 0) + '</td>' +
+        '<td class="py-2.5 px-3 text-right font-mono">' + (Number(h.accuracy) || 0) + '%</td>' +
+        '<td class="py-2.5 px-3 text-right font-mono" style="color:var(--bad)">' + (Number(h.mistakes) || 0) + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+  $('clear-history-btn').addEventListener('click', function(){
+    if (window.confirm('Clear all saved test history on this device? This cannot be undone.')){
+      clearHistory();
+      renderHistoryView();
+    }
+  });
+
+  /* =========================================================
+     View switching
+  ========================================================= */
+  var views = { test: $('view-test'), results: $('view-results'), race: $('view-race'), online: $('view-online'), history: $('view-history') };
+  var navLinks = document.querySelectorAll('[data-nav-view]');
+  var currentView = 'test';
+
+  function showView(name){
+    currentView = name;
+    Object.keys(views).forEach(function(key){
+      var v = views[key];
+      if (key === name){
+        v.classList.remove('hidden', 'view-visible');
+        void v.offsetWidth;
+        v.classList.add('view-visible');
+      } else {
+        v.classList.add('hidden');
+        v.classList.remove('view-visible');
+      }
+    });
+    var navName = name === 'results' ? 'test' : name;
+    navLinks.forEach(function(a){
+      var active = a.getAttribute('data-nav-view') === navName;
+      a.setAttribute('aria-current', active ? 'page' : 'false');
+      if (a.closest('nav')) a.classList.toggle('pill-active', active);
+    });
+    if (name === 'test') typer.reposition();
+    if (name === 'race') raceTyper.reposition();
+    if (name === 'online') onTyper.reposition();
+    window.scrollTo(0, 0);
+  }
+
+  function goTo(v){
+    // Leaving a running activity stops it (nothing is saved); entering one always starts fresh.
+    if (currentView === 'test' || currentView === 'results') practiceLeave();
+    if (currentView === 'race') raceLeave();
+    if (currentView === 'online') onlineLeave();
+    if (v === 'test') practiceEnter();
+    if (v === 'race') raceEnter();
+    if (v === 'online') onlineEnter();
+    if (v === 'history') renderHistoryView();
+    showView(v);
+    if (v === 'test') typer.focus();
+  }
+  navLinks.forEach(function(a){
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      goTo(a.getAttribute('data-nav-view'));
+    });
+  });
+
+  // "Just start typing": if focus is on the page itself, send the first printable key to the right input.
+  document.addEventListener('keydown', function(e){
+    if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+    var t = e.target;
+    var tag = t && t.tagName ? t.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (tag === 'button' && e.key === ' ') return;
+    if (currentView === 'test') typer.focus();
+    else if (currentView === 'race' && A.phase === 'racing') raceTyper.focus();
+    else if (currentView === 'online' && O.state === 'racing') onTyper.focus();
+  });
+
+  /* =========================================================
+     Theme + sound toggles
+  ========================================================= */
+  var THEME_KEY = 'tp_theme';
+  function applyTheme(t){
+    document.documentElement.setAttribute('data-theme', t);
+    $('icon-sun').classList.toggle('hidden', t !== 'light');
+    $('icon-moon').classList.toggle('hidden', t !== 'dark');
+  }
+  (function(){
+    var saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch (e){}
+    applyTheme(saved === 'light' || saved === 'dark' ? saved : 'dark');
+  })();
+  $('theme-toggle').addEventListener('click', function(){
+    var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e){}
+  });
+
+  function renderSoundButton(){
+    var on = Settings.get('sound');
+    $('sound-toggle').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('icon-sound-on').classList.toggle('hidden', !on);
+    $('icon-sound-off').classList.toggle('hidden', on);
+  }
+  $('sound-toggle').addEventListener('click', function(){
+    Settings.set('sound', !Settings.get('sound'));
+    renderSoundButton();
+    if (Settings.get('sound')){ Sound.prime(); Sound.beep(); toast('Sound on'); } else toast('Sound off');
+    if (currentView === 'test') typer.focus();
+  });
+
+  /* =========================================================
+     Boot
+  ========================================================= */
+  renderSoundButton();
+  practiceEnter();
+  showView('test');
+  setTimeout(function(){ typer.focus(); }, 50);
+
+  try {
+    var q = new URLSearchParams(window.location.search);
+    var rParam = q.get('room');
+    if (rParam){
+      var clean = String(rParam).trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+      if (clean.length === 4){
+        oEl.code.value = clean;
+        goTo('online');
+      }
+    }
+  } catch (e){}
+
+  // Re-measure the caret whenever layout may have changed (Tailwind / web fonts finishing, resize).
+  function repositionAll(){
+    if (currentView === 'test') typer.reposition();
+    if (currentView === 'race') raceTyper.reposition();
+    if (currentView === 'online') onTyper.reposition();
+  }
+  window.addEventListener('resize', repositionAll);
+  window.addEventListener('load', repositionAll);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(repositionAll);
+
+})();
+</script>
+</body>
+</html>
