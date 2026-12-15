@@ -15,7 +15,7 @@ export function initOnlineRace() {
 
   const oEl = {
     connect: $('on-connect'), lobby: $('on-lobby'), arena: $('on-arena'), results: $('on-results'),
-    error: $('on-error'), name: $('on-name'), server: $('on-server'), code: $('on-code'),
+    error: $('on-error'), name: $('on-name'), code: $('on-code'),
     quick: $('on-quick'), create: $('on-create'), join: $('on-join'),
     status: $('on-lobby-status'), title: $('on-lobby-title'), roomCode: $('on-room-code'), codeBox: $('on-code-box'),
     seats: $('on-seats'), start: $('on-start'),
@@ -72,7 +72,7 @@ export function initOnlineRace() {
   }
   function warmBackend() {
     if (isServedByPython()) return;
-    const wsUrl = normaliseServerUrl(Settings.get('server') || defaultServerUrl());
+    const wsUrl = defaultServerUrl();
     if (!wsUrl || isLocalWs(wsUrl)) return;
     const healthUrl = wsUrl.replace(/^ws(s?):\/\//i, 'http$1://').replace(/\/ws\/?$/, '/health');
     try { fetch(healthUrl, { mode: 'cors' }).catch(() => {}); } catch (e) { /* ignore */ }
@@ -104,8 +104,7 @@ export function initOnlineRace() {
   function oConnect(firstMsg) {
     if (O.ws) return;
     onError('');
-    const url = normaliseServerUrl(oEl.server.value);
-    Settings.set('server', oEl.server.value.trim() === defaultServerUrl() ? '' : oEl.server.value.trim());
+    const url = defaultServerUrl();
     const name = myName();
     setConnecting(true);
     O.state = 'connecting';
@@ -152,8 +151,8 @@ export function initOnlineRace() {
       if (!intended) {
         if (wasConnecting) {
           onError(remote
-            ? `Could not reach the race server at ${url}. If it was sleeping, try again in a few seconds or check Server settings.`
-            : `Could not reach the race server at ${url}. Start it with "python main.py", or check the address under Server settings.`);
+            ? 'Could not reach the race server. If it was sleeping, please wait a few seconds and try again.'
+            : 'Could not reach the race server. Make sure "python main.py" is running.');
         } else {
           onError('Connection to the server was lost.');
         }
@@ -394,7 +393,6 @@ export function initOnlineRace() {
     enter() {
       oDisconnect();
       oEl.name.value = Settings.get('name') || '';
-      oEl.server.value = Settings.get('server') || defaultServerUrl();
       onError('');
       setConnecting(false);
       onShow('connect');

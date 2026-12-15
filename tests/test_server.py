@@ -78,12 +78,14 @@ def test_websocket_private_room_create_and_join():
 
 
 def test_build_static_injects_backend_ws_url(tmp_path):
+    assert normalize_ws_url("wpm-lab-api") == "wss://wpm-lab-api.onrender.com/ws"
     assert normalize_ws_url("wpm-lab-api.onrender.com") == "wss://wpm-lab-api.onrender.com/ws"
     assert normalize_ws_url("https://api.example.com") == "wss://api.example.com/ws"
     assert normalize_ws_url("localhost:8000") == "ws://localhost:8000/ws"
 
-    out = build_static("wpm-lab-api.onrender.com", out_dir=tmp_path / "dist")
+    out = build_static("https://wpm-lab-api.onrender.com", out_dir=tmp_path / "dist")
     index_html = (out / "index.html").read_text(encoding="utf-8")
     assert '<meta name="tp-ws-url" content="wss://wpm-lab-api.onrender.com/ws">' in index_html
+    assert 'id="on-server"' not in index_html
     assert (out / "static" / "css" / "styles.css").is_file()
     assert (out / "static" / "js" / "onlineRace.js").is_file()

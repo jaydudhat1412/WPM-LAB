@@ -8,11 +8,11 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.0
-      - key: BACKEND_HOST
+      - key: BACKEND_URL
         fromService:
           type: web
           name: wpm-lab-api
-          property: host
+          envVarKey: RENDER_EXTERNAL_URL
 
   # Python FastAPI backend for live multiplayer WebSockets (/ws) and /health
   - type: web

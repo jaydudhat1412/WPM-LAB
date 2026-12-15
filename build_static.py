@@ -21,6 +21,13 @@ def normalize_ws_url(raw: str) -> str:
     elif not u.startswith(("ws://", "wss://")):
         scheme = "ws://" if u.startswith(("localhost", "127.0.0.1")) else "wss://"
         u = scheme + u
+    scheme, rest = u.split("://", 1)
+    host_part, *tail = rest.split("/", 1)
+    host_only = host_part.split(":", 1)[0]
+    if "." not in host_only and host_only not in ("localhost", "127.0.0.1"):
+        host_part = f"{host_only}.onrender.com" + (f":{host_part.split(':', 1)[1]}" if ":" in host_part else "")
+        rest = host_part + (f"/{tail[0]}" if tail else "")
+        u = f"{scheme}://{rest}"
     u = u.rstrip("/")
     if not u.endswith("/ws"):
         u += "/ws"
