@@ -14,9 +14,14 @@ A typing site with:
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The whole front end (HTML + Tailwind + JavaScript). No build step. |
-| `main.py` | Python server (FastAPI): serves `index.html` and runs the live race rooms on `/ws`. |
+| `main.py` | Python FastAPI entry point: mounts `/static`, serves routes, and runs uvicorn. |
+| `config.py` | Central configuration and race tuning constants. |
+| `race_manager.py` | Live multiplayer race rooms and WebSocket handler (`/ws`). |
+| `routes/pages.py` | HTTP routes for `/` and `/health`. |
 | `words.py` | Word lists the server uses to make race passages. |
+| `static/` | Modular frontend (`index.html`, `css/styles.css`, and ES modules in `js/`). |
+| `build_static.py` | Builds standalone `./dist` static site with injected backend WebSocket URL. |
+| `tests/test_server.py` | Smoke and integration tests for routes, WebSocket rooms, and static build. |
 | `requirements.txt` | Python packages. |
 
 ## Run it on your laptop
@@ -37,27 +42,28 @@ To try online mode alone, open the site in two browser windows, make a private r
 and join it with the code in the other. To play with friends on the same Wi-Fi, give them
 `http://<your-laptop-ip>:8000`.
 
-**Opening `index.html` directly** (double-click) works for everything except online races. For
-those, start `python main.py` and, under *Online → Server settings*, make sure the address is
-`ws://localhost:8000/ws`.
+To test the standalone static build locally (`dist/`), run `python build_static.py --backend localhost:8000`
+and serve `dist/` over HTTP (ES modules require an HTTP server rather than `file://`).
 
-## Put it on the internet (so anyone can race)
+## Put it on the internet (instant load + online races)
 
-Any host that can run a Python web process works. On Render (free tier):
+`render.yaml` deploys WPM LAB as **two Render services** so visitors never see Render's 30-second cold-start wake-up screen when opening the website:
 
-1. Push this folder to a GitHub repository.
-2. New → **Web Service**, connect the repository.
-3. Build command: `pip install -r requirements.txt`
-4. Start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
+1. **`wpm-lab` (Render Static Site, free, always on)**: built with `python build_static.py` into `dist/` so Practice, Bot Races, and History open instantaneously.
+2. **`wpm-lab-api` (Python Web Service, free)**: runs `uvicorn main:app --host 0.0.0.0 --port $PORT` solely for live **Online** multiplayer rooms (`/ws`) and `/health` background wakeup.
 
-Share the URL Render gives you. Notes:
+To deploy with Render Blueprints:
 
-- The free tier goes to sleep when idle; the first visit after a pause takes about 30 seconds.
-- Rooms live in memory. If the server restarts, current rooms disappear (nothing else is lost,
-  history and streaks are stored in each person's browser).
-- Use `https` – the page then connects with `wss://` automatically.
-- Optional: set the environment variable `ALLOWED_ORIGINS=https://your-site.example` to refuse
-  connections from other websites.
+1. Push this repository to GitHub.
+2. On Render, click **New → Blueprint** and connect the repository (Render reads `render.yaml` and links `wpm-lab` to `wpm-lab-api` automatically).
+3. Share the **`wpm-lab` Static Site URL** (not the `-api` URL).
+
+Notes:
+
+- If you instead configure a Render **Static Site** manually in the dashboard, set Build Command to `python build_static.py` with env var `BACKEND_HOST=<your-api-service>.onrender.com` and Publish Directory to `dist`.
+- When someone opens the Static Site, the browser silently pings `wpm-lab-api/health` in the background so the multiplayer server starts waking up while they practice.
+- Rooms live in memory. If the API server sleeps or restarts, active rooms reset (history and streaks are stored in each person's browser).
+- Optional: set `ALLOWED_ORIGINS=https://your-static-site.onrender.com` on `wpm-lab-api` to restrict WebSocket connections to your frontend origin.
 
 ## How online races stay fair
 
@@ -67,5 +73,5 @@ only reports what was typed.
 
 ## Tuning
 
-At the top of `main.py`: `MAX_PLAYERS`, `LOBBY_AUTOSTART` (seconds before a public room starts),
+At the top of `config.py`: `MAX_PLAYERS`, `LOBBY_AUTOSTART` (seconds before a public room starts),
 `PASSAGE_WORDS`, `AFTER_FIRST_FINISH` (how long the others get once someone finishes).

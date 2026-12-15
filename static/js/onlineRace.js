@@ -1,0 +1,408 @@
+/* Online multiplayer race over WebSocket (/ws). */
+
+import { clearTimers, createCliff, initials, renderStandings, runCountdown } from './cliff.js';
+import { Sound } from './sound.js';
+import { Days, saveHistoryEntry, Settings } from './storage.js';
+import { createTyper } from './typer.js';
+import { $, el, ordinal, randInt, srSay, toast } from './utils.js';
+
+export function initOnlineRace() {
+  const O = {
+    ws: null, connectTimer: null, wakeTimer: null, state: 'idle', // idle | connecting | lobby | countdown | racing | results
+    me: '', room: null, text: '', cliff: null, cliffIds: null, timers: [], sendTimer: null, lastSent: -1,
+    t0: 0, deadline: 0, statusTimer: null, wantLeave: false, done: false, saved: false, names: {},
+  };
+
+  const oEl = {
+    connect: $('on-connect'), lobby: $('on-lobby'), arena: $('on-arena'), results: $('on-results'),
+    error: $('on-error'), name: $('on-name'), server: $('on-server'), code: $('on-code'),
+    quick: $('on-quick'), create: $('on-create'), join: $('on-join'),
+    status: $('on-lobby-status'), title: $('on-lobby-title'), roomCode: $('on-room-code'), codeBox: $('on-code-box'),
+    seats: $('on-seats'), start: $('on-start'),
+    lanes: $('on-lanes'), countdown: $('on-countdown'), wpm: $('on-wpm'), acc: $('on-acc'), prog: $('on-prog'),
+    note: $('on-arena-note'),
+  };
+
+  const onTyper = createTyper({
+    input: $('online-input'), text: $('online-text'), viewport: $('online-viewport'),
+    caret: $('online-caret'), card: $('online-card'), requireExact: true,
+    onKey: (ok) => { Sound.key(ok); },
+    onInput: (len, prefix) => {
+      if (O.state !== 'racing') return;
+      const frac = prefix / Math.max(1, O.text.length);
+      O.cliff.set(O.me, frac);
+      oEl.prog.textContent = `${Math.round(frac * 100)}%`;
+      const e = Math.max((performance.now() - O.t0) / 1000, 0.5);
+      oEl.wpm.textContent = String(Math.round((onTyper.finalCorrect() / 5) / (e / 60)));
+      oEl.acc.textContent = `${onTyper.accuracy()}%`;
+    },
+    onComplete: () => {
+      oSend({ type: 'finish', typed: onTyper.typed(), accuracy: onTyper.accuracy() });
+      O.done = true;
+      oEl.note.textContent = 'Finished! Waiting for the others…';
+    },
+  });
+  onTyper.lock(true);
+
+  function isServedByPython() {
+    const m = document.querySelector('meta[name="tp-server"]');
+    return !!m && m.getAttribute('content') === 'on';
+  }
+  function configuredWsMeta() {
+    const m = document.querySelector('meta[name="tp-ws-url"]');
+    return m ? String(m.getAttribute('content') || '').trim() : '';
+  }
+  function isLocalWs(url) {
+    return /^wss?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(url);
+  }
+  function defaultServerUrl() {
+    if (isServedByPython()) return `${location.protocol === 'https:' ? 'wss://' : 'ws://'}${location.host}/ws`;
+    const metaUrl = configuredWsMeta();
+    if (metaUrl) return normaliseServerUrl(metaUrl);
+    return 'ws://localhost:8000/ws';
+  }
+  function normaliseServerUrl(raw) {
+    let u = String(raw || '').trim();
+    if (!u) return defaultServerUrl();
+    if (/^https:\/\//i.test(u)) u = `wss://${u.slice(8)}`;
+    else if (/^http:\/\//i.test(u)) u = `ws://${u.slice(7)}`;
+    else if (!/^wss?:\/\//i.test(u)) u = `${isLocalWs(`ws://${u}`) ? 'ws://' : 'wss://'}${u}`;
+    if (!/\/ws\/?$/.test(u)) u = `${u.replace(/\/+$/, '')}/ws`;
+    return u;
+  }
+  function warmBackend() {
+    if (isServedByPython()) return;
+    const wsUrl = normaliseServerUrl(Settings.get('server') || defaultServerUrl());
+    if (!wsUrl || isLocalWs(wsUrl)) return;
+    const healthUrl = wsUrl.replace(/^ws(s?):\/\//i, 'http$1://').replace(/\/ws\/?$/, '/health');
+    try { fetch(healthUrl, { mode: 'cors' }).catch(() => {}); } catch (e) { /* ignore */ }
+  }
+
+  function onShow(panel) {
+    ['connect', 'lobby', 'arena', 'results'].forEach((k) => { oEl[k].classList.toggle('hidden', k !== panel); });
+  }
+  function onError(msg) {
+    oEl.error.textContent = msg;
+    oEl.error.classList.toggle('hidden', !msg);
+  }
+  function setConnecting(v) {
+    [oEl.quick, oEl.create, oEl.join].forEach((b) => { b.disabled = !!v; });
+    oEl.quick.textContent = v ? 'Connecting…' : 'Quick race';
+  }
+  function myName() {
+    let n = oEl.name.value.replace(/[^A-Za-z0-9 _-]/g, '').trim().slice(0, 14);
+    if (!n) n = Settings.get('name') || (`Guest${randInt(100, 999)}`);
+    Settings.set('name', n);
+    oEl.name.value = n;
+    return n;
+  }
+
+  function oSend(obj) {
+    if (O.ws && O.ws.readyState === 1) O.ws.send(JSON.stringify(obj));
+  }
+
+  function oConnect(firstMsg) {
+    if (O.ws) return;
+    onError('');
+    const url = normaliseServerUrl(oEl.server.value);
+    Settings.set('server', oEl.server.value.trim() === defaultServerUrl() ? '' : oEl.server.value.trim());
+    const name = myName();
+    setConnecting(true);
+    O.state = 'connecting';
+    O.wantLeave = false;
+    let ws;
+    try { ws = new WebSocket(url); } catch (e) {
+      setConnecting(false);
+      O.state = 'idle';
+      onError(`That server address is not valid: ${url}`);
+      return;
+    }
+    O.ws = ws;
+    const remote = !isLocalWs(url);
+    O.connectTimer = setTimeout(() => {
+      if (ws.readyState !== 1) { try { ws.close(); } catch (e) { /* ignore */ } }
+    }, remote ? 45000 : 6000);
+    if (remote) {
+      O.wakeTimer = setTimeout(() => {
+        if (O.state === 'connecting') oEl.quick.textContent = 'Waking server…';
+      }, 2500);
+    }
+    ws.onopen = () => {
+      if (O.ws !== ws) return;
+      clearTimeout(O.connectTimer);
+      clearTimeout(O.wakeTimer);
+      oSend({ type: 'hello', name });
+      oSend(firstMsg);
+    };
+    ws.onmessage = (ev) => {
+      if (O.ws !== ws) return;
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (msg && typeof msg === 'object') oHandle(msg);
+    };
+    ws.onclose = () => {
+      if (O.ws !== ws) return;
+      clearTimeout(O.connectTimer);
+      clearTimeout(O.wakeTimer);
+      const wasConnecting = O.state === 'connecting';
+      const intended = O.wantLeave;
+      oReset();
+      onShow('connect');
+      setConnecting(false);
+      if (!intended) {
+        if (wasConnecting) {
+          onError(remote
+            ? `Could not reach the race server at ${url}. If it was sleeping, try again in a few seconds or check Server settings.`
+            : `Could not reach the race server at ${url}. Start it with "python main.py", or check the address under Server settings.`);
+        } else {
+          onError('Connection to the server was lost.');
+        }
+      }
+    };
+    ws.onerror = () => {};
+  }
+
+  function oReset() {
+    clearTimeout(O.connectTimer); O.connectTimer = null;
+    clearTimeout(O.wakeTimer); O.wakeTimer = null;
+    clearTimers(O.timers);
+    clearInterval(O.sendTimer); O.sendTimer = null;
+    clearInterval(O.statusTimer); O.statusTimer = null;
+    O.ws = null; O.state = 'idle'; O.room = null; O.me = ''; O.text = ''; O.done = false;
+    onTyper.lock(true);
+    oEl.countdown.classList.add('hidden');
+  }
+
+  function oDisconnect() {
+    O.wantLeave = true;
+    const old = O.ws;
+    oReset();
+    onShow('connect');
+    setConnecting(false);
+    if (old) { try { old.close(); } catch (e) { /* ignore */ } }
+  }
+
+  function oHandle(msg) {
+    switch (msg.type) {
+      case 'welcome': O.me = String(msg.id); break;
+      case 'room': onRoom(msg); break;
+      case 'start': onStartMsg(msg); break;
+      case 'progress': onProgress(msg); break;
+      case 'finished': onFinished(msg); break;
+      case 'results': onResults(msg); break;
+      case 'left': oDisconnect(); break;
+      case 'error':
+        setConnecting(false);
+        if (O.state === 'connecting' || O.state === 'idle') {
+          oDisconnect();
+          onShow('connect');
+          onError(String(msg.message || 'Something went wrong.'));
+        } else {
+          toast(String(msg.message || 'Something went wrong.'));
+        }
+        break;
+    }
+  }
+
+  function onRoom(msg) {
+    const wasLobbyish = O.state === 'connecting' || O.state === 'lobby' || O.state === 'results';
+    O.room = msg;
+    msg.players.forEach((p) => { O.names[p.id] = p.name; });
+    setConnecting(false);
+    if (msg.state === 'lobby') {
+      if (wasLobbyish || O.state === 'idle') {
+        O.state = 'lobby';
+        clearTimers(O.timers);
+        onShow('lobby');
+        renderLobby();
+      }
+      return;
+    }
+    if ((O.state === 'racing' || O.state === 'countdown') && O.cliff) {
+      const present = {};
+      msg.players.forEach((p) => { present[p.id] = true; });
+      Object.keys(O.names).forEach((id) => {
+        if (!present[id] && O.cliffIds && O.cliffIds[id]) O.cliff.left(id);
+      });
+    }
+  }
+
+  function renderLobby() {
+    const r = O.room;
+    if (!r) return;
+    oEl.title.textContent = r.public ? 'Quick race lobby' : 'Private room';
+    oEl.roomCode.textContent = r.code;
+    oEl.codeBox.classList.toggle('hidden', r.public);
+    oEl.seats.textContent = '';
+    for (let i = 0; i < r.max; i++) {
+      const p = r.players[i];
+      const seat = el('div', `seat${p ? (p.id === O.me ? ' you' : '') : ' empty'}`);
+      if (p) {
+        const dot = el('span', 'place-dot', initials(p.name));
+        seat.appendChild(dot);
+        const nm = el('div', 'font-semibold truncate', p.name);
+        if (p.id === O.me) nm.appendChild(el('span', 'tag', 'you'));
+        if (p.id === r.host) nm.appendChild(el('span', 'tag', 'host'));
+        seat.appendChild(nm);
+      } else {
+        seat.appendChild(el('span', 'text-sm', 'Waiting for player…'));
+      }
+      oEl.seats.appendChild(seat);
+    }
+    const isHost = r.host === O.me;
+    oEl.start.classList.toggle('hidden', r.public || !isHost);
+    oEl.start.disabled = r.players.length < 2;
+    O.deadline = r.starts_in === null || r.starts_in === undefined ? 0 : Date.now() + r.starts_in;
+    updateLobbyStatus();
+    clearInterval(O.statusTimer);
+    O.statusTimer = setInterval(updateLobbyStatus, 250);
+  }
+
+  function updateLobbyStatus() {
+    const r = O.room;
+    if (!r || O.state !== 'lobby') return;
+    const n = r.players.length;
+    let text;
+    if (O.deadline) {
+      text = `Race starts in ${Math.max(0, Math.ceil((O.deadline - Date.now()) / 1000))}s…`;
+    } else if (r.public) {
+      text = n < 2 ? 'Waiting for an opponent… the race starts 10 seconds after the second player joins.' : 'Starting soon…';
+    } else {
+      text = r.host === O.me
+        ? (n < 2 ? 'Share the room code with friends. You can start once someone joins.' : `${n} players ready. Start whenever you like.`)
+        : 'Waiting for the host to start the race.';
+    }
+    oEl.status.textContent = text;
+  }
+
+  function onStartMsg(msg) {
+    clearInterval(O.statusTimer); O.statusTimer = null;
+    clearTimers(O.timers);
+    O.text = String(msg.text || '');
+    O.state = 'countdown';
+    O.done = false; O.saved = false;
+    const list = msg.players.map((p) => ({ id: p.id, name: p.name, you: p.id === O.me }));
+    list.sort((a, b) => (b.you ? 1 : 0) - (a.you ? 1 : 0));
+    O.cliffIds = {};
+    list.forEach((p) => { O.cliffIds[p.id] = true; O.names[p.id] = p.name; });
+    O.cliff = createCliff(oEl.lanes, list);
+    oEl.wpm.textContent = '0'; oEl.acc.textContent = '100%'; oEl.prog.textContent = '0%';
+    oEl.note.textContent = 'Fix mistakes to keep climbing';
+    onTyper.lock(true);
+    onTyper.setTarget(O.text);
+    onShow('arena');
+    Sound.prime();
+    runCountdown(oEl.countdown, () => {
+      O.state = 'racing';
+      O.t0 = performance.now();
+      onTyper.lock(false);
+      onTyper.focus();
+      O.lastSent = -1;
+      O.sendTimer = setInterval(() => {
+        if (O.state !== 'racing' || O.done) return;
+        if (onTyper.prefix !== O.lastSent) {
+          O.lastSent = onTyper.prefix;
+          oSend({ type: 'progress', pos: onTyper.prefix });
+        }
+      }, 120);
+    }, O.timers);
+    srSay('Race starting');
+  }
+
+  function onProgress(msg) {
+    if (!O.cliff || !O.text) return;
+    msg.p.forEach((row) => {
+      const id = row[0];
+      if (id === O.me || !O.cliffIds[id]) return;
+      O.cliff.set(id, Number(row[1]) / Math.max(1, O.text.length));
+    });
+  }
+
+  function onFinished(msg) {
+    if (!O.cliff || !O.cliffIds || !O.cliffIds[msg.id]) return;
+    O.cliff.place(msg.id, Number(msg.place) || 1);
+    O.cliff.sub(msg.id, `${Number(msg.wpm) || 0} WPM`);
+    if (msg.id === O.me) oEl.wpm.textContent = String(Number(msg.wpm) || 0);
+  }
+
+  function onResults(msg) {
+    if (O.state === 'results') return;
+    clearInterval(O.sendTimer); O.sendTimer = null;
+    O.state = 'results';
+    onTyper.lock(true);
+    const rows = (msg.standings || []).map((s) => ({
+      id: s.id, name: String(s.name), place: Number(s.place), wpm: Number(s.wpm) || 0, finished: !!s.finished, pct: Number(s.pct) || 0,
+    }));
+    const mine = rows.filter((r) => r.id === O.me)[0];
+    $('on-res-title').textContent = !mine ? 'Race finished'
+      : (!mine.finished ? 'Race over' : (mine.place === 1 ? 'You won the race!' : `You came ${ordinal(mine.place)} of ${rows.length}`));
+    $('on-res-sub').textContent = `${rows.length} players · same passage for everyone`;
+    renderStandings($('on-standings'), rows, O.me);
+    if (mine && mine.finished && !O.saved) {
+      O.saved = true;
+      const secs = mine.wpm ? Math.round((O.text.length / 5) / (mine.wpm / 60)) : 0;
+      saveHistoryEntry({
+        date: Date.now(), mode: 'online', duration: secs, difficulty: 'medium', wpm: mine.wpm,
+        accuracy: onTyper.accuracy(), mistakes: onTyper.wrong, place: mine.place, players: rows.length, samples: [],
+      });
+      const goal = Days.add(secs);
+      if (goal.justMet) toast(`Daily goal reached! ${goal.streak}-day streak`);
+      if (mine.place === 1) Sound.pb(); else Sound.finish();
+    }
+    onShow('results');
+    srSay('Race finished.');
+  }
+
+  oEl.quick.addEventListener('click', () => { oConnect({ type: 'quick' }); });
+  oEl.create.addEventListener('click', () => { oConnect({ type: 'create' }); });
+  oEl.join.addEventListener('click', () => {
+    const code = oEl.code.value.trim().toUpperCase();
+    if (code.length !== 4) { onError('Enter the 4-letter room code.'); oEl.code.focus(); return; }
+    oConnect({ type: 'join', code });
+  });
+  oEl.code.addEventListener('input', () => {
+    oEl.code.value = oEl.code.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+    if (oEl.code.value.length === 4) onError('');
+  });
+  oEl.code.addEventListener('keydown', (e) => { if (e.key === 'Enter') oEl.join.click(); });
+  oEl.start.addEventListener('click', () => { oSend({ type: 'start' }); });
+  $('on-leave').addEventListener('click', oDisconnect);
+  $('on-arena-leave').addEventListener('click', oDisconnect);
+  $('on-res-leave').addEventListener('click', oDisconnect);
+  $('on-again').addEventListener('click', () => { oSend({ type: 'again' }); });
+  $('on-copy').addEventListener('click', () => {
+    const code = oEl.roomCode.textContent;
+    let shareText = code;
+    try {
+      if (window.location && window.location.origin) {
+        shareText = `${window.location.origin}${window.location.pathname}?room=${code}`;
+      }
+    } catch (e) { /* ignore */ }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareText).then(
+        () => { toast('Room link copied! Send to friends'); },
+        () => { toast(`Room code: ${code}`); },
+      );
+    } else {
+      toast(`Room code: ${code}`);
+    }
+  });
+
+  warmBackend();
+
+  return {
+    enter() {
+      oDisconnect();
+      oEl.name.value = Settings.get('name') || '';
+      oEl.server.value = Settings.get('server') || defaultServerUrl();
+      onError('');
+      setConnecting(false);
+      onShow('connect');
+    },
+    leave() { oDisconnect(); },
+    reposition() { onTyper.reposition(); },
+    focus() { onTyper.focus(); },
+    isRacing() { return O.state === 'racing'; },
+    setRoomCode(clean) { oEl.code.value = clean; },
+  };
+}

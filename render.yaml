@@ -1,11 +1,27 @@
 services:
+  # Instant static frontend (never sleeps, no Render wake-up screen)
   - type: web
     name: wpm-lab
+    runtime: static
+    buildCommand: python build_static.py
+    staticPublishPath: dist
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: BACKEND_HOST
+        fromService:
+          type: web
+          name: wpm-lab-api
+          property: host
+
+  # Python FastAPI backend for live multiplayer WebSockets (/ws) and /health
+  - type: web
+    name: wpm-lab-api
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.0
-

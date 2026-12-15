@@ -1,0 +1,63 @@
+/* History view rendering and reset controls. */
+
+import { buildLineChartSVG } from './charts.js';
+import { clearHistory, loadHistory } from './storage.js';
+import { $, addonNames, capitalize, esc, ordinal } from './utils.js';
+
+export function initHistoryView() {
+  function formatDate(ts) {
+    try {
+      return new Date(ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+
+  function modeLabel(h) {
+    const mode = ['practice', 'race', 'online'].indexOf(h.mode) !== -1 ? h.mode : 'practice';
+    if (mode === 'race') return `Race · ${ordinal(Number(h.place) || 1)} of ${Number(h.players) || 5}`;
+    if (mode === 'online') return `Online · ${ordinal(Number(h.place) || 1)} of ${Number(h.players) || 2}`;
+    const diff = ['easy', 'medium', 'hard'].indexOf(h.difficulty) !== -1 ? h.difficulty : 'medium';
+    const extras = addonNames(typeof h.addons === 'string' ? h.addons : '');
+    return `${Number(h.duration) || 0}s · ${capitalize(diff)}${extras.length ? ` + ${extras.join(', ')}` : ''}`;
+  }
+
+  function render() {
+    const hist = loadHistory().filter((h) => h && typeof h === 'object');
+    if (!hist.length) {
+      $('history-empty').classList.remove('hidden');
+      $('history-content').classList.add('hidden');
+      return;
+    }
+    $('history-empty').classList.add('hidden');
+    $('history-content').classList.remove('hidden');
+    const best = Math.max.apply(null, hist.map((h) => Number(h.wpm) || 0));
+    const avgWpm = Math.round(hist.reduce((a, h) => a + (Number(h.wpm) || 0), 0) / hist.length);
+    const avgAcc = Math.round(hist.reduce((a, h) => a + (Number(h.accuracy) || 0), 0) / hist.length);
+    $('hist-count').textContent = hist.length;
+    $('hist-best').textContent = best;
+    $('hist-avg-wpm').textContent = avgWpm;
+    $('hist-avg-acc').textContent = `${avgAcc}%`;
+    const recent = hist.slice(-20);
+    $('history-chart').innerHTML = buildLineChartSVG(
+      recent.map((h) => Number(h.wpm) || 0),
+      `WPM across your last ${recent.length} tests`,
+    );
+    $('history-tbody').innerHTML = hist.slice().reverse().slice(0, 25).map((h) => (
+      `<tr style="border-bottom:1px solid var(--border)">` +
+      `<td class="py-2.5 px-3">${esc(formatDate(Number(h.date)))}</td>` +
+      `<td class="py-2.5 px-3" style="color:var(--muted)">${esc(modeLabel(h))}</td>` +
+      `<td class="py-2.5 px-3 text-right font-mono" style="color:var(--accent-text)">${Number(h.wpm) || 0}</td>` +
+      `<td class="py-2.5 px-3 text-right font-mono">${Number(h.accuracy) || 0}%</td>` +
+      `<td class="py-2.5 px-3 text-right font-mono" style="color:var(--bad)">${Number(h.mistakes) || 0}</td>` +
+      `</tr>`
+    )).join('');
+  }
+
+  $('clear-history-btn').addEventListener('click', () => {
+    if (window.confirm('Clear all saved test history on this device? This cannot be undone.')) {
+      clearHistory();
+      render();
+    }
+  });
+
+  return { render };
+}

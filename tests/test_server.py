@@ -1,0 +1,89 @@
+"""Smoke and integration tests for refactored WPM LAB server and static assets."""
+import sys
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from build_static import build_static, normalize_ws_url  # noqa: E402
+from main import app  # noqa: E402
+
+client = TestClient(app)
+
+
+def test_index_serves_html_with_server_flag():
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert '<meta name="tp-server" content="on">' in resp.text
+    assert "/static/css/styles.css" in resp.text
+    assert "/static/js/main.js" in resp.text
+
+
+def test_health_endpoint():
+    resp = client.get("/health")
+    assert resp.status_code == 200
+    assert resp.headers.get("access-control-allow-origin") == "*"
+    data = resp.json()
+    assert data["ok"] is True
+    assert isinstance(data["rooms"], int)
+    assert isinstance(data["connections"], int)
+
+
+def test_static_assets_are_served():
+    for path in (
+        "/static/css/styles.css",
+        "/static/js/main.js",
+        "/static/js/utils.js",
+        "/static/js/storage.js",
+        "/static/js/sound.js",
+        "/static/js/words.js",
+        "/static/js/typer.js",
+        "/static/js/cliff.js",
+        "/static/js/charts.js",
+        "/static/js/practice.js",
+        "/static/js/botRace.js",
+        "/static/js/onlineRace.js",
+        "/static/js/historyView.js",
+    ):
+        resp = client.get(path)
+        assert resp.status_code == 200, f"Expected 200 for {path}, got {resp.status_code}"
+
+
+def test_websocket_private_room_create_and_join():
+    with client.websocket_connect("/ws") as ws1:
+        welcome1 = ws1.receive_json()
+        assert welcome1["type"] == "welcome"
+
+        ws1.send_json({"type": "hello", "name": "HostUser"})
+        ws1.send_json({"type": "create"})
+        room1 = ws1.receive_json()
+        assert room1["type"] == "room"
+        assert room1["public"] is False
+        assert len(room1["code"]) == 4
+        assert len(room1["players"]) == 1
+
+        with client.websocket_connect("/ws") as ws2:
+            welcome2 = ws2.receive_json()
+            assert welcome2["type"] == "welcome"
+            ws2.send_json({"type": "hello", "name": "GuestUser"})
+            ws2.send_json({"type": "join", "code": room1["code"]})
+
+            room2 = ws2.receive_json()
+            assert room2["type"] == "room"
+            assert room2["code"] == room1["code"]
+            assert len(room2["players"]) == 2
+
+
+def test_build_static_injects_backend_ws_url(tmp_path):
+    assert normalize_ws_url("wpm-lab-api.onrender.com") == "wss://wpm-lab-api.onrender.com/ws"
+    assert normalize_ws_url("https://api.example.com") == "wss://api.example.com/ws"
+    assert normalize_ws_url("localhost:8000") == "ws://localhost:8000/ws"
+
+    out = build_static("wpm-lab-api.onrender.com", out_dir=tmp_path / "dist")
+    index_html = (out / "index.html").read_text(encoding="utf-8")
+    assert '<meta name="tp-ws-url" content="wss://wpm-lab-api.onrender.com/ws">' in index_html
+    assert (out / "static" / "css" / "styles.css").is_file()
+    assert (out / "static" / "js" / "onlineRace.js").is_file()
