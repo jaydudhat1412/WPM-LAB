@@ -81,6 +81,7 @@ document.addEventListener('keydown', (e) => {
 const THEME_KEY = 'tp_theme';
 function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
+  document.documentElement.setAttribute('data-bs-theme', t);
   $('icon-sun').classList.toggle('hidden', t !== 'light');
   $('icon-moon').classList.toggle('hidden', t !== 'dark');
 }
