@@ -8,32 +8,68 @@ import { $, el, ordinal, randInt, srSay, toast } from './utils.js';
 
 export function initOnlineRace() {
   const O = {
-    ws: null, connectTimer: null, wakeTimer: null, state: 'idle', // idle | connecting | lobby | countdown | racing | results
-    me: '', room: null, text: '', cliff: null, cliffIds: null, timers: [], sendTimer: null, lastSent: -1,
-    t0: 0, deadline: 0, statusTimer: null, wantLeave: false, done: false, saved: false, names: {},
+    ws: null,
+    connectTimer: null,
+    wakeTimer: null,
+    state: 'idle', // idle | connecting | lobby | countdown | racing | results
+    me: '',
+    room: null,
+    text: '',
+    cliff: null,
+    cliffIds: null,
+    timers: [],
+    sendTimer: null,
+    lastSent: -1,
+    t0: 0,
+    deadline: 0,
+    statusTimer: null,
+    wantLeave: false,
+    done: false,
+    saved: false,
+    names: {},
   };
 
   const oEl = {
-    connect: $('on-connect'), lobby: $('on-lobby'), arena: $('on-arena'), results: $('on-results'),
-    error: $('on-error'), name: $('on-name'), code: $('on-code'),
-    quick: $('on-quick'), create: $('on-create'), join: $('on-join'),
-    status: $('on-lobby-status'), title: $('on-lobby-title'), roomCode: $('on-room-code'), codeBox: $('on-code-box'),
-    seats: $('on-seats'), start: $('on-start'),
-    lanes: $('on-lanes'), countdown: $('on-countdown'), wpm: $('on-wpm'), acc: $('on-acc'), prog: $('on-prog'),
+    connect: $('on-connect'),
+    lobby: $('on-lobby'),
+    arena: $('on-arena'),
+    results: $('on-results'),
+    error: $('on-error'),
+    name: $('on-name'),
+    code: $('on-code'),
+    quick: $('on-quick'),
+    create: $('on-create'),
+    join: $('on-join'),
+    status: $('on-lobby-status'),
+    title: $('on-lobby-title'),
+    roomCode: $('on-room-code'),
+    codeBox: $('on-code-box'),
+    seats: $('on-seats'),
+    start: $('on-start'),
+    lanes: $('on-lanes'),
+    countdown: $('on-countdown'),
+    wpm: $('on-wpm'),
+    acc: $('on-acc'),
+    prog: $('on-prog'),
     note: $('on-arena-note'),
   };
 
   const onTyper = createTyper({
-    input: $('online-input'), text: $('online-text'), viewport: $('online-viewport'),
-    caret: $('online-caret'), card: $('online-card'), requireExact: true,
-    onKey: (ok) => { Sound.key(ok); },
+    input: $('online-input'),
+    text: $('online-text'),
+    viewport: $('online-viewport'),
+    caret: $('online-caret'),
+    card: $('online-card'),
+    requireExact: true,
+    onKey: (ok) => Sound.key(ok),
     onInput: (len, prefix) => {
       if (O.state !== 'racing') return;
       const frac = prefix / Math.max(1, O.text.length);
       O.cliff.set(O.me, frac);
       oEl.prog.textContent = `${Math.round(frac * 100)}%`;
-      const e = Math.max((performance.now() - O.t0) / 1000, 0.5);
-      oEl.wpm.textContent = String(Math.round((onTyper.finalCorrect() / 5) / (e / 60)));
+
+      const elapsed = Math.max((performance.now() - O.t0) / 1000, 0.5);
+      oEl.wpm.textContent = String(Math.round((onTyper.finalCorrect() / 5) / (elapsed / 60)));
       oEl.acc.textContent = `${onTyper.accuracy()}%`;
     },
     onComplete: () => {
@@ -44,23 +80,21 @@ export function initOnlineRace() {
   });
   onTyper.lock(true);
 
+  /* ---------- Server URL & Background Wakeup ---------- */
   function isServedByPython() {
-    const m = document.querySelector('meta[name="tp-server"]');
-    return !!m && m.getAttribute('content') === 'on';
+    const meta = document.querySelector('meta[name="tp-server"]');
+    return !!meta && meta.getAttribute('content') === 'on';
   }
+
   function configuredWsMeta() {
-    const m = document.querySelector('meta[name="tp-ws-url"]');
-    return m ? String(m.getAttribute('content') || '').trim() : '';
+    const meta = document.querySelector('meta[name="tp-ws-url"]');
+    return meta ? String(meta.getAttribute('content') || '').trim() : '';
   }
+
   function isLocalWs(url) {
     return /^wss?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(url);
   }
-  function defaultServerUrl() {
-    if (isServedByPython()) return `${location.protocol === 'https:' ? 'wss://' : 'ws://'}${location.host}/ws`;
-    const metaUrl = configuredWsMeta();
-    if (metaUrl) return normaliseServerUrl(metaUrl);
-    return 'ws://localhost:8000/ws';
-  }
+
   function normaliseServerUrl(raw) {
     let u = String(raw || '').trim();
     if (!u) return defaultServerUrl();
@@ -70,104 +104,77 @@ export function initOnlineRace() {
     if (!/\/ws\/?$/.test(u)) u = `${u.replace(/\/+$/, '')}/ws`;
     return u;
   }
+
+  function defaultServerUrl() {
+    if (isServedByPython()) {
+      const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+      return `${proto}${location.host}/ws`;
+    }
+    const metaUrl = configuredWsMeta();
+    if (metaUrl) return normaliseServerUrl(metaUrl);
+    return 'ws://localhost:8000/ws';
+  }
+
   function warmBackend() {
     if (isServedByPython()) return;
     const wsUrl = defaultServerUrl();
     if (!wsUrl || isLocalWs(wsUrl)) return;
     const healthUrl = wsUrl.replace(/^ws(s?):\/\//i, 'http$1://').replace(/\/ws\/?$/, '/health');
-    try { fetch(healthUrl, { mode: 'cors' }).catch(() => {}); } catch (e) { /* ignore */ }
+    try {
+      fetch(healthUrl, { mode: 'cors' }).catch(() => {});
+    } catch (e) { /* ignore */ }
   }
 
+  /* ---------- UI & WebSocket Helpers ---------- */
   function onShow(panel) {
-    ['connect', 'lobby', 'arena', 'results'].forEach((k) => { oEl[k].classList.toggle('hidden', k !== panel); });
+    ['connect', 'lobby', 'arena', 'results'].forEach((k) => {
+      oEl[k].classList.toggle('hidden', k !== panel);
+    });
   }
+
   function onError(msg) {
     oEl.error.textContent = msg;
     oEl.error.classList.toggle('hidden', !msg);
   }
+
   function setConnecting(v) {
-    [oEl.quick, oEl.create, oEl.join].forEach((b) => { b.disabled = !!v; });
+    [oEl.quick, oEl.create, oEl.join].forEach((btn) => {
+      btn.disabled = !!v;
+    });
     oEl.quick.textContent = v ? 'Connecting…' : 'Quick race';
   }
+
   function myName() {
     let n = oEl.name.value.replace(/[^A-Za-z0-9 _-]/g, '').trim().slice(0, 14);
-    if (!n) n = Settings.get('name') || (`Guest${randInt(100, 999)}`);
+    if (!n) n = Settings.get('name') || `Guest${randInt(100, 999)}`;
     Settings.set('name', n);
     oEl.name.value = n;
     return n;
   }
 
   function oSend(obj) {
-    if (O.ws && O.ws.readyState === 1) O.ws.send(JSON.stringify(obj));
-  }
-
-  function oConnect(firstMsg) {
-    if (O.ws) return;
-    onError('');
-    const url = defaultServerUrl();
-    const name = myName();
-    setConnecting(true);
-    O.state = 'connecting';
-    O.wantLeave = false;
-    let ws;
-    try { ws = new WebSocket(url); } catch (e) {
-      setConnecting(false);
-      O.state = 'idle';
-      onError(`That server address is not valid: ${url}`);
-      return;
+    if (O.ws && O.ws.readyState === 1) {
+      O.ws.send(JSON.stringify(obj));
     }
-    O.ws = ws;
-    const remote = !isLocalWs(url);
-    O.connectTimer = setTimeout(() => {
-      if (ws.readyState !== 1) { try { ws.close(); } catch (e) { /* ignore */ } }
-    }, remote ? 45000 : 6000);
-    if (remote) {
-      O.wakeTimer = setTimeout(() => {
-        if (O.state === 'connecting') oEl.quick.textContent = 'Waking server…';
-      }, 2500);
-    }
-    ws.onopen = () => {
-      if (O.ws !== ws) return;
-      clearTimeout(O.connectTimer);
-      clearTimeout(O.wakeTimer);
-      oSend({ type: 'hello', name });
-      oSend(firstMsg);
-    };
-    ws.onmessage = (ev) => {
-      if (O.ws !== ws) return;
-      let msg;
-      try { msg = JSON.parse(ev.data); } catch (e) { return; }
-      if (msg && typeof msg === 'object') oHandle(msg);
-    };
-    ws.onclose = () => {
-      if (O.ws !== ws) return;
-      clearTimeout(O.connectTimer);
-      clearTimeout(O.wakeTimer);
-      const wasConnecting = O.state === 'connecting';
-      const intended = O.wantLeave;
-      oReset();
-      onShow('connect');
-      setConnecting(false);
-      if (!intended) {
-        if (wasConnecting) {
-          onError(remote
-            ? 'Could not reach the race server. If it was sleeping, please wait a few seconds and try again.'
-            : 'Could not reach the race server. Make sure "python main.py" is running.');
-        } else {
-          onError('Connection to the server was lost.');
-        }
-      }
-    };
-    ws.onerror = () => {};
   }
 
   function oReset() {
-    clearTimeout(O.connectTimer); O.connectTimer = null;
-    clearTimeout(O.wakeTimer); O.wakeTimer = null;
+    clearTimeout(O.connectTimer);
+    O.connectTimer = null;
+    clearTimeout(O.wakeTimer);
+    O.wakeTimer = null;
     clearTimers(O.timers);
-    clearInterval(O.sendTimer); O.sendTimer = null;
-    clearInterval(O.statusTimer); O.statusTimer = null;
-    O.ws = null; O.state = 'idle'; O.room = null; O.me = ''; O.text = ''; O.done = false;
+    clearInterval(O.sendTimer);
+    O.sendTimer = null;
+    clearInterval(O.statusTimer);
+    O.statusTimer = null;
+
+    O.ws = null;
+    O.state = 'idle';
+    O.room = null;
+    O.me = '';
+    O.text = '';
+    O.done = false;
     onTyper.lock(true);
     oEl.countdown.classList.add('hidden');
   }
@@ -178,18 +185,113 @@ export function initOnlineRace() {
     oReset();
     onShow('connect');
     setConnecting(false);
-    if (old) { try { old.close(); } catch (e) { /* ignore */ } }
+    if (old) {
+      try {
+        old.close();
+      } catch (e) { /* ignore */ }
+    }
   }
 
+  function oConnect(firstMsg) {
+    if (O.ws) return;
+    onError('');
+
+    const url = defaultServerUrl();
+    const name = myName();
+    setConnecting(true);
+    O.state = 'connecting';
+    O.wantLeave = false;
+
+    let ws;
+    try {
+      ws = new WebSocket(url);
+    } catch (e) {
+      setConnecting(false);
+      O.state = 'idle';
+      onError(`That server address is not valid: ${url}`);
+      return;
+    }
+
+    O.ws = ws;
+    const remote = !isLocalWs(url);
+    O.connectTimer = setTimeout(() => {
+      if (ws.readyState !== 1) {
+        try {
+          ws.close();
+        } catch (e) { /* ignore */ }
+      }
+    }, remote ? 45000 : 6000);
+
+    if (remote) {
+      O.wakeTimer = setTimeout(() => {
+        if (O.state === 'connecting') oEl.quick.textContent = 'Waking server…';
+      }, 2500);
+    }
+
+    ws.onopen = () => {
+      clearTimeout(O.connectTimer);
+      clearTimeout(O.wakeTimer);
+      oSend({ type: 'hello', name });
+      oSend(firstMsg);
+    };
+
+    ws.onmessage = (ev) => {
+      let msg;
+      try {
+        msg = JSON.parse(ev.data);
+      } catch (e) {
+        return;
+      }
+      if (msg && typeof msg === 'object') oHandle(msg);
+    };
+
+    ws.onclose = () => {
+      clearTimeout(O.connectTimer);
+      clearTimeout(O.wakeTimer);
+      const wasConnecting = O.state === 'connecting';
+      const intended = O.wantLeave;
+      oReset();
+      onShow('connect');
+      setConnecting(false);
+
+      if (!intended) {
+        if (wasConnecting) {
+          onError(remote
+            ? 'Could not reach the race server. If it was sleeping, please wait a few seconds and try again.'
+            : 'Could not reach the race server. Make sure "python main.py" is running.');
+        } else {
+          onError('Connection to the server was lost.');
+        }
+      }
+    };
+
+    ws.onerror = () => {};
+  }
+
+  /* ---------- Incoming Server Messages ---------- */
   function oHandle(msg) {
     switch (msg.type) {
-      case 'welcome': O.me = String(msg.id); break;
-      case 'room': onRoom(msg); break;
-      case 'start': onStartMsg(msg); break;
-      case 'progress': onProgress(msg); break;
-      case 'finished': onFinished(msg); break;
-      case 'results': onResults(msg); break;
-      case 'left': oDisconnect(); break;
+      case 'welcome':
+        O.me = String(msg.id);
+        break;
+      case 'room':
+        onRoom(msg);
+        break;
+      case 'start':
+        onStartMsg(msg);
+        break;
+      case 'progress':
+        onProgress(msg);
+        break;
+      case 'finished':
+        onFinished(msg);
+        break;
+      case 'results':
+        onResults(msg);
+        break;
+      case 'left':
+        oDisconnect();
+        break;
       case 'error':
         setConnecting(false);
         if (O.state === 'connecting' || O.state === 'idle') {
@@ -206,8 +308,11 @@ export function initOnlineRace() {
   function onRoom(msg) {
     const wasLobbyish = O.state === 'connecting' || O.state === 'lobby' || O.state === 'results';
     O.room = msg;
-    msg.players.forEach((p) => { O.names[p.id] = p.name; });
+    msg.players.forEach((p) => {
+      O.names[p.id] = p.name;
+    });
     setConnecting(false);
+
     if (msg.state === 'lobby') {
       if (wasLobbyish || O.state === 'idle') {
         O.state = 'lobby';
@@ -217,11 +322,16 @@ export function initOnlineRace() {
       }
       return;
     }
+
     if ((O.state === 'racing' || O.state === 'countdown') && O.cliff) {
       const present = {};
-      msg.players.forEach((p) => { present[p.id] = true; });
+      msg.players.forEach((p) => {
+        present[p.id] = true;
+      });
       Object.keys(O.names).forEach((id) => {
-        if (!present[id] && O.cliffIds && O.cliffIds[id]) O.cliff.left(id);
+        if (!present[id] && O.cliffIds && O.cliffIds[id]) {
+          O.cliff.left(id);
+        }
       });
     }
   }
@@ -229,16 +339,17 @@ export function initOnlineRace() {
   function renderLobby() {
     const r = O.room;
     if (!r) return;
+
     oEl.title.textContent = r.public ? 'Quick race lobby' : 'Private room';
     oEl.roomCode.textContent = r.code;
     oEl.codeBox.classList.toggle('hidden', r.public);
     oEl.seats.textContent = '';
+
     for (let i = 0; i < r.max; i++) {
       const p = r.players[i];
       const seat = el('div', `seat${p ? (p.id === O.me ? ' you' : '') : ' empty'}`);
       if (p) {
-        const dot = el('span', 'place-dot', initials(p.name));
-        seat.appendChild(dot);
+        seat.appendChild(el('span', 'place-dot', initials(p.name)));
         const nm = el('div', 'font-semibold truncate', p.name);
         if (p.id === O.me) nm.appendChild(el('span', 'tag', 'you'));
         if (p.id === r.host) nm.appendChild(el('span', 'tag', 'host'));
@@ -248,10 +359,12 @@ export function initOnlineRace() {
       }
       oEl.seats.appendChild(seat);
     }
+
     const isHost = r.host === O.me;
     oEl.start.classList.toggle('hidden', r.public || !isHost);
     oEl.start.disabled = r.players.length < 2;
     O.deadline = r.starts_in === null || r.starts_in === undefined ? 0 : Date.now() + r.starts_in;
+
     updateLobbyStatus();
     clearInterval(O.statusTimer);
     O.statusTimer = setInterval(updateLobbyStatus, 250);
@@ -260,12 +373,15 @@ export function initOnlineRace() {
   function updateLobbyStatus() {
     const r = O.room;
     if (!r || O.state !== 'lobby') return;
+
     const n = r.players.length;
     let text;
     if (O.deadline) {
       text = `Race starts in ${Math.max(0, Math.ceil((O.deadline - Date.now()) / 1000))}s…`;
     } else if (r.public) {
-      text = n < 2 ? 'Waiting for an opponent… the race starts 10 seconds after the second player joins.' : 'Starting soon…';
+      text = n < 2
+        ? 'Waiting for an opponent… the race starts 10 seconds after the second player joins.'
+        : 'Starting soon…';
     } else {
       text = r.host === O.me
         ? (n < 2 ? 'Share the room code with friends. You can start once someone joins.' : `${n} players ready. Start whenever you like.`)
@@ -275,28 +391,42 @@ export function initOnlineRace() {
   }
 
   function onStartMsg(msg) {
-    clearInterval(O.statusTimer); O.statusTimer = null;
+    clearInterval(O.statusTimer);
+    O.statusTimer = null;
     clearTimers(O.timers);
+
     O.text = String(msg.text || '');
     O.state = 'countdown';
-    O.done = false; O.saved = false;
+    O.done = false;
+    O.saved = false;
+
     const list = msg.players.map((p) => ({ id: p.id, name: p.name, you: p.id === O.me }));
     list.sort((a, b) => (b.you ? 1 : 0) - (a.you ? 1 : 0));
+
     O.cliffIds = {};
-    list.forEach((p) => { O.cliffIds[p.id] = true; O.names[p.id] = p.name; });
+    list.forEach((p) => {
+      O.cliffIds[p.id] = true;
+      O.names[p.id] = p.name;
+    });
+
     O.cliff = createCliff(oEl.lanes, list);
-    oEl.wpm.textContent = '0'; oEl.acc.textContent = '100%'; oEl.prog.textContent = '0%';
+    oEl.wpm.textContent = '0';
+    oEl.acc.textContent = '100%';
+    oEl.prog.textContent = '0%';
     oEl.note.textContent = 'Fix mistakes to keep climbing';
+
     onTyper.lock(true);
     onTyper.setTarget(O.text);
     onShow('arena');
     Sound.prime();
+
     runCountdown(oEl.countdown, () => {
       O.state = 'racing';
       O.t0 = performance.now();
       onTyper.lock(false);
       onTyper.focus();
       O.lastSent = -1;
+
       O.sendTimer = setInterval(() => {
         if (O.state !== 'racing' || O.done) return;
         if (onTyper.prefix !== O.lastSent) {
@@ -305,6 +435,7 @@ export function initOnlineRace() {
         }
       }, 120);
     }, O.timers);
+
     srSay('Race starting');
   }
 
@@ -326,49 +457,80 @@ export function initOnlineRace() {
 
   function onResults(msg) {
     if (O.state === 'results') return;
-    clearInterval(O.sendTimer); O.sendTimer = null;
+    clearInterval(O.sendTimer);
+    O.sendTimer = null;
     O.state = 'results';
     onTyper.lock(true);
+
     const rows = (msg.standings || []).map((s) => ({
-      id: s.id, name: String(s.name), place: Number(s.place), wpm: Number(s.wpm) || 0, finished: !!s.finished, pct: Number(s.pct) || 0,
+      id: s.id,
+      name: String(s.name),
+      place: Number(s.place),
+      wpm: Number(s.wpm) || 0,
+      finished: !!s.finished,
+      pct: Number(s.pct) || 0,
     }));
+
     const mine = rows.filter((r) => r.id === O.me)[0];
-    $('on-res-title').textContent = !mine ? 'Race finished'
+    $('on-res-title').textContent = !mine
+      ? 'Race finished'
       : (!mine.finished ? 'Race over' : (mine.place === 1 ? 'You won the race!' : `You came ${ordinal(mine.place)} of ${rows.length}`));
     $('on-res-sub').textContent = `${rows.length} players · same passage for everyone`;
     renderStandings($('on-standings'), rows, O.me);
+
     if (mine && mine.finished && !O.saved) {
       O.saved = true;
       const secs = mine.wpm ? Math.round((O.text.length / 5) / (mine.wpm / 60)) : 0;
       saveHistoryEntry({
-        date: Date.now(), mode: 'online', duration: secs, difficulty: 'medium', wpm: mine.wpm,
-        accuracy: onTyper.accuracy(), mistakes: onTyper.wrong, place: mine.place, players: rows.length, samples: [],
+        date: Date.now(),
+        mode: 'online',
+        duration: secs,
+        difficulty: 'medium',
+        wpm: mine.wpm,
+        accuracy: onTyper.accuracy(),
+        mistakes: onTyper.wrong,
+        place: mine.place,
+        players: rows.length,
+        samples: [],
       });
       const goal = Days.add(secs);
       if (goal.justMet) toast(`Daily goal reached! ${goal.streak}-day streak`);
-      if (mine.place === 1) Sound.pb(); else Sound.finish();
+      if (mine.place === 1) Sound.pb();
+      else Sound.finish();
     }
+
     onShow('results');
     srSay('Race finished.');
   }
 
-  oEl.quick.addEventListener('click', () => { oConnect({ type: 'quick' }); });
-  oEl.create.addEventListener('click', () => { oConnect({ type: 'create' }); });
+  /* ---------- Event Listeners ---------- */
+  oEl.quick.addEventListener('click', () => oConnect({ type: 'quick' }));
+  oEl.create.addEventListener('click', () => oConnect({ type: 'create' }));
+
   oEl.join.addEventListener('click', () => {
     const code = oEl.code.value.trim().toUpperCase();
-    if (code.length !== 4) { onError('Enter the 4-letter room code.'); oEl.code.focus(); return; }
+    if (code.length !== 4) {
+      onError('Enter the 4-letter room code.');
+      oEl.code.focus();
+      return;
+    }
     oConnect({ type: 'join', code });
   });
+
   oEl.code.addEventListener('input', () => {
     oEl.code.value = oEl.code.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
     if (oEl.code.value.length === 4) onError('');
   });
-  oEl.code.addEventListener('keydown', (e) => { if (e.key === 'Enter') oEl.join.click(); });
-  oEl.start.addEventListener('click', () => { oSend({ type: 'start' }); });
+  oEl.code.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') oEl.join.click();
+  });
+
+  oEl.start.addEventListener('click', () => oSend({ type: 'start' }));
   $('on-leave').addEventListener('click', oDisconnect);
   $('on-arena-leave').addEventListener('click', oDisconnect);
   $('on-res-leave').addEventListener('click', oDisconnect);
-  $('on-again').addEventListener('click', () => { oSend({ type: 'again' }); });
+  $('on-again').addEventListener('click', () => oSend({ type: 'again' }));
+
   $('on-copy').addEventListener('click', () => {
     const code = oEl.roomCode.textContent;
     let shareText = code;
@@ -377,10 +539,11 @@ export function initOnlineRace() {
         shareText = `${window.location.origin}${window.location.pathname}?room=${code}`;
       }
     } catch (e) { /* ignore */ }
+
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(shareText).then(
-        () => { toast('Room link copied! Send to friends'); },
-        () => { toast(`Room code: ${code}`); },
+        () => toast('Room link copied! Send to friends'),
+        () => toast(`Room code: ${code}`),
       );
     } else {
       toast(`Room code: ${code}`);

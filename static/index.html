@@ -1,464 +1,617 @@
 <!doctype html>
 <html lang="en" data-theme="dark" data-bs-theme="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WPM LAB</title>
-<meta name="tp-server" content="off">
-<meta name="tp-ws-url" content="">
-<meta name="description" content="WPM LAB - Free typing practice: timed tests, a climbing race against bots, live online races, daily goals and progress tracking.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WPM LAB</title>
+  <meta name="tp-server" content="off">
+  <meta name="tp-ws-url" content="">
+  <meta name="description" content="WPM LAB - Free typing practice: timed tests, a climbing race against bots, live online races, daily goals and progress tracking.">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
-<link rel="stylesheet" href="/static/css/styles.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/css/styles.css">
 </head>
 <body class="min-vh-100 d-flex flex-column">
 
-<div aria-live="polite" class="visually-hidden" id="sr-status"></div>
-<div id="toast" role="status" aria-live="polite"></div>
+  <div aria-live="polite" class="visually-hidden" id="sr-status"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
 
-<!-- ============ NAV ============ -->
-<header class="site-header sticky-top">
-  <nav class="app-shell mx-auto px-3 py-3 d-flex flex-wrap align-items-center justify-content-between column-gap-3 row-gap-2">
-    <div class="d-flex align-items-center gap-3">
-      <div class="brand-mark" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-11 4 7 3-4 5 8z"/></svg>
-      </div>
-      <div class="d-flex align-items-baseline gap-2">
-        <span class="brand-title fs-5">WPM LAB</span>
-        <span class="brand-badge d-none d-sm-inline-flex">TYPE · CLIMB</span>
-      </div>
-    </div>
-    <div class="nav-controls d-flex align-items-center gap-2 justify-content-between">
-      <div class="nav-dock d-flex align-items-center gap-1">
-        <a href="#" data-nav-view="test" class="pill nav-pill" aria-current="page">Practice</a>
-        <a href="#" data-nav-view="race" class="pill nav-pill">Race</a>
-        <a href="#" data-nav-view="online" class="pill nav-pill">Online</a>
-        <a href="#" data-nav-view="history" class="pill nav-pill">History</a>
-      </div>
-      <div class="d-flex align-items-center gap-2">
-        <button id="sound-toggle" class="icon-btn icon-sm" aria-label="Sound effects" aria-pressed="false" title="Sound effects" type="button">
-          <svg id="icon-sound-off" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
-          <svg id="icon-sound-on" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="hidden"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-        </button>
-        <button id="theme-toggle" class="icon-btn icon-sm" aria-label="Toggle light and dark theme" title="Toggle theme" type="button">
-          <svg id="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-          <svg id="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="hidden"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        </button>
-      </div>
-    </div>
-  </nav>
-</header>
-
-<main class="flex-grow-1 w-100 app-shell mx-auto px-3 py-4 py-sm-5">
-
-  <!-- ============ PRACTICE VIEW ============ -->
-  <section id="view-test" class="view">
-
-    <!-- daily goal + streak -->
-    <div id="goal-card" class="stat-tile goal-panel mb-4 d-flex flex-wrap align-items-center column-gap-4 row-gap-3">
+  <!-- ============ HEADER & NAVIGATION ============ -->
+  <header class="site-header sticky-top">
+    <nav class="app-shell mx-auto px-3 py-3 d-flex flex-wrap align-items-center justify-content-between column-gap-3 row-gap-2">
       <div class="d-flex align-items-center gap-3">
-        <div class="streak-flame" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.4 1 2 2 2-.5-3 0-6 1-8z"/></svg>
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 20l6-11 4 7 3-4 5 8z"/>
+          </svg>
         </div>
-        <div>
-          <div class="stat-label">Daily streak</div>
-          <div id="goal-streak" class="stat-value fs-5">0 days</div>
-        </div>
-      </div>
-      <div class="flex-grow-1" style="min-width:180px">
-        <div class="d-flex justify-content-between align-items-baseline text-xs mb-2">
-          <span class="stat-label">Today's goal</span>
-          <span id="goal-text" class="font-monospace fw-semibold" style="color:var(--ink)">0 / 5 min</span>
-        </div>
-        <div class="progress progress-track rounded-pill overflow-hidden" style="height:8px">
-          <div id="goal-bar" class="progress-bar progress-fill" role="progressbar" style="width:0%"></div>
+        <div class="d-flex align-items-baseline gap-2">
+          <span class="brand-title fs-5">WPM LAB</span>
+          <span class="brand-badge d-none d-sm-inline-flex">TYPE · CLIMB</span>
         </div>
       </div>
-      <div id="goal-week" class="d-flex gap-2" role="img" aria-label="Last 7 days"></div>
-      <label class="text-xs d-flex align-items-center gap-2 mb-0" style="color:var(--muted)">Goal
-        <select id="goal-select" class="field form-select" style="width:auto; min-height:38px; padding:0 28px 0 10px">
-          <option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option>
-        </select>
-      </label>
-    </div>
 
-    <div class="control-bar mb-3 d-flex flex-column gap-3">
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div role="group" aria-label="Test duration" id="duration-pills" class="pill-group d-flex gap-1">
-          <button type="button" class="pill" data-duration="15" aria-pressed="false">15s</button>
-          <button type="button" class="pill" data-duration="30" aria-pressed="false">30s</button>
-          <button type="button" class="pill pill-active" data-duration="60" aria-pressed="true">60s</button>
-          <button type="button" class="pill" data-duration="120" aria-pressed="false">120s</button>
+      <div class="nav-controls d-flex align-items-center gap-2 justify-content-between">
+        <div class="nav-dock d-flex align-items-center gap-1">
+          <a href="#" data-nav-view="test" class="pill nav-pill" aria-current="page">Practice</a>
+          <a href="#" data-nav-view="race" class="pill nav-pill">Race</a>
+          <a href="#" data-nav-view="online" class="pill nav-pill">Online</a>
+          <a href="#" data-nav-view="history" class="pill nav-pill">History</a>
         </div>
-        <div class="d-flex flex-wrap gap-2 align-items-center">
-          <div role="group" aria-label="Difficulty" id="difficulty-pills" class="pill-group d-flex gap-1">
-            <button type="button" class="pill" data-difficulty="easy" aria-pressed="false">Easy</button>
-            <button type="button" class="pill pill-active" data-difficulty="medium" aria-pressed="true">Medium</button>
-            <button type="button" class="pill" data-difficulty="hard" aria-pressed="false">Hard</button>
-          </div>
-          <button type="button" id="new-text-btn" class="pill pill-ghost" style="min-width:auto">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="me-2"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>
-            New text
+
+        <div class="d-flex align-items-center gap-2">
+          <button id="sound-toggle" class="icon-btn icon-sm" aria-label="Sound effects" aria-pressed="false" title="Sound effects" type="button">
+            <svg id="icon-sound-off" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4z"/>
+              <path d="M22 9l-6 6M16 9l6 6"/>
+            </svg>
+            <svg id="icon-sound-on" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="hidden">
+              <path d="M11 5 6 9H3v6h3l5 4z"/>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>
+            </svg>
+          </button>
+
+          <button id="theme-toggle" class="icon-btn icon-sm" aria-label="Toggle light and dark theme" title="Toggle theme" type="button">
+            <svg id="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+            </svg>
+            <svg id="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="hidden">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+            </svg>
           </button>
         </div>
       </div>
+    </nav>
+  </header>
 
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div role="group" aria-label="Text add-ons" id="addon-chips" class="d-flex flex-wrap gap-2">
-          <button type="button" class="chip" data-addon="caps" aria-pressed="false"><span class="box"></span>Capitals</button>
-          <button type="button" class="chip" data-addon="nums" aria-pressed="false"><span class="box"></span>Numbers</button>
-          <button type="button" class="chip" data-addon="punct" aria-pressed="false"><span class="box"></span>Punctuation</button>
-        </div>
-        <div id="pb-badge" class="text-sm d-flex align-items-center gap-2" style="color:var(--muted)"></div>
-      </div>
-    </div>
+  <main class="flex-grow-1 w-100 app-shell mx-auto px-3 py-4 py-sm-5">
 
-    <div id="stats-row" class="row g-3 mb-3">
-      <div class="col-6 col-sm-3">
-        <div class="stat-tile stat-metric h-100">
-          <div class="stat-label">Time left</div>
-          <div id="stat-time" class="stat-value fs-3" style="color:var(--accent-text)">1:00</div>
-        </div>
-      </div>
-      <div class="col-6 col-sm-3">
-        <div class="stat-tile stat-metric h-100">
-          <div class="stat-label">WPM</div>
-          <div id="stat-wpm" class="stat-value fs-3">0</div>
-        </div>
-      </div>
-      <div class="col-6 col-sm-3">
-        <div class="stat-tile stat-metric h-100">
-          <div class="stat-label">Accuracy</div>
-          <div id="stat-accuracy" class="stat-value fs-3" style="color:var(--good)">100%</div>
-        </div>
-      </div>
-      <div class="col-6 col-sm-3">
-        <div class="stat-tile stat-metric h-100">
-          <div class="stat-label">Mistakes</div>
-          <div id="stat-mistakes" class="stat-value fs-3" style="color:var(--bad)">0</div>
-        </div>
-      </div>
-    </div>
+    <!-- ============ PRACTICE VIEW ============ -->
+    <section id="view-test" class="view">
 
-    <div id="typing-card" class="typing-card p-4 p-sm-5 user-select-none">
-      <div id="typing-viewport" class="typing-viewport position-relative">
-        <div id="typing-text" class="typing-text"></div>
-        <div id="caret" class="caret"></div>
-      </div>
-      <div id="start-hint" class="start-hint">
-        <span class="hint-pill">Click here or just start typing to begin</span>
-      </div>
-    </div>
-    <label for="hidden-input" class="visually-hidden">Type the paragraph shown above</label>
-    <input id="hidden-input" class="visually-hidden" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" aria-label="Typing input">
-
-    <div class="mt-3">
-      <div class="progress progress-track rounded-pill overflow-hidden" style="height:6px">
-        <div id="progress-bar" class="progress-bar progress-fill" role="progressbar" style="width:0%"></div>
-      </div>
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 text-xs" style="color:var(--muted)">
-        <div class="d-flex align-items-center gap-2"><kbd>Tab</kbd><span>restart</span><span class="mx-1 opacity-50">·</span><kbd>Esc</kbd><span>reset</span></div>
-        <div>Click the passage anytime to focus</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ PRACTICE RESULTS ============ -->
-  <section id="view-results" class="view hidden">
-    <div class="mb-4">
-      <div class="section-eyebrow">Session summary</div>
-      <h1 class="section-title h2 mb-1">Test complete</h1>
-      <p id="res-subtitle" class="text-sm mb-0" style="color:var(--muted)">60 seconds · Medium</p>
-    </div>
-
-    <div id="res-pb" class="pb-banner mb-3 hidden" role="status">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>
-      <div>
-        <div id="res-pb-title" class="fw-bold">New personal best!</div>
-        <div id="res-pb-sub" class="text-sm" style="color:var(--muted)"></div>
-      </div>
-    </div>
-
-    <div class="row g-3 mb-3">
-      <div class="col-12 col-md-4 d-flex flex-column gap-3">
-        <div class="stat-tile stat-hero flex-grow-1">
-          <div class="stat-label">WPM</div>
-          <div id="res-wpm" class="stat-value" style="font-size:3.2rem; color:var(--accent-text)">0</div>
-          <div class="text-xs mt-1" style="color:var(--muted)">words per minute</div>
-        </div>
-        <div class="stat-tile flex-grow-1">
-          <div class="stat-label">Accuracy</div>
-          <div id="res-accuracy" class="stat-value" style="font-size:3.2rem; color:var(--good)">0%</div>
-          <div class="text-xs mt-1" style="color:var(--muted)">of all keystrokes</div>
-        </div>
-      </div>
-      <div class="col-12 col-md-8">
-        <div class="stat-tile h-100">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-            <div class="fw-semibold text-sm">Speed over time</div>
+      <!-- Daily Goal + Streak -->
+      <div id="goal-card" class="stat-tile goal-panel mb-4 d-flex flex-wrap align-items-center column-gap-4 row-gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="streak-flame" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.4 1 2 2 2-.5-3 0-6 1-8z"/>
+            </svg>
           </div>
-          <div id="res-chart"></div>
+          <div>
+            <div class="stat-label">Daily streak</div>
+            <div id="goal-streak" class="stat-value fs-5">0 days</div>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <div class="row g-3 mb-3">
-      <div class="col-6 col-sm-3"><div class="stat-tile h-100"><div class="stat-label">Raw WPM</div><div id="res-raw" class="stat-value fs-5">0</div></div></div>
-      <div class="col-6 col-sm-3"><div class="stat-tile h-100"><div class="stat-label">Consistency</div><div id="res-consistency" class="stat-value fs-5">—</div></div></div>
-      <div class="col-6 col-sm-3"><div class="stat-tile h-100"><div class="stat-label">Mistakes</div><div id="res-mistakes" class="stat-value fs-5" style="color:var(--bad)">0</div></div></div>
-      <div class="col-6 col-sm-3"><div class="stat-tile h-100"><div class="stat-label">Time</div><div id="res-time" class="stat-value fs-5">0s</div></div></div>
-    </div>
+        <div class="flex-grow-1" style="min-width:180px">
+          <div class="d-flex justify-content-between align-items-baseline text-xs mb-2">
+            <span class="stat-label">Today's goal</span>
+            <span id="goal-text" class="font-monospace fw-semibold" style="color:var(--ink)">0 / 5 min</span>
+          </div>
+          <div class="progress progress-track rounded-pill overflow-hidden" style="height:8px">
+            <div id="goal-bar" class="progress-bar progress-fill" role="progressbar" style="width:0%"></div>
+          </div>
+        </div>
 
-    <p id="res-goal-line" class="text-sm mb-4" style="color:var(--muted)"></p>
+        <div id="goal-week" class="d-flex gap-2" role="img" aria-label="Last 7 days"></div>
 
-    <div class="d-flex flex-wrap gap-2">
-      <button type="button" id="res-try-again" class="btn-primary">Try again</button>
-      <button type="button" id="res-new-text" class="btn-secondary">Next paragraph</button>
-      <a href="#" data-nav-view="history" class="btn-secondary">View history</a>
-    </div>
-  </section>
-
-  <!-- ============ BOT RACE VIEW ============ -->
-  <section id="view-race" class="view hidden">
-
-    <div id="race-setup">
-      <div class="mb-4">
-        <div class="section-eyebrow">Solo expedition</div>
-        <h1 class="section-title h2 mb-1">Race the bots</h1>
-        <p class="text-sm mb-0" style="color:var(--muted)">Climb to the summit before four AI climbers do. Type accurately — a mistake holds your rope until you fix it.</p>
+        <label class="text-xs d-flex align-items-center gap-2 mb-0" style="color:var(--muted)">
+          Goal
+          <select id="goal-select" class="field form-select" style="width:auto; min-height:38px; padding:0 28px 0 10px">
+            <option value="5">5 min</option>
+            <option value="10">10 min</option>
+            <option value="15">15 min</option>
+            <option value="30">30 min</option>
+          </select>
+        </label>
       </div>
 
-      <div class="row g-3 mb-4">
-        <div class="col-12 col-md-6">
-          <div class="stat-tile h-100">
-            <div class="stat-label mb-3">Bot pace</div>
-            <div id="race-speed-pills" role="group" aria-label="Bot speed" class="d-flex flex-wrap gap-2">
-              <button type="button" class="pill" data-speed="relaxed" aria-pressed="false">Relaxed</button>
-              <button type="button" class="pill pill-active" data-speed="even" aria-pressed="true">Even match</button>
-              <button type="button" class="pill" data-speed="fierce" aria-pressed="false">Fierce</button>
+      <!-- Test Controls -->
+      <div class="control-bar mb-3 d-flex flex-column gap-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div role="group" aria-label="Test duration" id="duration-pills" class="pill-group d-flex gap-1">
+            <button type="button" class="pill" data-duration="15" aria-pressed="false">15s</button>
+            <button type="button" class="pill" data-duration="30" aria-pressed="false">30s</button>
+            <button type="button" class="pill pill-active" data-duration="60" aria-pressed="true">60s</button>
+            <button type="button" class="pill" data-duration="120" aria-pressed="false">120s</button>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <div role="group" aria-label="Difficulty" id="difficulty-pills" class="pill-group d-flex gap-1">
+              <button type="button" class="pill" data-difficulty="easy" aria-pressed="false">Easy</button>
+              <button type="button" class="pill pill-active" data-difficulty="medium" aria-pressed="true">Medium</button>
+              <button type="button" class="pill" data-difficulty="hard" aria-pressed="false">Hard</button>
             </div>
-            <p id="race-speed-note" class="text-xs mt-3 mb-0" style="color:var(--muted)"></p>
+
+            <button type="button" id="new-text-btn" class="pill pill-ghost" style="min-width:auto">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="me-2">
+                <path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/>
+              </svg>
+              New text
+            </button>
           </div>
         </div>
-        <div class="col-12 col-md-6">
-          <div class="stat-tile h-100">
-            <div class="stat-label mb-3">Mountain altitude &amp; climb distance</div>
-            <div id="race-length-pills" role="group" aria-label="Mountain altitude and climb distance" class="d-flex flex-wrap gap-2">
-              <button type="button" class="pill" data-meters="250" data-words="60" aria-pressed="false">Short<small>250m Sprint</small></button>
-              <button type="button" class="pill pill-active" data-meters="500" data-words="120" aria-pressed="true">Medium<small>500m Ascent</small></button>
-              <button type="button" class="pill" data-meters="1000" data-words="250" aria-pressed="false">Long<small>1000m Summit</small></button>
-            </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div role="group" aria-label="Text add-ons" id="addon-chips" class="d-flex flex-wrap gap-2">
+            <button type="button" class="chip" data-addon="caps" aria-pressed="false"><span class="box"></span>Capitals</button>
+            <button type="button" class="chip" data-addon="nums" aria-pressed="false"><span class="box"></span>Numbers</button>
+            <button type="button" class="chip" data-addon="punct" aria-pressed="false"><span class="box"></span>Punctuation</button>
+          </div>
+          <div id="pb-badge" class="text-sm d-flex align-items-center gap-2" style="color:var(--muted)"></div>
+        </div>
+      </div>
+
+      <!-- Live Stats -->
+      <div id="stats-row" class="row g-3 mb-3">
+        <div class="col-6 col-sm-3">
+          <div class="stat-tile stat-metric h-100">
+            <div class="stat-label">Time left</div>
+            <div id="stat-time" class="stat-value fs-3" style="color:var(--accent-text)">1:00</div>
+          </div>
+        </div>
+        <div class="col-6 col-sm-3">
+          <div class="stat-tile stat-metric h-100">
+            <div class="stat-label">WPM</div>
+            <div id="stat-wpm" class="stat-value fs-3">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-sm-3">
+          <div class="stat-tile stat-metric h-100">
+            <div class="stat-label">Accuracy</div>
+            <div id="stat-accuracy" class="stat-value fs-3" style="color:var(--good)">100%</div>
+          </div>
+        </div>
+        <div class="col-6 col-sm-3">
+          <div class="stat-tile stat-metric h-100">
+            <div class="stat-label">Mistakes</div>
+            <div id="stat-mistakes" class="stat-value fs-3" style="color:var(--bad)">0</div>
           </div>
         </div>
       </div>
-      <button type="button" id="race-start-btn" class="btn-primary">Start climb</button>
-    </div>
 
-    <div id="race-arena" class="hidden">
-      <div class="d-flex align-items-center justify-content-between text-xs fw-semibold mb-2 px-1" style="color:var(--muted)">
-        <div id="race-battle-status" class="d-flex align-items-center gap-2 fw-bold" style="color:var(--ink)">🏁 Ready to climb</div>
-        <div id="race-streak" class="hidden font-monospace px-2 py-1 rounded-pill streak-pill">⚡ 0 streak</div>
-      </div>
-      <div class="cliff mb-3">
-        <div id="race-altitude-ruler" class="cliff-altitude-ruler" aria-hidden="true"></div>
-        <div id="race-lanes"></div>
-        <div id="race-countdown" class="countdown hidden" aria-hidden="true"><span>3</span></div>
-        <div id="race-summit-banner" class="summit-banner hidden" aria-hidden="true">
-          <div class="fs-1 mb-1">🏔️</div>
-          <div id="race-summit-title" class="fs-5 fw-bold" style="color:var(--accent-text)">Summit Conquered!</div>
-          <div id="race-summit-sub" class="text-sm fw-semibold mt-1" style="color:var(--ink)"></div>
+      <!-- Typing Card -->
+      <div id="typing-card" class="typing-card p-4 p-sm-5 user-select-none">
+        <div id="typing-viewport" class="typing-viewport position-relative">
+          <div id="typing-text" class="typing-text"></div>
+          <div id="caret" class="caret"></div>
+        </div>
+        <div id="start-hint" class="start-hint">
+          <span class="hint-pill">Click here or just start typing to begin</span>
         </div>
       </div>
-      <div class="row g-3 mb-3">
-        <div class="col-4"><div class="stat-tile h-100"><div class="stat-label">WPM</div><div id="race-wpm" class="stat-value fs-4">0</div></div></div>
-        <div class="col-4"><div class="stat-tile h-100"><div class="stat-label">Accuracy</div><div id="race-acc" class="stat-value fs-4" style="color:var(--good)">100%</div></div></div>
-        <div class="col-4"><div class="stat-tile h-100"><div class="stat-label">Altitude</div><div id="race-prog" class="stat-value fs-4" style="color:var(--accent-text)">0m</div></div></div>
-      </div>
-      <div id="race-card" class="typing-card p-4 p-sm-5 user-select-none">
-        <div id="race-viewport" class="typing-viewport position-relative">
-          <div id="race-text" class="typing-text"></div>
-          <div id="race-caret" class="caret"></div>
+
+      <label for="hidden-input" class="visually-hidden">Type the paragraph shown above</label>
+      <input id="hidden-input" class="visually-hidden" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" aria-label="Typing input">
+
+      <div class="mt-3">
+        <div class="progress progress-track rounded-pill overflow-hidden" style="height:6px">
+          <div id="progress-bar" class="progress-bar progress-fill" role="progressbar" style="width:0%"></div>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 text-xs" style="color:var(--muted)">
+          <div class="d-flex align-items-center gap-2">
+            <kbd>Tab</kbd><span>restart</span>
+            <span class="mx-1 opacity-50">·</span>
+            <kbd>Esc</kbd><span>reset</span>
+          </div>
+          <div>Click the passage anytime to focus</div>
         </div>
       </div>
-      <label for="race-input" class="visually-hidden">Type the paragraph shown above</label>
-      <input id="race-input" class="visually-hidden" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" aria-label="Typing input">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 text-xs" style="color:var(--muted)">
-        <div class="d-flex align-items-center gap-2"><kbd>Esc</kbd><span>quit race</span></div>
-        <button type="button" id="race-quit-btn" class="pill pill-sm">Quit race</button>
-      </div>
-    </div>
+    </section>
 
-    <div id="race-results" class="hidden">
+    <!-- ============ PRACTICE RESULTS VIEW ============ -->
+    <section id="view-results" class="view hidden">
       <div class="mb-4">
-        <div class="section-eyebrow">Ascent complete</div>
-        <h1 id="race-res-title" class="section-title h2 mb-1">You came 1st</h1>
-        <p id="race-res-sub" class="text-sm mb-0" style="color:var(--muted)"></p>
+        <div class="section-eyebrow">Session summary</div>
+        <h1 class="section-title h2 mb-1">Test complete</h1>
+        <p id="res-subtitle" class="text-sm mb-0" style="color:var(--muted)">60 seconds · Medium</p>
       </div>
+
+      <div id="res-pb" class="pb-banner mb-3 hidden" role="status">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>
+        </svg>
+        <div>
+          <div id="res-pb-title" class="fw-bold">New personal best!</div>
+          <div id="res-pb-sub" class="text-sm" style="color:var(--muted)"></div>
+        </div>
+      </div>
+
       <div class="row g-3 mb-3">
-        <div class="col-4"><div class="stat-tile h-100"><div class="stat-label">WPM</div><div id="race-res-wpm" class="stat-value fs-4" style="color:var(--accent-text)">0</div></div></div>
-        <div class="col-4"><div class="stat-tile h-100"><div class="stat-label">Accuracy</div><div id="race-res-acc" class="stat-value fs-4" style="color:var(--good)">0%</div></div></div>
-        <div class="col-4"><div class="stat-tile h-100"><div class="stat-label">Time</div><div id="race-res-time" class="stat-value fs-4">0s</div></div></div>
+        <div class="col-12 col-md-4 d-flex flex-column gap-3">
+          <div class="stat-tile stat-hero flex-grow-1">
+            <div class="stat-label">WPM</div>
+            <div id="res-wpm" class="stat-value" style="font-size:3.2rem; color:var(--accent-text)">0</div>
+            <div class="text-xs mt-1" style="color:var(--muted)">words per minute</div>
+          </div>
+          <div class="stat-tile flex-grow-1">
+            <div class="stat-label">Accuracy</div>
+            <div id="res-accuracy" class="stat-value" style="font-size:3.2rem; color:var(--good)">0%</div>
+            <div class="text-xs mt-1" style="color:var(--muted)">of all keystrokes</div>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-8">
+          <div class="stat-tile h-100">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <div class="fw-semibold text-sm">Speed over time</div>
+            </div>
+            <div id="res-chart"></div>
+          </div>
+        </div>
       </div>
-      <div id="race-standings" class="d-flex flex-column gap-2 mb-4"></div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-sm-3">
+          <div class="stat-tile h-100">
+            <div class="stat-label">Raw WPM</div>
+            <div id="res-raw" class="stat-value fs-5">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-sm-3">
+          <div class="stat-tile h-100">
+            <div class="stat-label">Consistency</div>
+            <div id="res-consistency" class="stat-value fs-5">—</div>
+          </div>
+        </div>
+        <div class="col-6 col-sm-3">
+          <div class="stat-tile h-100">
+            <div class="stat-label">Mistakes</div>
+            <div id="res-mistakes" class="stat-value fs-5" style="color:var(--bad)">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-sm-3">
+          <div class="stat-tile h-100">
+            <div class="stat-label">Time</div>
+            <div id="res-time" class="stat-value fs-5">0s</div>
+          </div>
+        </div>
+      </div>
+
+      <p id="res-goal-line" class="text-sm mb-4" style="color:var(--muted)"></p>
+
       <div class="d-flex flex-wrap gap-2">
-        <button type="button" id="race-again-btn" class="btn-primary">Race again</button>
-        <button type="button" id="race-settings-btn" class="btn-secondary">Change settings</button>
+        <button type="button" id="res-try-again" class="btn-primary">Try again</button>
+        <button type="button" id="res-new-text" class="btn-secondary">Next paragraph</button>
         <a href="#" data-nav-view="history" class="btn-secondary">View history</a>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ============ ONLINE VIEW ============ -->
-  <section id="view-online" class="view hidden">
+    <!-- ============ BOT RACE VIEW ============ -->
+    <section id="view-race" class="view hidden">
 
-    <div id="on-connect">
-      <div class="mb-4">
-        <div class="section-eyebrow">Live multiplayer</div>
-        <h1 class="section-title h2 mb-1">Race online</h1>
-        <p class="text-sm mb-0" style="color:var(--muted)">Race up to five real people at once. Everyone types the same passage; first to the summit wins.</p>
+      <!-- Setup -->
+      <div id="race-setup">
+        <div class="mb-4">
+          <div class="section-eyebrow">Solo expedition</div>
+          <h1 class="section-title h2 mb-1">Race the bots</h1>
+          <p class="text-sm mb-0" style="color:var(--muted)">Climb to the summit before four AI climbers do. Type accurately — a mistake holds your rope until you fix it.</p>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-md-6">
+            <div class="stat-tile h-100">
+              <div class="stat-label mb-3">Bot pace</div>
+              <div id="race-speed-pills" role="group" aria-label="Bot speed" class="d-flex flex-wrap gap-2">
+                <button type="button" class="pill" data-speed="relaxed" aria-pressed="false">Relaxed</button>
+                <button type="button" class="pill pill-active" data-speed="even" aria-pressed="true">Even match</button>
+                <button type="button" class="pill" data-speed="fierce" aria-pressed="false">Fierce</button>
+              </div>
+              <p id="race-speed-note" class="text-xs mt-3 mb-0" style="color:var(--muted)"></p>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <div class="stat-tile h-100">
+              <div class="stat-label mb-3">Mountain altitude &amp; climb distance</div>
+              <div id="race-length-pills" role="group" aria-label="Mountain altitude and climb distance" class="d-flex flex-wrap gap-2">
+                <button type="button" class="pill" data-meters="250" data-words="60" aria-pressed="false">Short<small>250m Sprint</small></button>
+                <button type="button" class="pill pill-active" data-meters="500" data-words="120" aria-pressed="true">Medium<small>500m Ascent</small></button>
+                <button type="button" class="pill" data-meters="1000" data-words="250" aria-pressed="false">Long<small>1000m Summit</small></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="race-start-btn" class="btn-primary">Start climb</button>
       </div>
 
-      <div id="on-error" class="hidden mb-3 p-3 rounded-3 text-sm" role="alert" style="border:1px solid var(--bad); color:var(--ink); background: color-mix(in srgb, var(--bad) 12%, var(--surface))"></div>
+      <!-- Arena -->
+      <div id="race-arena" class="hidden">
+        <div class="d-flex align-items-center justify-content-between text-xs fw-semibold mb-2 px-1" style="color:var(--muted)">
+          <div id="race-battle-status" class="d-flex align-items-center gap-2 fw-bold" style="color:var(--ink)">🏁 Ready to climb</div>
+          <div id="race-streak" class="hidden font-monospace px-2 py-1 rounded-pill streak-pill">⚡ 0 streak</div>
+        </div>
 
-      <div class="stat-tile mb-3">
-        <label class="stat-label" for="on-name">Climber callsign</label>
-        <input id="on-name" class="field form-control mt-2" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Guest123">
+        <div class="cliff mb-3">
+          <div id="race-altitude-ruler" class="cliff-altitude-ruler" aria-hidden="true"></div>
+          <div id="race-lanes"></div>
+          <div id="race-countdown" class="countdown hidden" aria-hidden="true"><span>3</span></div>
+          <div id="race-summit-banner" class="summit-banner hidden" aria-hidden="true">
+            <div class="fs-1 mb-1">🏔️</div>
+            <div id="race-summit-title" class="fs-5 fw-bold" style="color:var(--accent-text)">Summit Conquered!</div>
+            <div id="race-summit-sub" class="text-sm fw-semibold mt-1" style="color:var(--ink)"></div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-4">
+            <div class="stat-tile h-100">
+              <div class="stat-label">WPM</div>
+              <div id="race-wpm" class="stat-value fs-4">0</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-tile h-100">
+              <div class="stat-label">Accuracy</div>
+              <div id="race-acc" class="stat-value fs-4" style="color:var(--good)">100%</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-tile h-100">
+              <div class="stat-label">Altitude</div>
+              <div id="race-prog" class="stat-value fs-4" style="color:var(--accent-text)">0m</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="race-card" class="typing-card p-4 p-sm-5 user-select-none">
+          <div id="race-viewport" class="typing-viewport position-relative">
+            <div id="race-text" class="typing-text"></div>
+            <div id="race-caret" class="caret"></div>
+          </div>
+        </div>
+
+        <label for="race-input" class="visually-hidden">Type the paragraph shown above</label>
+        <input id="race-input" class="visually-hidden" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" aria-label="Typing input">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 text-xs" style="color:var(--muted)">
+          <div class="d-flex align-items-center gap-2"><kbd>Esc</kbd><span>quit race</span></div>
+          <button type="button" id="race-quit-btn" class="pill pill-sm">Quit race</button>
+        </div>
       </div>
 
-      <div class="row g-3">
-        <div class="col-12 col-sm-4">
-          <button type="button" id="on-quick" class="btn-primary w-100">Quick race</button>
+      <!-- Results -->
+      <div id="race-results" class="hidden">
+        <div class="mb-4">
+          <div class="section-eyebrow">Ascent complete</div>
+          <h1 id="race-res-title" class="section-title h2 mb-1">You came 1st</h1>
+          <p id="race-res-sub" class="text-sm mb-0" style="color:var(--muted)"></p>
         </div>
-        <div class="col-12 col-sm-4">
-          <button type="button" id="on-create" class="btn-secondary w-100">Create private room</button>
+
+        <div class="row g-3 mb-3">
+          <div class="col-4">
+            <div class="stat-tile h-100">
+              <div class="stat-label">WPM</div>
+              <div id="race-res-wpm" class="stat-value fs-4" style="color:var(--accent-text)">0</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-tile h-100">
+              <div class="stat-label">Accuracy</div>
+              <div id="race-res-acc" class="stat-value fs-4" style="color:var(--good)">0%</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-tile h-100">
+              <div class="stat-label">Time</div>
+              <div id="race-res-time" class="stat-value fs-4">0s</div>
+            </div>
+          </div>
         </div>
-        <div class="col-12 col-sm-4">
-          <div class="d-flex gap-2">
-            <input id="on-code" class="field form-control font-monospace text-center" style="text-transform:uppercase; letter-spacing:0.18em" maxlength="4" autocomplete="off" spellcheck="false" placeholder="CODE" aria-label="Room code">
-            <button type="button" id="on-join" class="btn-secondary" style="padding:0 20px">Join</button>
+
+        <div id="race-standings" class="d-flex flex-column gap-2 mb-4"></div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" id="race-again-btn" class="btn-primary">Race again</button>
+          <button type="button" id="race-settings-btn" class="btn-secondary">Change settings</button>
+          <a href="#" data-nav-view="history" class="btn-secondary">View history</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ONLINE VIEW ============ -->
+    <section id="view-online" class="view hidden">
+
+      <!-- Connect -->
+      <div id="on-connect">
+        <div class="mb-4">
+          <div class="section-eyebrow">Live multiplayer</div>
+          <h1 class="section-title h2 mb-1">Race online</h1>
+          <p class="text-sm mb-0" style="color:var(--muted)">Race up to five real people at once. Everyone types the same passage; first to the summit wins.</p>
+        </div>
+
+        <div id="on-error" class="hidden mb-3 p-3 rounded-3 text-sm" role="alert" style="border:1px solid var(--bad); color:var(--ink); background: color-mix(in srgb, var(--bad) 12%, var(--surface))"></div>
+
+        <div class="stat-tile mb-3">
+          <label class="stat-label" for="on-name">Climber callsign</label>
+          <input id="on-name" class="field form-control mt-2" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Guest123">
+        </div>
+
+        <div class="row g-3">
+          <div class="col-12 col-sm-4">
+            <button type="button" id="on-quick" class="btn-primary w-100">Quick race</button>
+          </div>
+          <div class="col-12 col-sm-4">
+            <button type="button" id="on-create" class="btn-secondary w-100">Create private room</button>
+          </div>
+          <div class="col-12 col-sm-4">
+            <div class="d-flex gap-2">
+              <input id="on-code" class="field form-control font-monospace text-center" style="text-transform:uppercase; letter-spacing:0.18em" maxlength="4" autocomplete="off" spellcheck="false" placeholder="CODE" aria-label="Room code">
+              <button type="button" id="on-join" class="btn-secondary" style="padding:0 20px">Join</button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div id="on-lobby" class="hidden">
+      <!-- Lobby -->
+      <div id="on-lobby" class="hidden">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <div class="section-eyebrow">Base camp</div>
+            <h1 id="on-lobby-title" class="section-title h2 mb-1">Lobby</h1>
+            <p id="on-lobby-status" class="text-sm mb-0" style="color:var(--muted)"></p>
+          </div>
+          <div id="on-code-box" class="d-flex align-items-center gap-3 stat-tile" style="padding:10px 10px 10px 18px">
+            <div>
+              <div class="stat-label">Room code</div>
+              <div id="on-room-code" class="font-monospace fw-bold fs-4" style="color:var(--accent-text); letter-spacing:0.12em">----</div>
+            </div>
+            <button type="button" id="on-copy" class="pill pill-sm">Copy link</button>
+          </div>
+        </div>
+
+        <div id="on-seats" class="d-flex flex-column gap-2 mb-4"></div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" id="on-start" class="btn-primary">Start race</button>
+          <button type="button" id="on-leave" class="btn-secondary">Leave room</button>
+        </div>
+      </div>
+
+      <!-- Arena -->
+      <div id="on-arena" class="hidden">
+        <div class="cliff mb-3">
+          <div id="on-lanes"></div>
+          <div id="on-countdown" class="countdown hidden" aria-hidden="true"><span>3</span></div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-4">
+            <div class="stat-tile h-100">
+              <div class="stat-label">WPM</div>
+              <div id="on-wpm" class="stat-value fs-4">0</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-tile h-100">
+              <div class="stat-label">Accuracy</div>
+              <div id="on-acc" class="stat-value fs-4" style="color:var(--good)">100%</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-tile h-100">
+              <div class="stat-label">Climbed</div>
+              <div id="on-prog" class="stat-value fs-4" style="color:var(--accent-text)">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="online-card" class="typing-card p-4 p-sm-5 user-select-none">
+          <div id="online-viewport" class="typing-viewport position-relative">
+            <div id="online-text" class="typing-text"></div>
+            <div id="online-caret" class="caret"></div>
+          </div>
+        </div>
+
+        <label for="online-input" class="visually-hidden">Type the paragraph shown above</label>
+        <input id="online-input" class="visually-hidden" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" aria-label="Typing input">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 text-xs" style="color:var(--muted)">
+          <div id="on-arena-note">Fix mistakes to keep climbing</div>
+          <button type="button" id="on-arena-leave" class="pill pill-sm">Leave race</button>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="on-results" class="hidden">
+        <div class="mb-4">
+          <div class="section-eyebrow">Race complete</div>
+          <h1 id="on-res-title" class="section-title h2 mb-1">Results</h1>
+          <p id="on-res-sub" class="text-sm mb-0" style="color:var(--muted)"></p>
+        </div>
+
+        <div id="on-standings" class="d-flex flex-column gap-2 mb-4"></div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" id="on-again" class="btn-primary">Race again</button>
+          <button type="button" id="on-res-leave" class="btn-secondary">Leave room</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HISTORY VIEW ============ -->
+    <section id="view-history" class="view hidden">
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <div>
-          <div class="section-eyebrow">Base camp</div>
-          <h1 id="on-lobby-title" class="section-title h2 mb-1">Lobby</h1>
-          <p id="on-lobby-status" class="text-sm mb-0" style="color:var(--muted)"></p>
+          <div class="section-eyebrow">Logbook</div>
+          <h1 class="section-title h2 mb-1">Your progress</h1>
+          <p class="text-sm mb-0" style="color:var(--muted)">Saved locally in this browser</p>
         </div>
-        <div id="on-code-box" class="d-flex align-items-center gap-3 stat-tile" style="padding:10px 10px 10px 18px">
-          <div>
-            <div class="stat-label">Room code</div>
-            <div id="on-room-code" class="font-monospace fw-bold fs-4" style="color:var(--accent-text); letter-spacing:0.12em">----</div>
+        <button type="button" id="clear-history-btn" class="btn-secondary text-sm" style="min-height:40px; padding:0 16px;">Clear history</button>
+      </div>
+
+      <div id="history-empty" class="stat-tile text-center py-5 px-4">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-3 d-block" aria-hidden="true">
+          <path d="M3 3v16a2 2 0 0 0 2 2h16"/>
+          <path d="M7 14l4-4 3 3 5-6"/>
+        </svg>
+        <p class="fw-semibold mb-1">No tests yet</p>
+        <p class="text-sm mb-3" style="color:var(--muted)">Finish a practice test or a race and it'll show up here.</p>
+        <a href="#" data-nav-view="test" class="btn-primary d-inline-flex">Start a test</a>
+      </div>
+
+      <div id="history-content" class="hidden">
+        <div class="row g-3 mb-3">
+          <div class="col-6 col-sm-3">
+            <div class="stat-tile h-100">
+              <div class="stat-label">Tests taken</div>
+              <div id="hist-count" class="stat-value fs-5">0</div>
+            </div>
           </div>
-          <button type="button" id="on-copy" class="pill pill-sm">Copy link</button>
+          <div class="col-6 col-sm-3">
+            <div class="stat-tile h-100">
+              <div class="stat-label">Best WPM</div>
+              <div id="hist-best" class="stat-value fs-5" style="color:var(--accent-text)">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-sm-3">
+            <div class="stat-tile h-100">
+              <div class="stat-label">Average WPM</div>
+              <div id="hist-avg-wpm" class="stat-value fs-5">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-sm-3">
+            <div class="stat-tile h-100">
+              <div class="stat-label">Average accuracy</div>
+              <div id="hist-avg-acc" class="stat-value fs-5" style="color:var(--good)">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-tile mb-3">
+          <div class="fw-semibold text-sm mb-2">WPM — recent tests</div>
+          <div id="history-chart"></div>
+        </div>
+
+        <div class="stat-tile table-responsive">
+          <table class="table history-table align-middle mb-0 text-sm" style="min-width:520px">
+            <thead>
+              <tr>
+                <th class="text-start py-2 px-3 text-xs fw-semibold text-uppercase" style="color:var(--muted)">Date</th>
+                <th class="text-start py-2 px-3 text-xs fw-semibold text-uppercase" style="color:var(--muted)">Mode</th>
+                <th class="text-end py-2 px-3 text-xs fw-semibold text-uppercase" style="color:var(--muted)">WPM</th>
+                <th class="text-end py-2 px-3 text-xs fw-semibold text-uppercase" style="color:var(--muted)">Accuracy</th>
+                <th class="text-end py-2 px-3 text-xs fw-semibold text-uppercase" style="color:var(--muted)">Mistakes</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
         </div>
       </div>
-      <div id="on-seats" class="d-flex flex-column gap-2 mb-4"></div>
-      <div class="d-flex flex-wrap gap-2">
-        <button type="button" id="on-start" class="btn-primary">Start race</button>
-        <button type="button" id="on-leave" class="btn-secondary">Leave room</button>
-      </div>
-    </div>
+    </section>
 
-    <div id="on-arena" class="hidden">
-      <div class="cliff mb-3">
-        <div id="on-lanes"></div>
-        <div id="on-countdown" class="countdown hidden" aria-hidden="true"><span>3</span></div>
-      </div>
-      <div class="row g-3 mb-3">
-        <div class="col-4"><div class="stat-tile h-100"><div class="stat-label">WPM</div><div id="on-wpm" class="stat-value fs-4">0</div></div></div>
-        <div class="col-4"><div class="stat-tile h-100"><div class="stat-label">Accuracy</div><div id="on-acc" class="stat-value fs-4" style="color:var(--good)">100%</div></div></div>
-        <div class="col-4"><div class="stat-tile h-100"><div class="stat-label">Climbed</div><div id="on-prog" class="stat-value fs-4" style="color:var(--accent-text)">0%</div></div></div>
-      </div>
-      <div id="online-card" class="typing-card p-4 p-sm-5 user-select-none">
-        <div id="online-viewport" class="typing-viewport position-relative">
-          <div id="online-text" class="typing-text"></div>
-          <div id="online-caret" class="caret"></div>
-        </div>
-      </div>
-      <label for="online-input" class="visually-hidden">Type the paragraph shown above</label>
-      <input id="online-input" class="visually-hidden" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" aria-label="Typing input">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 text-xs" style="color:var(--muted)">
-        <div id="on-arena-note">Fix mistakes to keep climbing</div>
-        <button type="button" id="on-arena-leave" class="pill pill-sm">Leave race</button>
-      </div>
-    </div>
+  </main>
 
-    <div id="on-results" class="hidden">
-      <div class="mb-4">
-        <div class="section-eyebrow">Race complete</div>
-        <h1 id="on-res-title" class="section-title h2 mb-1">Results</h1>
-        <p id="on-res-sub" class="text-sm mb-0" style="color:var(--muted)"></p>
-      </div>
-      <div id="on-standings" class="d-flex flex-column gap-2 mb-4"></div>
-      <div class="d-flex flex-wrap gap-2">
-        <button type="button" id="on-again" class="btn-primary">Race again</button>
-        <button type="button" id="on-res-leave" class="btn-secondary">Leave room</button>
-      </div>
-    </div>
-  </section>
+  <footer class="text-center text-xs py-4 px-3" style="color: var(--muted)">
+    WPM LAB · Precision typing &amp; alpine race arena · Your progress stays in this browser.
+  </footer>
 
-  <!-- ============ HISTORY VIEW ============ -->
-  <section id="view-history" class="view hidden">
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-      <div>
-        <div class="section-eyebrow">Logbook</div>
-        <h1 class="section-title h2 mb-1">Your progress</h1>
-        <p class="text-sm mb-0" style="color:var(--muted)">Saved locally in this browser</p>
-      </div>
-      <button type="button" id="clear-history-btn" class="btn-secondary text-sm" style="min-height:40px; padding:0 16px;">Clear history</button>
-    </div>
-
-    <div id="history-empty" class="stat-tile text-center py-5 px-4">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-3 d-block" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 14l4-4 3 3 5-6"/></svg>
-      <p class="fw-semibold mb-1">No tests yet</p>
-      <p class="text-sm mb-3" style="color:var(--muted)">Finish a practice test or a race and it'll show up here.</p>
-      <a href="#" data-nav-view="test" class="btn-primary d-inline-flex">Start a test</a>
-    </div>
-
-    <div id="history-content" class="hidden">
-      <div class="row g-3 mb-3">
-        <div class="col-6 col-sm-3"><div class="stat-tile h-100"><div class="stat-label">Tests taken</div><div id="hist-count" class="stat-value fs-5">0</div></div></div>
-        <div class="col-6 col-sm-3"><div class="stat-tile h-100"><div class="stat-label">Best WPM</div><div id="hist-best" class="stat-value fs-5" style="color:var(--accent-text)">0</div></div></div>
-        <div class="col-6 col-sm-3"><div class="stat-tile h-100"><div class="stat-label">Average WPM</div><div id="hist-avg-wpm" class="stat-value fs-5">0</div></div></div>
-        <div class="col-6 col-sm-3"><div class="stat-tile h-100"><div class="stat-label">Average accuracy</div><div id="hist-avg-acc" class="stat-value fs-5" style="color:var(--good)">0%</div></div></div>
-      </div>
-
-      <div class="stat-tile mb-3">
-        <div class="fw-semibold text-sm mb-2">WPM — recent tests</div>
-        <div id="history-chart"></div>
-      </div>
-
-      <div class="stat-tile table-responsive">
-        <table class="table history-table align-middle mb-0 text-sm" style="min-width:520px">
-          <thead>
-            <tr>
-              <th class="text-start py-2 px-3 text-xs fw-semibold text-uppercase" style="color:var(--muted)">Date</th>
-              <th class="text-start py-2 px-3 text-xs fw-semibold text-uppercase" style="color:var(--muted)">Mode</th>
-              <th class="text-end py-2 px-3 text-xs fw-semibold text-uppercase" style="color:var(--muted)">WPM</th>
-              <th class="text-end py-2 px-3 text-xs fw-semibold text-uppercase" style="color:var(--muted)">Accuracy</th>
-              <th class="text-end py-2 px-3 text-xs fw-semibold text-uppercase" style="color:var(--muted)">Mistakes</th>
-            </tr>
-          </thead>
-          <tbody id="history-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-</main>
-
-<footer class="text-center text-xs py-4 px-3" style="color: var(--muted)">
-  WPM LAB · Precision typing &amp; alpine race arena · Your progress stays in this browser.
-</footer>
-
-<script type="module" src="/static/js/main.js"></script>
+  <script type="module" src="/static/js/main.js"></script>
 </body>
 </html>

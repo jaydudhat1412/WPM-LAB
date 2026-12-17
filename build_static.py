@@ -40,7 +40,11 @@ def build_static(backend: str = "", out_dir: Path = DIST_DIR) -> Path:
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    shutil.copytree(STATIC_DIR, out_dir / "static")
+    shutil.copytree(
+        STATIC_DIR,
+        out_dir / "static",
+        ignore=shutil.ignore_patterns("index.html"),
+    )
 
     html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
     ws_url = normalize_ws_url(backend)
