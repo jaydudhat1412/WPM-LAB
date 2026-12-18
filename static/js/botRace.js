@@ -8,12 +8,12 @@ import { $, el, ordinal, setActivePill, srSay, toast } from './utils.js?v=5';
 import { buildText } from './words.js?v=5';
 
 const BOT_NAMES = ['Ada', 'Bolt', 'Cleo', 'Dash', 'Echo', 'Finn', 'Gigi', 'Hugo', 'Iris', 'Jax', 'Kai', 'Luna'];
-const SPEED = { relaxed: 0.72, even: 1.0, fierce: 1.28 };
+const SPEED = { relaxed: 0.68, even: 0.88, fierce: 1.08 };
 
 export function initBotRace() {
   const A = {
     speed: 'even',
-    words: 10,
+    words: 40,
     totalChars: 1,
     streak: 0,
     maxFrac: 0,
@@ -186,10 +186,10 @@ export function initBotRace() {
 
     const base = Math.max(20, Math.min(220, recentAverageWpm() || 40)) * SPEED[A.speed];
     const names = BOT_NAMES.slice().sort(() => Math.random() - 0.5).slice(0, 4);
-    const mults = [0.78, 0.92, 1.06, 1.2];
+    const mults = [0.74, 0.86, 0.96, 1.04];
 
     A.bots = names.map((name, i) => {
-      const wpm = Math.max(12, base * mults[i] * (0.95 + Math.random() * 0.1));
+      const wpm = Math.max(12, base * mults[i] * (0.96 + Math.random() * 0.08));
       return {
         id: `bot${i}`,
         name,
@@ -252,8 +252,8 @@ export function initBotRace() {
       if (b.finishedAt !== null || t < b.delay) return;
 
       if (t >= b.nextChange) {
-        b.target = 0.85 + Math.random() * 0.3;
-        if (Math.random() < 0.05) {
+        b.target = 0.90 + Math.random() * 0.2;
+        if (Math.random() < 0.06) {
           b.stumbleUntil = t + 0.4 + Math.random() * 0.5;
         }
         b.nextChange = t + 0.4 + Math.random() * 0.6;
