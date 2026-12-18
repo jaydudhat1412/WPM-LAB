@@ -1,6 +1,6 @@
 /* Word pools and paragraph generator for typing practice and bot races. */
 
-import { capitalize, pick, randInt } from './utils.js';
+import { capitalize, pick, randInt } from './utils.js?v=5';
 
 export const WORDS = {
   easy: [

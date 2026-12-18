@@ -201,7 +201,7 @@ class Room:
             self.state = "racing"
             first_finish_at: float | None = None
             while self.state == "racing":
-                await asyncio.sleep(0.1)
+                await asyncio.sleep(0.04)
                 if self.dirty:
                     self.dirty = False
                     await self.broadcast({

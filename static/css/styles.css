@@ -588,7 +588,7 @@ kbd {
 }
 
 .ch {
-  transition: color 70ms ease, background-color 70ms ease;
+  transition: none;
 }
 
 .ch.correct {
@@ -610,7 +610,7 @@ kbd {
   border-radius: 3px;
   background: var(--accent);
   box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 65%, transparent);
-  transition: transform 95ms ease, height 95ms ease, opacity 150ms ease;
+  transition: transform 30ms linear, height 30ms linear, opacity 150ms ease;
   animation: blink 1s step-end infinite;
 }
 
@@ -755,10 +755,61 @@ table.history-table tbody tr:hover {
   );
   border: 1px solid var(--border);
   border-radius: 22px;
-  padding: 22px 16px 14px 54px;
-  --lane-h: clamp(210px, 32vh, 290px);
-  --tok: 38px;
+  padding: 22px 16px 12px 54px;
+  --lane-h: clamp(140px, 21vh, 185px);
+  --tok: 40px;
   box-shadow: var(--card-shadow), inset 0 2px 18px color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.cliff-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.sky-cloud {
+  position: absolute;
+  width: 76px;
+  color: color-mix(in srgb, var(--ink) 12%, transparent);
+  animation: cloudDrift 26s linear infinite;
+}
+
+.sky-cloud.c1 {
+  top: 12%;
+  left: -90px;
+}
+
+.sky-cloud.c2 {
+  top: 32%;
+  left: -110px;
+  width: 58px;
+  opacity: 0.7;
+  animation-duration: 36s;
+  animation-delay: -14s;
+}
+
+@keyframes cloudDrift {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(1150px); }
+}
+
+.sky-star {
+  position: absolute;
+  font-size: 11px;
+  color: var(--accent);
+  opacity: 0.3;
+  animation: starTwinkle 2.6s ease-in-out infinite alternate;
+}
+
+.sky-star.s1 { top: 9%; left: 18%; }
+.sky-star.s2 { top: 16%; left: 56%; animation-delay: 0.9s; }
+.sky-star.s3 { top: 10%; left: 84%; animation-delay: 1.7s; }
+
+@keyframes starTwinkle {
+  0% { opacity: 0.2; transform: scale(0.85); }
+  100% { opacity: 0.85; transform: scale(1.15); }
 }
 
 .cliff::after {
@@ -859,53 +910,183 @@ table.history-table tbody tr:hover {
   box-shadow: 0 0 14px var(--accent);
 }
 
+.summit-flag {
+  position: absolute;
+  top: -15px;
+  right: 6px;
+  font-size: 12px;
+  line-height: 1;
+  transform-origin: bottom left;
+  animation: flagWave 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes flagWave {
+  0% { transform: rotate(-6deg); }
+  100% { transform: rotate(8deg) scale(1.05); }
+}
+
+.lane-rope {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  height: calc(var(--p, 0) * (var(--lane-h) - var(--tok)) + 16px);
+  border-radius: 2px;
+  background: repeating-linear-gradient(to top, var(--accent) 0 4px, color-mix(in srgb, var(--accent-2) 65%, #fff) 4px 8px);
+  opacity: 0.72;
+  transition: height 45ms linear;
+  pointer-events: none;
+  z-index: 1;
+}
+
 .climber {
   position: absolute;
   left: 50%;
   bottom: 0;
   z-index: 2;
   width: var(--tok);
-  height: var(--tok);
+  height: calc(var(--tok) + 6px);
   margin-left: calc(var(--tok) / -2);
-  border-radius: 50%;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  background: var(--surface-2);
-  color: var(--ink);
-  border: 2px solid var(--c, var(--muted));
+  justify-content: flex-end;
   transform: translateY(calc(var(--p, 0) * (var(--lane-h) - var(--tok)) * -1));
-  transition: transform 140ms linear;
-  box-shadow: 0 3px 8px color-mix(in srgb, var(--ink) 18%, transparent);
+  transition: transform 45ms linear;
 }
 
-.cliff.instant .climber {
-  transition: none;
+.climber-svg {
+  width: var(--tok);
+  height: var(--tok);
+  overflow: visible;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
 }
 
-.climber.bot {
-  border-style: dashed;
+.climber-body {
+  transform-origin: 24px 28px;
+  animation: idleBreathe 2.2s ease-in-out infinite;
 }
 
-.climber.you {
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  border-color: var(--accent);
-  color: var(--accent-ink);
+.climber .arm-l { transform-origin: 13px 22px; }
+.climber .arm-r { transform-origin: 35px 22px; }
+.climber .leg-l { transform-origin: 19.5px 34px; }
+.climber .leg-r { transform-origin: 28.5px 34px; }
+
+.climber .surge-flame {
+  opacity: 0;
+  transform-origin: 24px 44px;
+}
+
+.climber.is-climbing .climber-body {
+  animation: climbBob 260ms ease-in-out infinite alternate;
+}
+
+.climber.is-climbing .arm-l {
+  animation: climbArmL 260ms ease-in-out infinite alternate;
+}
+
+.climber.is-climbing .arm-r {
+  animation: climbArmR 260ms ease-in-out infinite alternate;
+}
+
+.climber.is-climbing .leg-l {
+  animation: climbLegL 260ms ease-in-out infinite alternate;
+}
+
+.climber.is-climbing .leg-r {
+  animation: climbLegR 260ms ease-in-out infinite alternate;
+}
+
+.climber.surge .climber-svg {
+  filter: drop-shadow(0 0 10px var(--accent)) drop-shadow(0 0 18px var(--accent-2));
+}
+
+.climber.surge .surge-flame {
+  opacity: 1;
+  animation: flameFlicker 160ms ease-in-out infinite alternate;
+}
+
+.climber.celebrating .climber-body {
+  animation: victoryCheer 520ms ease-in-out infinite alternate;
+}
+
+.climber.celebrating .arm-l {
+  transform: rotate(-32deg) translateY(-3px);
+}
+
+.climber.celebrating .arm-r {
+  transform: rotate(32deg) translateY(-3px);
+}
+
+.climber-tag {
+  margin-top: -4px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
   font-weight: 800;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
+  line-height: 1.2;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
-.climber.you.surge {
-  box-shadow: 0 0 22px var(--accent), 0 0 38px var(--accent-2);
+.climber.you .climber-tag {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+
+@keyframes idleBreathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+
+@keyframes climbBob {
+  0% { transform: translateY(0) rotate(-3deg); }
+  100% { transform: translateY(-2.5px) rotate(3deg); }
+}
+
+@keyframes climbArmL {
+  0% { transform: translateY(3px) rotate(14deg); }
+  100% { transform: translateY(-5px) rotate(-18deg); }
+}
+
+@keyframes climbArmR {
+  0% { transform: translateY(-5px) rotate(18deg); }
+  100% { transform: translateY(3px) rotate(-14deg); }
+}
+
+@keyframes climbLegL {
+  0% { transform: translateY(-4px) rotate(16deg); }
+  100% { transform: translateY(2px) rotate(-14deg); }
+}
+
+@keyframes climbLegR {
+  0% { transform: translateY(2px) rotate(14deg); }
+  100% { transform: translateY(-4px) rotate(-16deg); }
+}
+
+@keyframes flameFlicker {
+  0% { transform: scaleY(0.85) scaleX(0.95); }
+  100% { transform: scaleY(1.22) scaleX(1.06); }
+}
+
+@keyframes victoryCheer {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-4px) scale(1.04); }
+}
+
+.cliff.instant .climber,
+.cliff.instant .lane-rope {
+  transition: none;
 }
 
 .climber .crown {
   position: absolute;
-  top: -15px;
+  top: -17px;
   left: 50%;
   transform: translateX(-50%);
   font-size: 14px;
@@ -921,13 +1102,13 @@ table.history-table tbody tr:hover {
 }
 
 @keyframes slip {
-  0%, 100% { transform: translateY(calc(var(--p, 0) * (var(--lane-h) - var(--tok)) * -1)); }
-  25% { transform: translateY(calc(var(--p, 0) * (var(--lane-h) - var(--tok)) * -1)) translateX(-4px); }
-  75% { transform: translateY(calc(var(--p, 0) * (var(--lane-h) - var(--tok)) * -1)) translateX(4px); }
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px) rotate(-6deg); }
+  75% { transform: translateX(5px) rotate(6deg); }
 }
 
-.climber.slip {
-  animation: slip 320ms ease;
+.climber.slip .climber-svg {
+  animation: slip 240ms ease;
 }
 
 .summit-banner {
@@ -1086,6 +1267,30 @@ table.history-table tbody tr:hover {
   background: color-mix(in srgb, var(--accent) 6%, var(--surface));
 }
 
+.seat-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 2px;
+}
+
+.seat-avatar.you {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+}
+
+.seat-avatar .climber-svg {
+  width: 28px;
+  height: 28px;
+  filter: none;
+}
+
 .week-dot {
   width: 34px;
   height: 34px;
@@ -1130,8 +1335,8 @@ table.history-table tbody tr:hover {
   }
 
   .cliff {
-    padding: 16px 6px 10px 42px;
-    --tok: 30px;
+    padding: 18px 6px 10px 42px;
+    --tok: 32px;
   }
 
   .cliff-altitude-ruler {

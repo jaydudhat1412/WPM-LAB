@@ -6,13 +6,13 @@ BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 
 MAX_PLAYERS = 5
-COUNTDOWN = 3.0              # seconds between "start" and GO
+COUNTDOWN = 1.8              # seconds between "start" and GO
 LOBBY_AUTOSTART = 10.0       # public rooms: seconds after the 2nd player joins
 FULL_AUTOSTART = 3.0         # public rooms: seconds once the room is full
 AFTER_FIRST_FINISH = 25.0    # others get this long once somebody has finished
 RACE_MAX = 240.0             # hard cap for a race
 MAX_CPS = 28.0               # max believable characters per second (~340 wpm)
-PASSAGE_WORDS = 40
+PASSAGE_WORDS = 10
 MAX_ROOMS = 300
 MAX_CONNECTIONS = 1000
 MSG_LIMIT = 4000             # bytes per message

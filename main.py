@@ -20,6 +20,16 @@ from race_manager import router as race_router
 from routes.pages import router as pages_router
 
 app = FastAPI(title="WPM LAB")
+
+
+@app.middleware("http")
+async def disable_static_cache(request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 app.include_router(pages_router)
 app.include_router(race_router)

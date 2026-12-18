@@ -1,12 +1,12 @@
 /* Application bootstrap: view switching, theme & sound toggles, keyboard focus. */
 
-import { initBotRace } from './botRace.js';
-import { initHistoryView } from './historyView.js';
-import { initOnlineRace } from './onlineRace.js';
-import { initPractice } from './practice.js';
-import { Sound } from './sound.js';
-import { Settings } from './storage.js';
-import { $, toast } from './utils.js';
+import { initBotRace } from './botRace.js?v=5';
+import { initHistoryView } from './historyView.js?v=5';
+import { initOnlineRace } from './onlineRace.js?v=5';
+import { initPractice } from './practice.js?v=5';
+import { Sound } from './sound.js?v=5';
+import { Settings } from './storage.js?v=5';
+import { $, toast } from './utils.js?v=5';
 
 const views = {
   test: $('view-test'),
@@ -79,7 +79,15 @@ document.addEventListener('keydown', (e) => {
   const target = e.target;
   const tag = target && target.tagName ? target.tagName.toLowerCase() : '';
   if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-  if (tag === 'button' && e.key === ' ') return;
+
+  const racingNow =
+    (currentView === 'race' && botRace.isRacing()) ||
+    (currentView === 'online' && onlineRace.isRacing());
+
+  if (e.key === ' ') {
+    if (tag === 'button' && !racingNow) return;
+    if (currentView === 'test' || racingNow) e.preventDefault();
+  }
 
   if (currentView === 'test') practice.focus();
   else if (currentView === 'race' && botRace.isRacing()) botRace.focus();

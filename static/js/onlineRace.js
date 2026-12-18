@@ -1,10 +1,10 @@
 /* Online multiplayer race over WebSocket (/ws). */
 
-import { clearTimers, createCliff, initials, renderStandings, runCountdown } from './cliff.js';
-import { Sound } from './sound.js';
-import { Days, saveHistoryEntry, Settings } from './storage.js';
-import { createTyper } from './typer.js';
-import { $, el, ordinal, randInt, srSay, toast } from './utils.js';
+import { clearTimers, climberAvatarSVG, createCliff, initials, renderStandings, runCountdown } from './cliff.js?v=5';
+import { Sound } from './sound.js?v=5';
+import { Days, saveHistoryEntry, Settings } from './storage.js?v=5';
+import { createTyper } from './typer.js?v=5';
+import { $, el, ordinal, randInt, srSay, toast } from './utils.js?v=5';
 
 export function initOnlineRace() {
   const O = {
@@ -20,12 +20,17 @@ export function initOnlineRace() {
     timers: [],
     sendTimer: null,
     lastSent: -1,
+    lastSentAt: 0,
     t0: 0,
     deadline: 0,
     statusTimer: null,
     wantLeave: false,
     done: false,
     saved: false,
+    errorTimer: null,
+    streak: 0,
+    positions: {},
+    finishedIds: {},
     names: {},
   };
 
@@ -48,11 +53,66 @@ export function initOnlineRace() {
     start: $('on-start'),
     lanes: $('on-lanes'),
     countdown: $('on-countdown'),
+    battleStatus: $('on-battle-status'),
+    streakEl: $('on-streak'),
+    summitBanner: $('on-summit-banner'),
+    summitTitle: $('on-summit-title'),
+    summitSub: $('on-summit-sub'),
+    card: $('online-card'),
     wpm: $('on-wpm'),
     acc: $('on-acc'),
     prog: $('on-prog'),
     note: $('on-arena-note'),
   };
+
+  function updateStreakUI() {
+    if (!oEl.streakEl) return;
+    if (O.streak >= 5) {
+      oEl.streakEl.classList.remove('hidden');
+      oEl.streakEl.textContent = `⚡ ${O.streak}${O.streak >= 10 ? ' 🔥 Surge!' : ' clean'}`;
+    } else {
+      oEl.streakEl.classList.add('hidden');
+    }
+  }
+
+  function updateBattleStatus() {
+    if (!oEl.battleStatus || O.state !== 'racing' || !O.cliffIds || !O.text) return;
+
+    const myPos = O.positions[O.me] || 0;
+    const total = Math.max(1, O.text.length);
+    const others = Object.keys(O.cliffIds).filter((id) => id !== O.me);
+    if (!others.length) return;
+
+    const ahead = others.filter((id) => O.finishedIds[id] || (O.positions[id] || 0) > myPos);
+    const rank = ahead.length + 1;
+
+    if (rank === 1) {
+      let bestOther = others[0];
+      others.forEach((id) => {
+        if ((O.positions[id] || 0) > (O.positions[bestOther] || 0)) bestOther = id;
+      });
+      const leadPct = Math.max(1, Math.round(((myPos - (O.positions[bestOther] || 0)) / total) * 100));
+      oEl.battleStatus.textContent = `🥇 1st Place · Leading by ${leadPct}%`;
+    } else {
+      let leader = ahead[0];
+      ahead.forEach((id) => {
+        if (O.finishedIds[id] || (O.positions[id] || 0) > (O.positions[leader] || 0)) leader = id;
+      });
+      const leaderPos = O.finishedIds[leader] ? total : (O.positions[leader] || 0);
+      const gapPct = Math.max(1, Math.round(((leaderPos - myPos) / total) * 100));
+      const rankLabel = rank === 2 ? '🥈 2nd Place' : (rank === 3 ? '🥉 3rd Place' : `${ordinal(rank)} Place`);
+      oEl.battleStatus.textContent = `${rankLabel} · ${gapPct}% behind ${O.names[leader] || 'Leader'}`;
+    }
+  }
+
+  function flashError() {
+    if (!oEl.card) return;
+    oEl.card.classList.add('has-error');
+    clearTimeout(O.errorTimer);
+    O.errorTimer = setTimeout(() => {
+      if (oEl.card) oEl.card.classList.remove('has-error');
+    }, 220);
+  }
 
   const onTyper = createTyper({
     input: $('online-input'),
@@ -60,21 +120,57 @@ export function initOnlineRace() {
     viewport: $('online-viewport'),
     caret: $('online-caret'),
     card: $('online-card'),
-    requireExact: true,
-    onKey: (ok) => Sound.key(ok),
+    strictCorrect: true,
+    onKey: (ok) => {
+      Sound.key(ok);
+      if (!ok) {
+        O.streak = 0;
+        if (O.cliff) {
+          O.cliff.surge(O.me, false);
+          O.cliff.slip(O.me);
+        }
+        flashError();
+      } else {
+        O.streak++;
+        clearTimeout(O.errorTimer);
+        if (oEl.card) oEl.card.classList.remove('has-error');
+        if (O.streak >= 8 && O.cliff) {
+          O.cliff.surge(O.me, true);
+        }
+      }
+      updateStreakUI();
+    },
     onInput: (len, prefix) => {
       if (O.state !== 'racing') return;
-      const frac = prefix / Math.max(1, O.text.length);
-      O.cliff.set(O.me, frac);
-      oEl.prog.textContent = `${Math.round(frac * 100)}%`;
 
-      const elapsed = Math.max((performance.now() - O.t0) / 1000, 0.5);
-      oEl.wpm.textContent = String(Math.round((onTyper.finalCorrect() / 5) / (elapsed / 60)));
+      const total = Math.max(1, O.text.length);
+      const frac = prefix / total;
+      O.positions[O.me] = Math.max(O.positions[O.me] || 0, prefix);
+      if (O.cliff) O.cliff.set(O.me, frac);
+
+      const pct = Math.round(frac * 100);
+      oEl.prog.textContent = `${pct}%`;
+
+      const elapsed = O.t0 ? Math.max((performance.now() - O.t0) / 1000, 0.5) : 0.5;
+      const liveWpm = Math.round((onTyper.finalCorrect() / 5) / (elapsed / 60));
+      oEl.wpm.textContent = String(liveWpm);
       oEl.acc.textContent = `${onTyper.accuracy()}%`;
+      if (O.cliff && !O.done) O.cliff.sub(O.me, `${liveWpm} WPM`);
+
+      const now = performance.now();
+      if (!O.done && prefix !== O.lastSent && (now - O.lastSentAt >= 35 || prefix >= total)) {
+        O.lastSent = prefix;
+        O.lastSentAt = now;
+        oSend({ type: 'progress', pos: prefix });
+      }
+
+      updateBattleStatus();
     },
     onComplete: () => {
       oSend({ type: 'finish', typed: onTyper.typed(), accuracy: onTyper.accuracy() });
       O.done = true;
+      O.finishedIds[O.me] = true;
+      if (oEl.card) oEl.card.classList.remove('has-error');
       oEl.note.textContent = 'Finished! Waiting for the others…';
     },
   });
@@ -163,6 +259,8 @@ export function initOnlineRace() {
     O.connectTimer = null;
     clearTimeout(O.wakeTimer);
     O.wakeTimer = null;
+    clearTimeout(O.errorTimer);
+    O.errorTimer = null;
     clearTimers(O.timers);
     clearInterval(O.sendTimer);
     O.sendTimer = null;
@@ -175,6 +273,17 @@ export function initOnlineRace() {
     O.me = '';
     O.text = '';
     O.done = false;
+    O.streak = 0;
+    O.positions = {};
+    O.finishedIds = {};
+
+    if (oEl.card) oEl.card.classList.remove('has-error');
+    if (oEl.streakEl) oEl.streakEl.classList.add('hidden');
+    if (oEl.summitBanner) oEl.summitBanner.classList.add('hidden');
+    if (oEl.battleStatus) oEl.battleStatus.textContent = '🏁 Ready to race';
+
+    O.lastSent = -1;
+    O.t0 = 0;
     onTyper.lock(true);
     oEl.countdown.classList.add('hidden');
   }
@@ -347,15 +456,23 @@ export function initOnlineRace() {
 
     for (let i = 0; i < r.max; i++) {
       const p = r.players[i];
-      const seat = el('div', `seat${p ? (p.id === O.me ? ' you' : '') : ' empty'}`);
+      const isYou = p && p.id === O.me;
+      const seat = el('div', `seat${p ? (isYou ? ' you' : '') : ' empty'}`);
+
       if (p) {
-        seat.appendChild(el('span', 'place-dot', initials(p.name)));
+        const avatar = el('span', `seat-avatar${isYou ? ' you' : ''}`);
+        if (!isYou) {
+          avatar.style.setProperty('--c', `hsl(${(i * 67 + 200) % 360} 72% 58%)`);
+        }
+        avatar.innerHTML = climberAvatarSVG(isYou, false);
+        seat.appendChild(avatar);
+
         const nm = el('div', 'font-semibold truncate', p.name);
-        if (p.id === O.me) nm.appendChild(el('span', 'tag', 'you'));
+        if (isYou) nm.appendChild(el('span', 'tag', 'you'));
         if (p.id === r.host) nm.appendChild(el('span', 'tag', 'host'));
         seat.appendChild(nm);
       } else {
-        seat.appendChild(el('span', 'text-sm', 'Waiting for player…'));
+        seat.appendChild(el('span', 'text-sm', 'Waiting for climber…'));
       }
       oEl.seats.appendChild(seat);
     }
@@ -399,6 +516,9 @@ export function initOnlineRace() {
     O.state = 'countdown';
     O.done = false;
     O.saved = false;
+    O.streak = 0;
+    O.positions = {};
+    O.finishedIds = {};
 
     const list = msg.players.map((p) => ({ id: p.id, name: p.name, you: p.id === O.me }));
     list.sort((a, b) => (b.you ? 1 : 0) - (a.you ? 1 : 0));
@@ -406,6 +526,7 @@ export function initOnlineRace() {
     O.cliffIds = {};
     list.forEach((p) => {
       O.cliffIds[p.id] = true;
+      O.positions[p.id] = 0;
       O.names[p.id] = p.name;
     });
 
@@ -413,8 +534,15 @@ export function initOnlineRace() {
     oEl.wpm.textContent = '0';
     oEl.acc.textContent = '100%';
     oEl.prog.textContent = '0%';
-    oEl.note.textContent = 'Fix mistakes to keep climbing';
+    oEl.note.textContent = 'Only correct letters move your character forward';
 
+    if (oEl.card) oEl.card.classList.remove('has-error');
+    if (oEl.streakEl) oEl.streakEl.classList.add('hidden');
+    if (oEl.summitBanner) oEl.summitBanner.classList.add('hidden');
+    if (oEl.battleStatus) oEl.battleStatus.textContent = '🏁 Ready to race';
+
+    O.lastSent = -1;
+    O.t0 = 0;
     onTyper.lock(true);
     onTyper.setTarget(O.text);
     onShow('arena');
@@ -426,14 +554,17 @@ export function initOnlineRace() {
       onTyper.lock(false);
       onTyper.focus();
       O.lastSent = -1;
+      O.lastSentAt = 0;
+      updateBattleStatus();
 
       O.sendTimer = setInterval(() => {
         if (O.state !== 'racing' || O.done) return;
         if (onTyper.prefix !== O.lastSent) {
           O.lastSent = onTyper.prefix;
+          O.lastSentAt = performance.now();
           oSend({ type: 'progress', pos: onTyper.prefix });
         }
-      }, 120);
+      }, 45);
     }, O.timers);
 
     srSay('Race starting');
@@ -441,18 +572,52 @@ export function initOnlineRace() {
 
   function onProgress(msg) {
     if (!O.cliff || !O.text) return;
+    const total = Math.max(1, O.text.length);
+    const elapsed = O.t0 ? Math.max((performance.now() - O.t0) / 1000, 0.5) : 0.5;
+
     msg.p.forEach((row) => {
       const id = row[0];
       if (id === O.me || !O.cliffIds[id]) return;
-      O.cliff.set(id, Number(row[1]) / Math.max(1, O.text.length));
+      const pos = Number(row[1]) || 0;
+      const prev = O.positions[id] || 0;
+      O.positions[id] = Math.max(prev, pos);
+      O.cliff.set(id, O.positions[id] / total);
+      if (!O.finishedIds[id]) {
+        const estWpm = Math.round((O.positions[id] / 5) / (elapsed / 60));
+        O.cliff.sub(id, `${estWpm} WPM`);
+      }
     });
+
+    updateBattleStatus();
   }
 
   function onFinished(msg) {
     if (!O.cliff || !O.cliffIds || !O.cliffIds[msg.id]) return;
-    O.cliff.place(msg.id, Number(msg.place) || 1);
-    O.cliff.sub(msg.id, `${Number(msg.wpm) || 0} WPM`);
-    if (msg.id === O.me) oEl.wpm.textContent = String(Number(msg.wpm) || 0);
+    const place = Number(msg.place) || 1;
+    const wpm = Number(msg.wpm) || 0;
+    O.finishedIds[msg.id] = true;
+    O.positions[msg.id] = O.text.length;
+
+    O.cliff.place(msg.id, place);
+    O.cliff.sub(msg.id, `${wpm} WPM`);
+
+    if (msg.id === O.me) {
+      oEl.wpm.textContent = String(wpm);
+      oEl.prog.textContent = '100%';
+      O.cliff.surge(O.me, true);
+      if (oEl.summitBanner) {
+        oEl.summitBanner.classList.remove('hidden');
+        oEl.summitTitle.textContent = place === 1
+          ? '🏆 1st Place! Finished First!'
+          : `🏁 Finished (${ordinal(place)} Place)`;
+        oEl.summitSub.textContent = `${wpm} WPM · Waiting for other players…`;
+      }
+      if (oEl.battleStatus) {
+        oEl.battleStatus.textContent = place === 1 ? '🏆 1st Place! Finished!' : `🏁 Finished ${ordinal(place)}`;
+      }
+    } else {
+      updateBattleStatus();
+    }
   }
 
   function onResults(msg) {
@@ -460,6 +625,8 @@ export function initOnlineRace() {
     clearInterval(O.sendTimer);
     O.sendTimer = null;
     O.state = 'results';
+    O.lastSent = -1;
+    O.t0 = 0;
     onTyper.lock(true);
 
     const rows = (msg.standings || []).map((s) => ({

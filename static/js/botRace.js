@@ -1,11 +1,11 @@
-/* Bot race mode: race against 4 AI climbers up the mountain cliff. */
+/* Bot race mode: race against 4 AI players on the same shared word passage. */
 
-import { clearTimers, createCliff, renderStandings, runCountdown } from './cliff.js';
-import { Sound } from './sound.js';
-import { Days, recentAverageWpm, saveHistoryEntry } from './storage.js';
-import { createTyper } from './typer.js';
-import { $, el, ordinal, setActivePill, srSay, toast } from './utils.js';
-import { buildText } from './words.js';
+import { clearTimers, createCliff, renderStandings, runCountdown } from './cliff.js?v=5';
+import { Sound } from './sound.js?v=5';
+import { Days, recentAverageWpm, saveHistoryEntry } from './storage.js?v=5';
+import { createTyper } from './typer.js?v=5';
+import { $, el, ordinal, setActivePill, srSay, toast } from './utils.js?v=5';
+import { buildText } from './words.js?v=5';
 
 const BOT_NAMES = ['Ada', 'Bolt', 'Cleo', 'Dash', 'Echo', 'Finn', 'Gigi', 'Hugo', 'Iris', 'Jax', 'Kai', 'Luna'];
 const SPEED = { relaxed: 0.72, even: 1.0, fierce: 1.28 };
@@ -13,11 +13,11 @@ const SPEED = { relaxed: 0.72, even: 1.0, fierce: 1.28 };
 export function initBotRace() {
   const A = {
     speed: 'even',
-    meters: 500,
-    summitMeters: 500,
-    charsForSummit: 700,
+    words: 10,
+    totalChars: 1,
     streak: 0,
     maxFrac: 0,
+    errorTimer: null,
     phase: 'setup', // setup | countdown | racing | done
     text: '',
     bots: [],
@@ -51,31 +51,13 @@ export function initBotRace() {
     card: $('race-card'),
   };
 
-  function computeRaceProgress(typed, target) {
-    if (!typed || !target) return 0;
-
-    let prefix = 0;
-    while (prefix < typed.length && prefix < target.length && typed[prefix] === target[prefix]) {
-      prefix++;
-    }
-
-    const targetWords = target.split(' ');
-    const typedWords = typed.split(' ');
-    let correctChars = 0;
-
-    for (let i = 0; i < typedWords.length && i < targetWords.length; i++) {
-      const tw = typedWords[i];
-      const targetW = targetWords[i];
-      if (i < typedWords.length - 1) {
-        if (tw === targetW) correctChars += targetW.length + 1;
-      } else {
-        let m = 0;
-        while (m < tw.length && m < targetW.length && tw[m] === targetW[m]) m++;
-        correctChars += m;
-      }
-    }
-
-    return Math.max(prefix, correctChars);
+  function flashError() {
+    if (!aEl.card) return;
+    aEl.card.classList.add('has-error');
+    clearTimeout(A.errorTimer);
+    A.errorTimer = setTimeout(() => {
+      if (aEl.card) aEl.card.classList.remove('has-error');
+    }, 220);
   }
 
   const raceTyper = createTyper({
@@ -84,39 +66,34 @@ export function initBotRace() {
     viewport: $('race-viewport'),
     caret: $('race-caret'),
     card: $('race-card'),
-    requireExact: true,
+    strictCorrect: true,
     onKey: (ok) => {
       Sound.key(ok);
       if (!ok) {
         A.streak = 0;
-        if (A.cliff) A.cliff.surge('you', false);
+        if (A.cliff) {
+          A.cliff.surge('you', false);
+          A.cliff.slip('you');
+        }
+        flashError();
       } else {
         A.streak++;
+        clearTimeout(A.errorTimer);
+        if (aEl.card) aEl.card.classList.remove('has-error');
         if (A.streak >= 8 && A.cliff) A.cliff.surge('you', true);
       }
       updateRaceStats();
     },
-    onInput: (len) => {
+    onInput: (len, prefix) => {
       if (A.phase !== 'racing') return;
 
-      if (len > A.text.length - 120) {
-        const extra = ` ${buildText({ words: 50, difficulty: 'mixed' })}`;
-        A.text += extra;
-        raceTyper.appendTarget(extra);
-      }
-
-      const progress = computeRaceProgress(raceTyper.typed(), A.text);
-      const frac = Math.min(1, progress / Math.max(1, A.charsForSummit));
+      const frac = Math.min(1, prefix / Math.max(1, A.totalChars));
       A.maxFrac = Math.max(A.maxFrac || 0, frac);
 
       if (A.cliff) A.cliff.set('you', A.maxFrac);
       updateRaceStats();
-
-      if (A.maxFrac >= 1 && A.phase === 'racing') {
-        raceYouFinished();
-      }
     },
-    onComplete: () => {},
+    onComplete: () => raceYouFinished(),
     onEsc: () => raceQuit(),
   });
   raceTyper.lock(true);
@@ -125,22 +102,22 @@ export function initBotRace() {
     return (performance.now() - A.t0) / 1000;
   }
 
-  function renderAltitudeRuler(summit) {
+  function renderProgressRuler() {
     if (!aEl.ruler) return;
     aEl.ruler.textContent = '';
 
     const marks = [
-      { pct: 100, label: `${summit}m`, emoji: '🏔️', cls: 'mark-100' },
-      { pct: 75, label: `${Math.round(summit * 0.75)}m`, emoji: '❄️', cls: '' },
-      { pct: 50, label: `${Math.round(summit * 0.50)}m`, emoji: '🧗', cls: '' },
-      { pct: 25, label: `${Math.round(summit * 0.25)}m`, emoji: '🪨', cls: '' },
-      { pct: 0, label: '0m', emoji: '⛺', cls: '' },
+      { label: '🏁 100%', cls: 'mark-100' },
+      { label: '75%', cls: '' },
+      { label: '50%', cls: '' },
+      { label: '25%', cls: '' },
+      { label: '▶ 0%', cls: '' },
     ];
 
     marks.forEach((mk) => {
       const div = el('div', `ruler-mark${mk.cls ? ` ${mk.cls}` : ''}`);
       const span = document.createElement('span');
-      span.textContent = `${mk.emoji} ${mk.label}`;
+      span.textContent = mk.label;
       div.appendChild(span);
       aEl.ruler.appendChild(div);
     });
@@ -151,18 +128,11 @@ export function initBotRace() {
     aEl.wpm.textContent = String(Math.round((raceTyper.finalCorrect() / 5) / (elapsed / 60)));
     aEl.acc.textContent = `${raceTyper.accuracy()}%`;
 
-    const progress = computeRaceProgress(raceTyper.typed(), A.text);
-    const frac = Math.max(A.maxFrac || 0, Math.min(1, progress / Math.max(1, A.charsForSummit)));
+    const progress = raceTyper.prefix;
+    const frac = Math.max(A.maxFrac || 0, Math.min(1, progress / Math.max(1, A.totalChars)));
     A.maxFrac = frac;
 
-    const meters = Math.round(frac * A.summitMeters);
-    aEl.prog.textContent = `${meters}m (${Math.round(frac * 100)}%)`;
-    if (progress > 0 && elapsed > 0.5) {
-      aEl.prog.textContent += ` · ▲${(meters / elapsed).toFixed(1)} m/s`;
-    }
-
-    const hasError = raceTyper.typed().length > raceTyper.prefix;
-    if (aEl.card) aEl.card.classList.toggle('has-error', hasError);
+    aEl.prog.textContent = `${Math.round(frac * 100)}%`;
 
     if (aEl.streakEl) {
       if (A.streak >= 5) {
@@ -179,13 +149,13 @@ export function initBotRace() {
 
       if (rank === 1) {
         const behind = A.bots.reduce((prev, cur) => (cur.pos > prev.pos ? cur : prev), A.bots[0]);
-        const leadMeters = Math.max(1, Math.round(((progress - behind.pos) / A.charsForSummit) * A.summitMeters));
-        aEl.battleStatus.textContent = `🥇 1st Place · Leading by ${leadMeters}m`;
+        const leadPct = Math.max(1, Math.round(((progress - behind.pos) / Math.max(1, A.totalChars)) * 100));
+        aEl.battleStatus.textContent = `🥇 1st Place · Leading by ${leadPct}%`;
       } else {
         const leader = ahead.reduce((prev, cur) => (cur.pos > prev.pos ? cur : prev), ahead[0]);
-        const gap = Math.max(1, Math.round(((leader.pos - progress) / A.charsForSummit) * A.summitMeters));
+        const gapPct = Math.max(1, Math.round(((leader.pos - progress) / Math.max(1, A.totalChars)) * 100));
         const rankLabel = rank === 2 ? '🥈 2nd Place' : (rank === 3 ? '🥉 3rd Place' : `${ordinal(rank)} Place`);
-        aEl.battleStatus.textContent = `${rankLabel} · ${gap}m behind ${leader.name}`;
+        aEl.battleStatus.textContent = `${rankLabel} · ${gapPct}% behind ${leader.name}`;
       }
     }
   }
@@ -209,13 +179,12 @@ export function initBotRace() {
   function raceStart() {
     raceCleanup();
     A.maxFrac = 0;
-    A.summitMeters = A.meters;
-    A.charsForSummit = A.meters === 250 ? 350 : (A.meters === 1000 ? 1500 : 700);
+
+    // Generate one fixed passage shared by the player and all 4 bots.
+    A.text = buildText({ words: A.words, difficulty: 'mixed' });
+    A.totalChars = Math.max(1, A.text.length);
 
     const base = Math.max(20, Math.min(220, recentAverageWpm() || 40)) * SPEED[A.speed];
-    const initialWords = Math.ceil((A.charsForSummit * 1.4) / 4.8);
-    A.text = buildText({ words: initialWords, difficulty: 'mixed' });
-
     const names = BOT_NAMES.slice().sort(() => Math.random() - 0.5).slice(0, 4);
     const mults = [0.78, 0.92, 1.06, 1.2];
 
@@ -249,12 +218,12 @@ export function initBotRace() {
 
     aEl.wpm.textContent = '0';
     aEl.acc.textContent = '100%';
-    aEl.prog.textContent = '0m (0%)';
-    if (aEl.battleStatus) aEl.battleStatus.textContent = `🏁 Ready to climb ${A.summitMeters}m`;
+    aEl.prog.textContent = '0%';
+    if (aEl.battleStatus) aEl.battleStatus.textContent = `🏁 Ready · ${A.words} shared words`;
     if (aEl.streakEl) aEl.streakEl.classList.add('hidden');
     if (aEl.summitBanner) aEl.summitBanner.classList.add('hidden');
 
-    renderAltitudeRuler(A.summitMeters);
+    renderProgressRuler();
     raceTyper.lock(true);
     raceTyper.setTarget(A.text);
     raceShow('arena');
@@ -294,20 +263,19 @@ export function initBotRace() {
       const factor = t < b.stumbleUntil ? b.factor * 0.15 : b.factor;
       b.pos += ((b.wpm * 5) / 60) * factor * dt;
 
-      if (b.pos >= A.charsForSummit) {
-        b.pos = A.charsForSummit;
+      if (b.pos >= A.totalChars) {
+        b.pos = A.totalChars;
         b.finishedAt = t;
         b.place = ++A.finished;
         A.cliff.place(b.id, b.place);
-        A.cliff.sub(b.id, `${Math.round((A.charsForSummit / 5) / (t / 60))} WPM`);
+        A.cliff.sub(b.id, `${Math.round((A.totalChars / 5) / (t / 60))} WPM`);
       } else {
-        A.cliff.set(b.id, b.pos / A.charsForSummit);
+        A.cliff.set(b.id, b.pos / A.totalChars);
         A.cliff.sub(b.id, `${Math.round(b.wpm * b.factor)} WPM`);
       }
     });
 
-    const youAlt = Math.round((A.maxFrac || 0) * A.summitMeters);
-    A.cliff.sub('you', `${aEl.wpm.textContent} WPM · ${Math.min(A.summitMeters, youAlt)}m`);
+    A.cliff.sub('you', `${aEl.wpm.textContent} WPM`);
     if (A.maxFrac) A.cliff.set('you', A.maxFrac);
 
     updateRaceStats();
@@ -330,7 +298,7 @@ export function initBotRace() {
       b.place = A.finished + 1 + i;
     });
 
-    const len = A.charsForSummit;
+    const len = A.totalChars;
     const youWpm = Math.round((len / 5) / (t / 60));
     const acc = raceTyper.accuracy();
     const rows = [{ id: 'you', name: 'You', place: youPlace, wpm: youWpm, finished: true, pct: 100 }];
@@ -369,16 +337,17 @@ export function initBotRace() {
     if (youPlace === 1) Sound.pb();
     else Sound.finish();
 
+    aEl.prog.textContent = '100%';
     if (aEl.summitBanner) {
       aEl.summitBanner.classList.remove('hidden');
       aEl.summitTitle.textContent = youPlace === 1
-        ? '🏆 Summit Conquered! 1st Place!'
-        : `🏔️ Reached the Summit (${ordinal(youPlace)} Place)`;
-      aEl.summitSub.textContent = `${A.summitMeters}m climbed in ${t.toFixed(1)}s at ${youWpm} WPM`;
+        ? '🏆 1st Place! Finished First!'
+        : `🏁 Finished (${ordinal(youPlace)} Place)`;
+      aEl.summitSub.textContent = `${A.words} words completed in ${t.toFixed(1)}s at ${youWpm} WPM`;
     }
 
     $('race-res-title').textContent = youPlace === 1 ? 'You won the race!' : `You came ${ordinal(youPlace)} of 5`;
-    $('race-res-sub').textContent = `${A.summitMeters}m climb · ${{ relaxed: 'Relaxed', even: 'Even match', fierce: 'Fierce' }[A.speed]} bots`;
+    $('race-res-sub').textContent = `${A.words} shared words · ${{ relaxed: 'Relaxed', even: 'Even match', fierce: 'Fierce' }[A.speed]} bots`;
     $('race-res-wpm').textContent = youWpm;
     $('race-res-acc').textContent = `${acc}%`;
     $('race-res-time').textContent = `${t.toFixed(1)}s`;
@@ -392,6 +361,7 @@ export function initBotRace() {
 
   function raceCleanup() {
     clearTimers(A.timers);
+    clearTimeout(A.errorTimer);
     cancelAnimationFrame(A.raf);
     A.phase = 'setup';
     A.streak = 0;
@@ -420,9 +390,9 @@ export function initBotRace() {
   });
 
   aEl.lengthPills.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-meters]');
+    const btn = e.target.closest('button[data-words]');
     if (!btn) return;
-    A.meters = parseInt(btn.getAttribute('data-meters'), 10);
+    A.words = parseInt(btn.getAttribute('data-words'), 10);
     setActivePill(aEl.lengthPills, btn);
   });
 

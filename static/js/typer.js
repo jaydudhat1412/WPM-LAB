@@ -6,6 +6,7 @@ export function createTyper(cfg) {
   const viewport = cfg.viewport;
   const caretEl = cfg.caret;
   const hintEl = cfg.hint || null;
+  const strictCorrect = !!cfg.strictCorrect;
 
   const t = {
     target: '',
@@ -93,9 +94,57 @@ export function createTyper(cfg) {
     if (cfg.onStart) cfg.onStart();
   }
 
+  /* ---------- Strict Correct-Only Input Handler ---------- */
+  function processStrictChars(str) {
+    if (!str || t.done || t.locked) return;
+
+    let hadError = false;
+    for (let i = 0; i < str.length && t.prefix < t.target.length; i++) {
+      const expected = t.target[t.prefix];
+      if (str[i] === expected) {
+        if (!t.started) begin();
+        t.total++;
+        t.correct++;
+        t.els[t.prefix].className = 'ch correct';
+        t.prefix++;
+        t.prev = t.target.slice(0, t.prefix);
+        hadError = false;
+        if (cfg.onKey) cfg.onKey(true);
+      } else {
+        if (!t.started) begin();
+        t.total++;
+        t.wrong++;
+        hadError = true;
+        if (cfg.onKey) cfg.onKey(false);
+      }
+    }
+
+    if (t.prefix < t.els.length) {
+      t.els[t.prefix].className = hadError ? 'ch incorrect' : 'ch';
+    }
+
+    position(t.prefix);
+    if (cfg.onInput) cfg.onInput(t.prefix, t.prefix);
+
+    if (t.prefix >= t.target.length) {
+      t.done = true;
+      if (cfg.onComplete) cfg.onComplete();
+    }
+  }
+
+  function handleStrictInput() {
+    const raw = input.value;
+    input.value = '';
+    if (raw) processStrictChars(raw);
+  }
+
   /* ---------- Input & Keyboard Events ---------- */
   input.addEventListener('beforeinput', (e) => {
     if (t.done || t.locked) {
+      e.preventDefault();
+      return;
+    }
+    if (strictCorrect && e.inputType && e.inputType.indexOf('delete') === 0) {
       e.preventDefault();
       return;
     }
@@ -108,9 +157,15 @@ export function createTyper(cfg) {
   input.addEventListener('drop', (e) => e.preventDefault());
   input.addEventListener('cut', (e) => e.preventDefault());
 
-  input.addEventListener('input', () => {
+  input.addEventListener('input', (e) => {
+    if (e && e.isComposing) return;
     if (t.done || t.locked) {
-      input.value = t.prev;
+      input.value = strictCorrect ? '' : t.prev;
+      return;
+    }
+
+    if (strictCorrect) {
+      handleStrictInput();
       return;
     }
 
@@ -160,10 +215,27 @@ export function createTyper(cfg) {
     if (e.key === 'Tab') {
       e.preventDefault();
       if (cfg.onTab) cfg.onTab();
-    } else if (e.key === 'Escape') {
+      return;
+    }
+    if (e.key === 'Escape') {
       e.preventDefault();
       if (cfg.onEsc) cfg.onEsc();
-    } else if (
+      return;
+    }
+
+    if (strictCorrect) {
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        return;
+      }
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing && e.key && e.key.length === 1) {
+        e.preventDefault();
+        processStrictChars(e.key);
+        return;
+      }
+    }
+
+    if (
       blockedKeys.indexOf(e.key) !== -1 ||
       ((e.ctrlKey || e.metaKey) && blockedCombos.indexOf(e.key) !== -1)
     ) {
@@ -172,6 +244,10 @@ export function createTyper(cfg) {
   });
 
   input.addEventListener('focus', () => {
+    if (strictCorrect) {
+      input.value = '';
+      return;
+    }
     const n = input.value.length;
     try {
       input.setSelectionRange(n, n);
@@ -179,6 +255,10 @@ export function createTyper(cfg) {
   });
 
   if (cfg.card) {
+    cfg.card.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      input.focus();
+    });
     cfg.card.addEventListener('click', () => input.focus());
   }
 

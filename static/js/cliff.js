@@ -1,15 +1,70 @@
-/* Cliff climbing visualization, countdowns, and standings shared by Bot & Online races. */
+/* Cliff climbing visualization, animated cartoon climbers, countdowns, and standings. */
 
-import { Sound } from './sound.js';
-import { el, ordinal } from './utils.js';
+import { Sound } from './sound.js?v=5';
+import { el, ordinal } from './utils.js?v=5';
 
 export function initials(name) {
   const s = String(name || '?').replace(/[^A-Za-z0-9]/g, '');
   return (s.slice(0, 2) || '?').toUpperCase();
 }
 
+export function climberAvatarSVG(isYou, isBot) {
+  const suit = isYou ? '#F5B83D' : 'var(--c, #60A5FA)';
+  const pack = isYou ? '#D97706' : '#334155';
+  const visor = isBot ? '#38BDF8' : '#0F172A';
+
+  return (
+    `<svg class="climber-svg" viewBox="0 0 48 54" aria-hidden="true">` +
+      `<g class="surge-flame">` +
+        `<path d="M18 44 L24 53 L30 44 Z" fill="#FB923C"/>` +
+        `<path d="M20.5 44 L24 50 L27.5 44 Z" fill="#FEF08A"/>` +
+      `</g>` +
+      `<g class="climber-body">` +
+        `<rect x="14" y="20" width="20" height="15" rx="5" fill="${pack}"/>` +
+        `<g class="leg leg-l">` +
+          `<rect x="17" y="34" width="5" height="11" rx="2.5" fill="#1E293B"/>` +
+          `<rect x="15.5" y="42" width="7.5" height="4.5" rx="2" fill="#F8FAFC"/>` +
+        `</g>` +
+        `<g class="leg leg-r">` +
+          `<rect x="26" y="34" width="5" height="11" rx="2.5" fill="#1E293B"/>` +
+          `<rect x="25" y="42" width="7.5" height="4.5" rx="2" fill="#F8FAFC"/>` +
+        `</g>` +
+        `<rect x="16" y="21" width="16" height="15" rx="6" fill="${suit}"/>` +
+        `<g class="arm arm-l">` +
+          `<rect x="10.5" y="13" width="5" height="12" rx="2.5" fill="${suit}"/>` +
+          `<circle cx="13" cy="13" r="3" fill="#FDE68A"/>` +
+        `</g>` +
+        `<g class="arm arm-r">` +
+          `<rect x="32.5" y="13" width="5" height="12" rx="2.5" fill="${suit}"/>` +
+          `<circle cx="35" cy="13" r="3" fill="#FDE68A"/>` +
+        `</g>` +
+        `<circle cx="24" cy="14" r="9.5" fill="#FDE68A"/>` +
+        `<path d="M14.5 13 C14.5 6.5, 33.5 6.5, 33.5 13 Z" fill="${suit}"/>` +
+        `<rect x="17" y="11.5" width="14" height="5" rx="2.5" fill="${visor}"/>` +
+        `<circle cx="20.5" cy="14" r="1.1" fill="#FFFFFF"/>` +
+        `<circle cx="27.5" cy="14" r="1.1" fill="#FFFFFF"/>` +
+        `<path d="M21 19 Q24 21.5 27 19" fill="none" stroke="#92400E" stroke-width="1.4" stroke-linecap="round"/>` +
+      `</g>` +
+    `</svg>`
+  );
+}
+
+function buildSkyBackdrop() {
+  const sky = el('div', 'cliff-sky');
+  sky.setAttribute('aria-hidden', 'true');
+  sky.innerHTML =
+    `<span class="sky-star s1">✦</span>` +
+    `<span class="sky-star s2">✦</span>` +
+    `<span class="sky-star s3">✦</span>` +
+    `<svg class="sky-cloud c1" viewBox="0 0 80 34"><path d="M18 28 H64 A10 10 0 0 0 65 9 A14 14 0 0 0 38 6 A11 11 0 0 0 18 14 A8 8 0 0 0 18 28 Z" fill="currentColor"/></svg>` +
+    `<svg class="sky-cloud c2" viewBox="0 0 80 34"><path d="M18 28 H64 A10 10 0 0 0 65 9 A14 14 0 0 0 38 6 A11 11 0 0 0 18 14 A8 8 0 0 0 18 28 Z" fill="currentColor"/></svg>`;
+  return sky;
+}
+
 export function createCliff(container, players) {
   container.textContent = '';
+  container.appendChild(buildSkyBackdrop());
+
   const grid = el('div', 'cliff-grid');
   grid.style.gridTemplateColumns = `repeat(${players.length}, minmax(0, 1fr))`;
 
@@ -19,16 +74,22 @@ export function createCliff(container, players) {
   players.forEach((p, i) => {
     const col = el('div', 'lane-col');
     const lane = el('div', 'lane');
-    lane.appendChild(el('div', 'summit'));
 
-    const climber = el(
-      'div',
-      `climber${p.you ? ' you' : ''}${p.bot ? ' bot' : ''}`,
-      p.you ? 'YOU' : initials(p.name),
-    );
+    const summit = el('div', 'summit');
+    summit.appendChild(el('span', 'summit-flag', '🚩'));
+    lane.appendChild(summit);
+
+    const rope = el('div', 'lane-rope');
+    lane.appendChild(rope);
+
+    const climber = el('div', `climber${p.you ? ' you' : ''}${p.bot ? ' bot' : ''}`);
     if (!p.you) {
-      climber.style.setProperty('--c', `hsl(${(i * 67 + 200) % 360} 55% 58%)`);
+      climber.style.setProperty('--c', `hsl(${(i * 67 + 200) % 360} 72% 58%)`);
     }
+    climber.innerHTML = climberAvatarSVG(!!p.you, !!p.bot);
+
+    const tag = el('span', 'climber-tag', p.you ? 'YOU' : initials(p.name));
+    climber.appendChild(tag);
     lane.appendChild(climber);
 
     const nameEl = el('div', 'lane-name', p.name);
@@ -40,7 +101,16 @@ export function createCliff(container, players) {
     col.appendChild(subEl);
     grid.appendChild(col);
 
-    map[p.id] = { col, climber, sub: subEl, badge: null, crownEl: null, frac: 0 };
+    map[p.id] = {
+      col,
+      climber,
+      rope,
+      sub: subEl,
+      badge: null,
+      crownEl: null,
+      climbTimer: null,
+      frac: 0,
+    };
   });
 
   container.appendChild(grid);
@@ -73,8 +143,21 @@ export function createCliff(container, players) {
       const m = map[id];
       if (!m) return;
       const validFrac = Math.max(0, Math.min(1, frac));
+      const movedUp = validFrac > m.frac + 0.0005;
       m.frac = Math.max(m.frac || 0, validFrac);
-      m.climber.style.setProperty('--p', m.frac.toFixed(4));
+
+      const pStr = m.frac.toFixed(4);
+      m.climber.style.setProperty('--p', pStr);
+      m.rope.style.setProperty('--p', pStr);
+
+      if (movedUp && m.frac < 1) {
+        m.climber.classList.add('is-climbing');
+        clearTimeout(m.climbTimer);
+        m.climbTimer = setTimeout(() => {
+          m.climber.classList.remove('is-climbing');
+        }, 360);
+      }
+
       updateCrown();
     },
 
@@ -86,6 +169,9 @@ export function createCliff(container, players) {
     place(id, n) {
       const m = map[id];
       if (!m) return;
+      clearTimeout(m.climbTimer);
+      m.climber.classList.remove('is-climbing');
+      m.climber.classList.add('celebrating');
       if (!m.badge) {
         m.badge = el('span', 'badge');
         m.climber.appendChild(m.badge);
@@ -103,13 +189,14 @@ export function createCliff(container, players) {
       const m = map[id];
       if (!m) return;
       m.climber.classList.remove('slip');
-      void m.climber.offsetWidth;
-      m.climber.classList.add('slip');
+      requestAnimationFrame(() => m.climber.classList.add('slip'));
     },
 
     left(id) {
       const m = map[id];
       if (!m) return;
+      clearTimeout(m.climbTimer);
+      m.climber.classList.remove('is-climbing');
       m.col.classList.add('left');
       m.sub.textContent = 'left';
     },
@@ -128,11 +215,11 @@ export function runCountdown(overlay, onGo, timers) {
       if (label === 'GO') {
         Sound.go();
         onGo();
-        timers.push(setTimeout(() => overlay.classList.add('hidden'), 500));
+        timers.push(setTimeout(() => overlay.classList.add('hidden'), 350));
       } else {
         Sound.beep();
       }
-    }, i * 1000));
+    }, i * 600));
   });
 }
 
