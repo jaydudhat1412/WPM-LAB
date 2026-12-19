@@ -57,6 +57,8 @@ def test_static_assets_are_served():
         "/static/js/onlineRace.js",
         "/static/js/historyView.js",
         "/static/images/hero-typing.jpg",
+        "/static/images/slide-bot-race.jpg",
+        "/static/images/slide-online.jpg",
         "/static/images/mode-practice.jpg",
         "/static/images/mode-bot-race.jpg",
         "/static/images/mode-online.jpg",

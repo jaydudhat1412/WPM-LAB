@@ -4,7 +4,7 @@ import { initAuthView } from './auth.js?v=6';
 import { initBotRace } from './botRace.js?v=6';
 import { initContactView } from './contact.js?v=6';
 import { initHistoryView } from './historyView.js?v=6';
-import { initHomeView } from './home.js?v=6';
+import { initHomeView } from './home.js?v=7';
 import { initOnlineRace } from './onlineRace.js?v=6';
 import { initPractice } from './practice.js?v=6';
 import { Sound } from './sound.js?v=6';
@@ -74,6 +74,7 @@ function showView(name) {
 
 function goTo(viewName) {
   if (!views[viewName]) return;
+  if (currentView === 'home') homeView.leave();
   if (currentView === 'test' || currentView === 'results') practice.leave();
   if (currentView === 'race') botRace.leave();
   if (currentView === 'online') onlineRace.leave();
