@@ -9,6 +9,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from build_static import build_static, normalize_ws_url  # noqa: E402
+import config  # noqa: E402
 from main import app  # noqa: E402
 
 client = TestClient(app)
@@ -20,6 +21,10 @@ def test_index_serves_html_with_server_flag():
     assert '<meta name="tp-server" content="on">' in resp.text
     assert "/static/css/styles.css" in resp.text
     assert "/static/js/main.js" in resp.text
+    assert "bootstrap@5.3.3" in resp.text
+    assert "tailwindcss" not in resp.text.lower()
+    for view_id in ("view-home", "view-test", "view-race", "view-online", "view-history", "view-contact", "view-login"):
+        assert f'id="{view_id}"' in resp.text
 
 
 def test_health_endpoint():
@@ -36,6 +41,10 @@ def test_static_assets_are_served():
     for path in (
         "/static/css/styles.css",
         "/static/js/main.js",
+        "/static/js/api.js",
+        "/static/js/home.js",
+        "/static/js/contact.js",
+        "/static/js/auth.js",
         "/static/js/utils.js",
         "/static/js/storage.js",
         "/static/js/sound.js",
@@ -47,9 +56,70 @@ def test_static_assets_are_served():
         "/static/js/botRace.js",
         "/static/js/onlineRace.js",
         "/static/js/historyView.js",
+        "/static/images/hero-typing.jpg",
+        "/static/images/mode-practice.jpg",
+        "/static/images/mode-bot-race.jpg",
+        "/static/images/mode-online.jpg",
+        "/static/images/contact-banner.jpg",
+        "/static/images/login-art.jpg",
     ):
         resp = client.get(path)
         assert resp.status_code == 200, f"Expected 200 for {path}, got {resp.status_code}"
+
+
+def test_auth_and_contact_api(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "test_wpm.db")
+
+    # Register new account
+    reg = client.post(
+        "/api/auth/register",
+        json={"name": "JayTest", "email": "jay@example.com", "password": "secretpassword"},
+    )
+    assert reg.status_code == 201
+    reg_data = reg.json()
+    assert reg_data["ok"] is True
+    assert reg_data["user"]["name"] == "JayTest"
+    token = reg_data["token"]
+
+    # Duplicate email rejected
+    dup = client.post(
+        "/api/auth/register",
+        json={"name": "Other", "email": "jay@example.com", "password": "secretpassword"},
+    )
+    assert dup.status_code == 409
+
+    # Authenticated /me succeeds
+    me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
+    assert me.status_code == 200
+    assert me.json()["user"]["email"] == "jay@example.com"
+
+    # Bad password rejected
+    bad = client.post("/api/auth/login", json={"email": "jay@example.com", "password": "wrong"})
+    assert bad.status_code == 401
+
+    # Valid login succeeds
+    good = client.post("/api/auth/login", json={"email": "jay@example.com", "password": "secretpassword"})
+    assert good.status_code == 200
+    assert good.json()["ok"] is True
+
+    # Logout invalidates token
+    out = client.post("/api/auth/logout", headers={"Authorization": f"Bearer {token}"})
+    assert out.status_code == 200
+    me_after = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
+    assert me_after.status_code == 401
+
+    # Contact validation & submission
+    bad_msg = client.post(
+        "/api/contact",
+        json={"name": "Jay", "email": "jay@example.com", "topic": "feedback", "message": "short"},
+    )
+    assert bad_msg.status_code == 400
+    ok_msg = client.post(
+        "/api/contact",
+        json={"name": "Jay", "email": "jay@example.com", "topic": "feedback", "message": "Awesome typing site and cartoon racers!"},
+    )
+    assert ok_msg.status_code == 201
+    assert ok_msg.json()["ok"] is True
 
 
 def test_websocket_private_room_create_and_join():

@@ -13,13 +13,23 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from config import PORT, STATIC_DIR
+from config import ALLOWED_ORIGINS, PORT, STATIC_DIR
 from race_manager import router as race_router
+from routes.api import router as api_router
 from routes.pages import router as pages_router
 
 app = FastAPI(title="WPM LAB")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=list(ALLOWED_ORIGINS) if ALLOWED_ORIGINS else ["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
+)
 
 
 @app.middleware("http")
@@ -32,6 +42,7 @@ async def disable_static_cache(request, call_next):
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 app.include_router(pages_router)
+app.include_router(api_router)
 app.include_router(race_router)
 
 

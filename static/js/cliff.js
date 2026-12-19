@@ -1,7 +1,7 @@
 /* Cliff climbing visualization, animated cartoon climbers, countdowns, and standings. */
 
-import { Sound } from './sound.js?v=5';
-import { el, ordinal } from './utils.js?v=5';
+import { Sound } from './sound.js?v=6';
+import { el, ordinal } from './utils.js?v=6';
 
 export function initials(name) {
   const s = String(name || '?').replace(/[^A-Za-z0-9]/g, '');

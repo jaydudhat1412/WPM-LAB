@@ -1,10 +1,10 @@
 /* Online multiplayer race over WebSocket (/ws). */
 
-import { clearTimers, climberAvatarSVG, createCliff, initials, renderStandings, runCountdown } from './cliff.js?v=5';
-import { Sound } from './sound.js?v=5';
-import { Days, saveHistoryEntry, Settings } from './storage.js?v=5';
-import { createTyper } from './typer.js?v=5';
-import { $, el, ordinal, randInt, srSay, toast } from './utils.js?v=5';
+import { clearTimers, climberAvatarSVG, createCliff, initials, renderStandings, runCountdown } from './cliff.js?v=6';
+import { Sound } from './sound.js?v=6';
+import { Days, saveHistoryEntry, Settings } from './storage.js?v=6';
+import { createTyper } from './typer.js?v=6';
+import { $, el, ordinal, randInt, srSay, toast } from './utils.js?v=6';
 
 export function initOnlineRace() {
   const O = {

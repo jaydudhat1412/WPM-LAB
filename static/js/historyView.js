@@ -1,8 +1,8 @@
 /* History view rendering and reset controls. */
 
-import { buildLineChartSVG } from './charts.js?v=5';
-import { clearHistory, loadHistory } from './storage.js?v=5';
-import { $, addonNames, capitalize, esc, ordinal } from './utils.js?v=5';
+import { buildLineChartSVG } from './charts.js?v=6';
+import { clearHistory, loadHistory } from './storage.js?v=6';
+import { $, addonNames, capitalize, esc, ordinal } from './utils.js?v=6';
 
 export function initHistoryView() {
   function formatDate(ts) {

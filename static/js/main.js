@@ -1,34 +1,52 @@
-/* Application bootstrap: view switching, theme & sound toggles, keyboard focus. */
+/* Application bootstrap: multi-page navigation, theme & sound toggles, auth, contact, and keyboard focus. */
 
-import { initBotRace } from './botRace.js?v=5';
-import { initHistoryView } from './historyView.js?v=5';
-import { initOnlineRace } from './onlineRace.js?v=5';
-import { initPractice } from './practice.js?v=5';
-import { Sound } from './sound.js?v=5';
-import { Settings } from './storage.js?v=5';
-import { $, toast } from './utils.js?v=5';
+import { initAuthView } from './auth.js?v=6';
+import { initBotRace } from './botRace.js?v=6';
+import { initContactView } from './contact.js?v=6';
+import { initHistoryView } from './historyView.js?v=6';
+import { initHomeView } from './home.js?v=6';
+import { initOnlineRace } from './onlineRace.js?v=6';
+import { initPractice } from './practice.js?v=6';
+import { Sound } from './sound.js?v=6';
+import { Settings } from './storage.js?v=6';
+import { $, toast } from './utils.js?v=6';
 
 const views = {
+  home: $('view-home'),
   test: $('view-test'),
   results: $('view-results'),
   race: $('view-race'),
   online: $('view-online'),
   history: $('view-history'),
+  contact: $('view-contact'),
+  login: $('view-login'),
 };
 const navLinks = document.querySelectorAll('[data-nav-view]');
-let currentView = 'test';
+let currentView = 'home';
 
+const homeView = initHomeView();
 const practice = initPractice({ showView });
 const botRace = initBotRace();
 const onlineRace = initOnlineRace();
 const historyView = initHistoryView();
+const authView = initAuthView({ showView: goTo });
+const contactView = initContactView({ getUser: () => authView.getUser() });
 
 /* ---------- View Navigation ---------- */
+function closeMobileNav() {
+  const collapseEl = $('mainNavCollapse');
+  if (collapseEl && collapseEl.classList.contains('show') && window.bootstrap && window.bootstrap.Collapse) {
+    const instance = window.bootstrap.Collapse.getOrCreateInstance(collapseEl);
+    instance.hide();
+  }
+}
+
 function showView(name) {
   currentView = name;
 
   Object.keys(views).forEach((key) => {
     const viewEl = views[key];
+    if (!viewEl) return;
     if (key === name) {
       viewEl.classList.remove('hidden', 'view-visible');
       void viewEl.offsetWidth;
@@ -43,7 +61,9 @@ function showView(name) {
   navLinks.forEach((link) => {
     const active = link.getAttribute('data-nav-view') === navName;
     link.setAttribute('aria-current', active ? 'page' : 'false');
-    if (link.closest('nav')) link.classList.toggle('pill-active', active);
+    if (link.closest('.nav-dock')) {
+      link.classList.toggle('pill-active', active);
+    }
   });
 
   if (name === 'test') practice.reposition();
@@ -53,17 +73,22 @@ function showView(name) {
 }
 
 function goTo(viewName) {
+  if (!views[viewName]) return;
   if (currentView === 'test' || currentView === 'results') practice.leave();
   if (currentView === 'race') botRace.leave();
   if (currentView === 'online') onlineRace.leave();
 
+  if (viewName === 'home') homeView.enter();
   if (viewName === 'test') practice.enter();
   if (viewName === 'race') botRace.enter();
   if (viewName === 'online') onlineRace.enter();
   if (viewName === 'history') historyView.render();
+  if (viewName === 'contact') contactView.enter();
+  if (viewName === 'login') authView.enter();
 
+  closeMobileNav();
   showView(viewName);
-  if (viewName === 'test') practice.focus();
+  if (viewName === 'test') setTimeout(() => practice.focus(), 40);
 }
 
 navLinks.forEach((link) => {
@@ -142,9 +167,8 @@ $('sound-toggle').addEventListener('click', () => {
 
 /* ---------- Initial Boot & Invite Link (?room=CODE) ---------- */
 renderSoundButton();
-practice.enter();
-showView('test');
-setTimeout(() => practice.focus(), 50);
+homeView.enter();
+showView('home');
 
 try {
   const q = new URLSearchParams(window.location.search);

@@ -4,6 +4,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
+DB_PATH = Path(os.environ.get("DB_PATH", str(BASE_DIR / "wpm_lab.db")))
 
 MAX_PLAYERS = 5
 COUNTDOWN = 1.8              # seconds between "start" and GO
