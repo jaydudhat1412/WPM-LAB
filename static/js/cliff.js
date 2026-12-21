@@ -9,9 +9,9 @@ export function initials(name) {
 }
 
 export function climberAvatarSVG(isYou, isBot) {
-  const suit = isYou ? '#F5B83D' : 'var(--c, #60A5FA)';
-  const pack = isYou ? '#D97706' : '#334155';
-  const visor = isBot ? '#38BDF8' : '#0F172A';
+  const suit = isYou ? '#D6C99A' : 'var(--c, #65745A)';
+  const pack = isYou ? '#A6A078' : '#344B3A';
+  const visor = isBot ? '#F1EBDD' : '#17251F';
 
   return (
     `<svg class="climber-svg" viewBox="0 0 48 54" aria-hidden="true">` +
@@ -84,7 +84,8 @@ export function createCliff(container, players) {
 
     const climber = el('div', `climber${p.you ? ' you' : ''}${p.bot ? ' bot' : ''}`);
     if (!p.you) {
-      climber.style.setProperty('--c', `hsl(${(i * 67 + 200) % 360} 72% 58%)`);
+      const botPalette = ['#65745A', '#7F9170', '#A6A078', '#526B55', '#8E8A64'];
+      climber.style.setProperty('--c', botPalette[i % botPalette.length]);
     }
     climber.innerHTML = climberAvatarSVG(!!p.you, !!p.bot);
 

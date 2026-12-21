@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Dark forest and sand editorial illustration of live online multiplayer room sync">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#17251F"/>
+      <stop offset="52%" stop-color="#22352B"/>
+      <stop offset="100%" stop-color="#141F1A"/>
+    </linearGradient>
+
+    <radialGradient id="spotLight" cx="50%" cy="42%" r="58%">
+      <stop offset="0%" stop-color="#D6C99A" stop-opacity="0.22"/>
+      <stop offset="48%" stop-color="#65745A" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#17251F" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="panelBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22352C" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#17251F" stop-opacity="0.96"/>
+    </linearGradient>
+
+    <linearGradient id="chassisTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#344B3A"/>
+      <stop offset="100%" stop-color="#1F3028"/>
+    </linearGradient>
+
+    <linearGradient id="chassisEdge" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#26392F"/>
+      <stop offset="100%" stop-color="#121C17"/>
+    </linearGradient>
+
+    <linearGradient id="sandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F1EBDD"/>
+      <stop offset="100%" stop-color="#D6C99A"/>
+    </linearGradient>
+
+    <linearGradient id="sandAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D6C99A"/>
+      <stop offset="100%" stop-color="#A6A078"/>
+    </linearGradient>
+
+    <linearGradient id="ribbon" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#17251F"/>
+      <stop offset="22%" stop-color="#344B3A"/>
+      <stop offset="45%" stop-color="#65745A"/>
+      <stop offset="68%" stop-color="#A6A078"/>
+      <stop offset="86%" stop-color="#D6C99A"/>
+      <stop offset="100%" stop-color="#F1EBDD"/>
+    </linearGradient>
+
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#0B130F" flood-opacity="0.65"/>
+    </filter>
+
+    <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#0B130F" flood-opacity="0.5"/>
+    </filter>
+
+    <pattern id="gridPattern" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#A6A078" stroke-width="0.7" stroke-opacity="0.11"/>
+    </pattern>
+  </defs>
+
+  <!-- Base Canvas -->
+  <rect width="800" height="600" fill="url(#bgGrad)"/>
+  <rect width="800" height="600" fill="url(#gridPattern)"/>
+  <rect width="800" height="600" fill="url(#spotLight)"/>
+
+  <!-- Precision concentric network rings -->
+  <g fill="none" stroke="#A6A078" stroke-opacity="0.12" stroke-width="1">
+    <circle cx="400" cy="390" r="245"/>
+    <circle cx="400" cy="390" r="315" stroke-dasharray="4 10"/>
+    <line x1="90" y1="390" x2="710" y2="390" stroke-opacity="0.08"/>
+  </g>
+
+  <!-- Upper Private Room Code Ticket -->
+  <g filter="url(#cardShadow)" transform="translate(154, 72)">
+    <rect x="0" y="0" width="492" height="176" rx="14" fill="url(#panelBg)" stroke="#65745A" stroke-opacity="0.6" stroke-width="1.2"/>
+    <rect x="24" y="0" width="444" height="2.5" rx="1.25" fill="url(#ribbon)" opacity="0.9"/>
+
+    <text x="28" y="34" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.6" fill="#A6A078">PRIVATE ROOM · LIVE</text>
+    <rect x="372" y="19" width="92" height="24" rx="5" fill="#344B3A" stroke="#D6C99A" stroke-opacity="0.5"/>
+    <circle cx="386" cy="31" r="3.5" fill="#D6C99A"/>
+    <text x="424" y="35" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700" fill="#F1EBDD">5 / 5 LIVE</text>
+
+    <!-- 4-Letter Room Code Keycaps: K R T M -->
+    <g transform="translate(106, 62)">
+      <g>
+        <rect x="0" y="0" width="58" height="62" rx="9" fill="url(#sandAccent)"/>
+        <rect x="3.5" y="2.5" width="51" height="50" rx="7" fill="url(#sandGrad)"/>
+        <text x="29" y="38" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="28" font-weight="700" fill="#17251F">K</text>
+      </g>
+      <g transform="translate(74, 0)">
+        <rect x="0" y="0" width="58" height="62" rx="9" fill="url(#sandAccent)"/>
+        <rect x="3.5" y="2.5" width="51" height="50" rx="7" fill="url(#sandGrad)"/>
+        <text x="29" y="38" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="28" font-weight="700" fill="#17251F">R</text>
+      </g>
+      <g transform="translate(148, 0)">
+        <rect x="0" y="0" width="58" height="62" rx="9" fill="url(#sandAccent)"/>
+        <rect x="3.5" y="2.5" width="51" height="50" rx="7" fill="url(#sandGrad)"/>
+        <text x="29" y="38" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="28" font-weight="700" fill="#17251F">T</text>
+      </g>
+      <g transform="translate(222, 0)">
+        <rect x="0" y="0" width="58" height="62" rx="9" fill="url(#sandAccent)"/>
+        <rect x="3.5" y="2.5" width="51" height="50" rx="7" fill="url(#sandGrad)"/>
+        <text x="29" y="38" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="28" font-weight="700" fill="#17251F">M</text>
+      </g>
+    </g>
+
+    <line x1="28" y1="142" x2="464" y2="142" stroke="#65745A" stroke-opacity="0.38" stroke-dasharray="4 5"/>
+    <text x="246" y="161" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10.5" letter-spacing="0.8" fill="#C2BA9A">WEBSOCKET SYNC · SHARED 25-WORD PASSAGE</text>
+  </g>
+
+  <!-- Lower Recessed Multiplayer Hub Deck -->
+  <g filter="url(#softShadow)" transform="translate(88, 286)">
+    <rect x="0" y="20" width="624" height="224" rx="18" fill="url(#chassisEdge)" stroke="#101914" stroke-width="1.5"/>
+    <rect x="0" y="0" width="624" height="218" rx="18" fill="url(#chassisTop)" stroke="#65745A" stroke-width="1.6"/>
+    <rect x="18" y="18" width="588" height="182" rx="11" fill="#131E19" stroke="#1E2F26" stroke-width="1.2"/>
+    <rect x="266" y="7" width="92" height="3.5" rx="2" fill="url(#sandAccent)" opacity="0.85"/>
+
+    <!-- Curved WebSocket sync paths from center hub to 4 player cards -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M 312 109 C 244 109, 232 62, 182 62" stroke="#D6C99A" stroke-width="2" stroke-opacity="0.82"/>
+      <path d="M 312 109 C 244 109, 232 156, 182 156" stroke="#A6A078" stroke-width="1.8" stroke-dasharray="4 5" stroke-opacity="0.72"/>
+      <path d="M 312 109 C 380 109, 392 62, 442 62" stroke="#A6A078" stroke-width="1.8" stroke-dasharray="4 5" stroke-opacity="0.72"/>
+      <path d="M 312 109 C 380 109, 392 156, 442 156" stroke="#65745A" stroke-width="1.8" stroke-opacity="0.8"/>
+    </g>
+
+    <!-- Animated-look signal dots along arcs -->
+    <circle cx="222" cy="79" r="3.5" fill="#F1EBDD"/>
+    <circle cx="404" cy="79" r="3" fill="#D6C99A"/>
+    <circle cx="224" cy="139" r="3" fill="#A6A078"/>
+    <circle cx="402" cy="139" r="3" fill="#A6A078"/>
+
+    <!-- Central Live Globe / WS Hub -->
+    <g transform="translate(312, 109)">
+      <circle r="44" fill="#22352C" stroke="#65745A" stroke-width="1.2" stroke-dasharray="3 5"/>
+      <circle r="33" fill="#17251F" stroke="#D6C99A" stroke-width="2"/>
+      <!-- Latitude / longitude wireframe globe -->
+      <ellipse cx="0" cy="0" rx="14" ry="27" fill="none" stroke="#A6A078" stroke-width="1.2" opacity="0.8"/>
+      <line x1="-27" y1="0" x2="27" y2="0" stroke="#A6A078" stroke-width="1.2" opacity="0.8"/>
+      <path d="M -21 -14 Q 0 -8 21 -14" fill="none" stroke="#65745A" stroke-width="1.1"/>
+      <path d="M -21 14 Q 0 8 21 14" fill="none" stroke="#65745A" stroke-width="1.1"/>
+      <text x="0" y="4" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10" font-weight="700" fill="#F1EBDD">/ws</text>
+    </g>
+
+    <!-- Left Top Player: YOU (Host) -->
+    <g transform="translate(38, 36)">
+      <rect width="144" height="54" rx="9" fill="#22352C" stroke="#D6C99A" stroke-width="1.5"/>
+      <rect x="10" y="11" width="32" height="32" rx="6" fill="url(#sandGrad)"/>
+      <text x="26" y="31" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" fill="#17251F">JD</text>
+      <text x="52" y="24" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700" fill="#F1EBDD">YOU · HOST</text>
+      <rect x="52" y="32" width="78" height="5.5" rx="2.75" fill="#131E19"/>
+      <rect x="52" y="32" width="64" height="5.5" rx="2.75" fill="#D6C99A"/>
+    </g>
+
+    <!-- Left Bottom Player: MEERA -->
+    <g transform="translate(38, 128)">
+      <rect width="144" height="54" rx="9" fill="#1C2C24" stroke="#3B5041" stroke-width="1.2"/>
+      <rect x="10" y="11" width="32" height="32" rx="6" fill="#344B3A" stroke="#65745A"/>
+      <text x="26" y="31" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" fill="#F1EBDD">MK</text>
+      <text x="52" y="24" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="600" fill="#C2BA9A">MEERA</text>
+      <rect x="52" y="32" width="78" height="5.5" rx="2.75" fill="#131E19"/>
+      <rect x="52" y="32" width="54" height="5.5" rx="2.75" fill="#A6A078"/>
+    </g>
+
+    <!-- Right Top Player: SAM -->
+    <g transform="translate(442, 36)">
+      <rect width="144" height="54" rx="9" fill="#1C2C24" stroke="#3B5041" stroke-width="1.2"/>
+      <rect x="10" y="11" width="32" height="32" rx="6" fill="#344B3A" stroke="#65745A"/>
+      <text x="26" y="31" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" fill="#F1EBDD">SR</text>
+      <text x="52" y="24" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="600" fill="#C2BA9A">SAM</text>
+      <rect x="52" y="32" width="78" height="5.5" rx="2.75" fill="#131E19"/>
+      <rect x="52" y="32" width="58" height="5.5" rx="2.75" fill="#A6A078"/>
+    </g>
+
+    <!-- Right Bottom Player: DEV -->
+    <g transform="translate(442, 128)">
+      <rect width="144" height="54" rx="9" fill="#1C2C24" stroke="#3B5041" stroke-width="1.2"/>
+      <rect x="10" y="11" width="32" height="32" rx="6" fill="#2A3D32" stroke="#65745A"/>
+      <text x="26" y="31" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" fill="#C2BA9A">DV</text>
+      <text x="52" y="24" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="600" fill="#C2BA9A">DEV</text>
+      <rect x="52" y="32" width="78" height="5.5" rx="2.75" fill="#131E19"/>
+      <rect x="52" y="32" width="44" height="5.5" rx="2.75" fill="#65745A"/>
+    </g>
+  </g>
+</svg>

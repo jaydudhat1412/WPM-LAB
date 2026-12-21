@@ -1,0 +1,255 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Dark forest and sand editorial illustration of a mechanical keyboard and live speed curve">
+  <defs>
+    <!-- Dark forest studio backdrop -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#17251F"/>
+      <stop offset="52%" stop-color="#22352B"/>
+      <stop offset="100%" stop-color="#141F1A"/>
+    </linearGradient>
+
+    <!-- Warm sand studio spotlight -->
+    <radialGradient id="spotLight" cx="56%" cy="38%" r="58%">
+      <stop offset="0%" stop-color="#D6C99A" stop-opacity="0.22"/>
+      <stop offset="45%" stop-color="#65745A" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#17251F" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Chassis & keycap shading -->
+    <linearGradient id="chassisTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#344B3A"/>
+      <stop offset="100%" stop-color="#1F3028"/>
+    </linearGradient>
+
+    <linearGradient id="chassisEdge" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#26392F"/>
+      <stop offset="100%" stop-color="#121C17"/>
+    </linearGradient>
+
+    <linearGradient id="keyDark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#384F3F"/>
+      <stop offset="100%" stop-color="#273A2E"/>
+    </linearGradient>
+
+    <linearGradient id="keyMoss" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#65745A"/>
+      <stop offset="100%" stop-color="#4B5B44"/>
+    </linearGradient>
+
+    <linearGradient id="keySand" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F1EBDD"/>
+      <stop offset="100%" stop-color="#D6C99A"/>
+    </linearGradient>
+
+    <linearGradient id="keyAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D6C99A"/>
+      <stop offset="100%" stop-color="#A6A078"/>
+    </linearGradient>
+
+    <!-- WPM chart area fill -->
+    <linearGradient id="chartFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#D6C99A" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#D6C99A" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Subtle top card highlight -->
+    <linearGradient id="meterBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22352C" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#17251F" stop-opacity="0.96"/>
+    </linearGradient>
+
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#0B130F" flood-opacity="0.65"/>
+    </filter>
+
+    <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#0B130F" flood-opacity="0.5"/>
+    </filter>
+
+    <!-- Faint architectural desk grid -->
+    <pattern id="gridPattern" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#A6A078" stroke-width="0.7" stroke-opacity="0.11"/>
+    </pattern>
+
+    <!-- Subtle dot grain accent -->
+    <linearGradient id="ribbon" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#17251F"/>
+      <stop offset="22%" stop-color="#344B3A"/>
+      <stop offset="45%" stop-color="#65745A"/>
+      <stop offset="68%" stop-color="#A6A078"/>
+      <stop offset="86%" stop-color="#D6C99A"/>
+      <stop offset="100%" stop-color="#F1EBDD"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base Canvas -->
+  <rect width="800" height="600" fill="url(#bgGrad)"/>
+  <rect width="800" height="600" fill="url(#gridPattern)"/>
+  <rect width="800" height="600" fill="url(#spotLight)"/>
+
+  <!-- Decorative subtle concentric arcs (precision dial motif) -->
+  <g fill="none" stroke="#A6A078" stroke-opacity="0.12" stroke-width="1">
+    <circle cx="400" cy="390" r="245"/>
+    <circle cx="400" cy="390" r="315" stroke-dasharray="4 10"/>
+    <line x1="90" y1="390" x2="710" y2="390" stroke-opacity="0.08"/>
+  </g>
+
+  <!-- Precision Speed Meter Card (upper center-left) -->
+  <g filter="url(#cardShadow)" transform="translate(154, 72)">
+    <rect x="0" y="0" width="492" height="176" rx="14" fill="url(#meterBg)" stroke="#65745A" stroke-opacity="0.6" stroke-width="1.2"/>
+    <rect x="24" y="0" width="444" height="2.5" rx="1.25" fill="url(#ribbon)" opacity="0.9"/>
+
+    <!-- Header bar inside meter -->
+    <text x="28" y="34" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.6" fill="#A6A078">TIMED PRACTICE · 60S</text>
+    <rect x="380" y="19" width="84" height="24" rx="5" fill="#344B3A" stroke="#A6A078" stroke-opacity="0.5"/>
+    <text x="422" y="35" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700" fill="#F1EBDD">98% ACC</text>
+
+    <!-- Chart baseline grid -->
+    <g stroke="#A6A078" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="3 5">
+      <line x1="28" y1="68" x2="464" y2="68"/>
+      <line x1="28" y1="100" x2="464" y2="100"/>
+      <line x1="28" y1="132" x2="464" y2="132"/>
+    </g>
+
+    <!-- Smooth WPM area + curve -->
+    <path d="M 28 134 C 78 130, 108 112, 152 106 C 198 100, 224 114, 268 94 C 314 74, 344 82, 386 66 C 416 54, 440 58, 464 50 L 464 148 L 28 148 Z"
+          fill="url(#chartFill)"/>
+    <path d="M 28 134 C 78 130, 108 112, 152 106 C 198 100, 224 114, 268 94 C 314 74, 344 82, 386 66 C 416 54, 440 58, 464 50"
+          fill="none" stroke="#D6C99A" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Data points -->
+    <circle cx="152" cy="106" r="4" fill="#17251F" stroke="#D6C99A" stroke-width="2"/>
+    <circle cx="268" cy="94" r="4" fill="#17251F" stroke="#D6C99A" stroke-width="2"/>
+    <circle cx="386" cy="66" r="4" fill="#17251F" stroke="#D6C99A" stroke-width="2"/>
+    <circle cx="464" cy="50" r="6" fill="#F1EBDD" stroke="#344B3A" stroke-width="2.5"/>
+
+    <!-- Bottom timing ticks & readout -->
+    <line x1="28" y1="148" x2="464" y2="148" stroke="#65745A" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="28" y="164" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#A6A078">0s</text>
+    <text x="174" y="164" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#A6A078">20s</text>
+    <text x="320" y="164" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#A6A078">40s</text>
+    <text x="464" y="164" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="10" font-weight="700" fill="#D6C99A">60s</text>
+  </g>
+
+  <!-- Tactile Mechanical Keyboard Deck (lower hero centerpiece) -->
+  <g filter="url(#softShadow)" transform="translate(88, 286)">
+    <!-- Outer chassis base thickness -->
+    <rect x="0" y="20" width="624" height="224" rx="18" fill="url(#chassisEdge)" stroke="#101914" stroke-width="1.5"/>
+    <!-- Chassis top deck -->
+    <rect x="0" y="0" width="624" height="218" rx="18" fill="url(#chassisTop)" stroke="#65745A" stroke-width="1.6"/>
+    <!-- Recessed switch well -->
+    <rect x="18" y="18" width="588" height="182" rx="11" fill="#131E19" stroke="#1E2F26" stroke-width="1.2"/>
+
+    <!-- Subtle top brass accent strip -->
+    <rect x="266" y="7" width="92" height="3.5" rx="2" fill="url(#keyAccent)" opacity="0.85"/>
+
+    <!-- ROW 1: Function / Number style row (12 keys) -->
+    <g transform="translate(26, 26)">
+      <!-- ESC (Warm Sand Accent) -->
+      <rect x="0" y="0" width="46" height="38" rx="6" fill="url(#keyAccent)"/>
+      <rect x="3" y="2" width="40" height="30" rx="5" fill="url(#keySand)"/>
+      <text x="23" y="20" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="9.5" font-weight="700" fill="#17251F">ESC</text>
+
+      <g fill="url(#keyDark)" stroke="#17251F" stroke-width="1">
+        <rect x="52" y="0" width="44" height="38" rx="6"/>
+        <rect x="100" y="0" width="44" height="38" rx="6"/>
+        <rect x="148" y="0" width="44" height="38" rx="6"/>
+        <rect x="196" y="0" width="44" height="38" rx="6"/>
+        <rect x="244" y="0" width="44" height="38" rx="6"/>
+        <rect x="292" y="0" width="44" height="38" rx="6"/>
+        <rect x="340" y="0" width="44" height="38" rx="6"/>
+        <rect x="388" y="0" width="44" height="38" rx="6"/>
+        <rect x="436" y="0" width="44" height="38" rx="6"/>
+        <rect x="484" y="0" width="44" height="38" rx="6"/>
+        <rect x="532" y="0" width="40" height="38" rx="6" fill="url(#keyMoss)"/>
+      </g>
+      <!-- Top bevel faces -->
+      <g fill="#425B4A" opacity="0.55">
+        <rect x="56" y="3" width="36" height="27" rx="4"/>
+        <rect x="104" y="3" width="36" height="27" rx="4"/>
+        <rect x="152" y="3" width="36" height="27" rx="4"/>
+        <rect x="200" y="3" width="36" height="27" rx="4"/>
+        <rect x="248" y="3" width="36" height="27" rx="4"/>
+        <rect x="296" y="3" width="36" height="27" rx="4"/>
+        <rect x="344" y="3" width="36" height="27" rx="4"/>
+        <rect x="392" y="3" width="36" height="27" rx="4"/>
+        <rect x="440" y="3" width="36" height="27" rx="4"/>
+        <rect x="488" y="3" width="36" height="27" rx="4"/>
+      </g>
+    </g>
+
+    <!-- ROW 2: QWERTY highlight row -->
+    <g transform="translate(26, 70)">
+      <rect x="0" y="0" width="66" height="38" rx="6" fill="url(#keyMoss)" stroke="#17251F" stroke-width="1"/>
+      <text x="33" y="22" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="9.5" font-weight="600" fill="#F1EBDD">TAB</text>
+
+      <!-- Alpha keys -->
+      <g stroke="#17251F" stroke-width="1">
+        <rect x="72" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
+        <!-- W highlighted in cream-sand -->
+        <rect x="120" y="0" width="44" height="38" rx="6" fill="url(#keyAccent)"/>
+        <rect x="123" y="2" width="38" height="29" rx="5" fill="url(#keySand)" stroke="none"/>
+        <text x="142" y="21" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700" fill="#17251F">W</text>
+
+        <rect x="168" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
+        <rect x="216" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
+        <rect x="264" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
+        <rect x="312" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
+        <rect x="360" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
+        <rect x="408" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
+        <!-- P highlighted -->
+        <rect x="456" y="0" width="44" height="38" rx="6" fill="url(#keyAccent)"/>
+        <rect x="459" y="2" width="38" height="29" rx="5" fill="url(#keySand)" stroke="none"/>
+        <text x="478" y="21" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700" fill="#17251F">P</text>
+
+        <rect x="504" y="0" width="68" height="38" rx="6" fill="url(#keyMoss)"/>
+      </g>
+      <g fill="#425B4A" opacity="0.5">
+        <rect x="76" y="3" width="36" height="27" rx="4"/>
+        <rect x="172" y="3" width="36" height="27" rx="4"/>
+        <rect x="220" y="3" width="36" height="27" rx="4"/>
+        <rect x="268" y="3" width="36" height="27" rx="4"/>
+        <rect x="316" y="3" width="36" height="27" rx="4"/>
+        <rect x="364" y="3" width="36" height="27" rx="4"/>
+        <rect x="412" y="3" width="36" height="27" rx="4"/>
+      </g>
+    </g>
+
+    <!-- ROW 3: Home Row -->
+    <g transform="translate(26, 114)">
+      <rect x="0" y="0" width="76" height="38" rx="6" fill="url(#keyMoss)" stroke="#17251F" stroke-width="1"/>
+      <g stroke="#17251F" stroke-width="1">
+        <rect x="82" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
+        <rect x="130" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
+        <rect x="178" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
+        <!-- F key with subtle sand bar -->
+        <rect x="226" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
+        <rect x="242" y="26" width="12" height="2.2" rx="1" fill="#D6C99A" stroke="none"/>
+        <rect x="274" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
+        <rect x="322" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
+        <!-- J key with subtle sand bar -->
+        <rect x="370" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
+        <rect x="386" y="26" width="12" height="2.2" rx="1" fill="#D6C99A" stroke="none"/>
+        <rect x="418" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
+        <!-- Enter (forest sand highlight) -->
+        <rect x="466" y="0" width="106" height="38" rx="6" fill="url(#keyAccent)"/>
+        <rect x="470" y="2" width="98" height="29" rx="5" fill="#A6A078" stroke="none"/>
+        <text x="519" y="21" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="10" font-weight="700" fill="#17251F">ENTER</text>
+      </g>
+    </g>
+
+    <!-- ROW 4: Spacebar row -->
+    <g transform="translate(26, 158)">
+      <rect x="0" y="0" width="58" height="34" rx="6" fill="url(#keyMoss)" stroke="#17251F" stroke-width="1"/>
+      <rect x="64" y="0" width="54" height="34" rx="6" fill="url(#keyDark)" stroke="#17251F" stroke-width="1"/>
+      <!-- Warm Cream Spacebar -->
+      <rect x="124" y="0" width="276" height="34" rx="6" fill="url(#keyAccent)"/>
+      <rect x="128" y="2" width="268" height="26" rx="5" fill="url(#keySand)"/>
+      <rect x="234" y="13.5" width="56" height="2.5" rx="1.25" fill="#65745A" opacity="0.55"/>
+
+      <!-- M highlighted near spacebar? keep clean bottom modifiers -->
+      <rect x="406" y="0" width="52" height="34" rx="6" fill="url(#keyDark)" stroke="#17251F" stroke-width="1"/>
+      <rect x="464" y="0" width="52" height="34" rx="6" fill="url(#keyDark)" stroke="#17251F" stroke-width="1"/>
+      <rect x="522" y="0" width="50" height="34" rx="6" fill="url(#keyMoss)" stroke="#17251F" stroke-width="1"/>
+    </g>
+  </g>
+</svg>

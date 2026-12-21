@@ -4,9 +4,9 @@ import { Days, loadHistory } from './storage.js?v=6';
 import { $ } from './utils.js?v=6';
 
 const DEMO_PHRASES = [
-  'Precision builds effortless speed on every climb.',
+  'Steady rhythm matters more than rushing every line.',
   'Only correct keystrokes move your racer forward.',
-  'Challenge four bots or friends in live rooms.',
+  'Share a four-letter code to race friends together.',
 ];
 
 const RANKS = [

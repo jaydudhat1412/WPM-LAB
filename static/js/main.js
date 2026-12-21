@@ -4,7 +4,7 @@ import { initAuthView } from './auth.js?v=6';
 import { initBotRace } from './botRace.js?v=6';
 import { initContactView } from './contact.js?v=6';
 import { initHistoryView } from './historyView.js?v=6';
-import { initHomeView } from './home.js?v=7';
+import { initHomeView } from './home.js?v=8';
 import { initOnlineRace } from './onlineRace.js?v=6';
 import { initPractice } from './practice.js?v=6';
 import { Sound } from './sound.js?v=6';
@@ -41,8 +41,14 @@ function closeMobileNav() {
   }
 }
 
+const homeHeroBand = $('home-hero-band');
+
 function showView(name) {
   currentView = name;
+
+  if (homeHeroBand) {
+    homeHeroBand.classList.toggle('hidden', name !== 'home');
+  }
 
   Object.keys(views).forEach((key) => {
     const viewEl = views[key];
@@ -120,32 +126,7 @@ document.addEventListener('keydown', (e) => {
   else if (currentView === 'online' && onlineRace.isRacing()) onlineRace.focus();
 });
 
-/* ---------- Theme & Sound Toggles ---------- */
-const THEME_KEY = 'tp_theme';
-
-function applyTheme(theme) {
-  document.documentElement.setAttribute('data-theme', theme);
-  document.documentElement.setAttribute('data-bs-theme', theme);
-  $('icon-sun').classList.toggle('hidden', theme !== 'light');
-  $('icon-moon').classList.toggle('hidden', theme !== 'dark');
-}
-
-(() => {
-  let saved = null;
-  try {
-    saved = localStorage.getItem(THEME_KEY);
-  } catch (e) { /* ignore */ }
-  applyTheme(saved === 'light' || saved === 'dark' ? saved : 'dark');
-})();
-
-$('theme-toggle').addEventListener('click', () => {
-  const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-  applyTheme(next);
-  try {
-    localStorage.setItem(THEME_KEY, next);
-  } catch (e) { /* ignore */ }
-});
-
+/* ---------- Sound Toggle ---------- */
 function renderSoundButton() {
   const on = Settings.get('sound');
   $('sound-toggle').setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -167,6 +148,15 @@ $('sound-toggle').addEventListener('click', () => {
 });
 
 /* ---------- Initial Boot & Invite Link (?room=CODE) ---------- */
+const heroCarousel = $('heroCarousel');
+const heroSlideIdx = $('hero-slide-index');
+if (heroCarousel && heroSlideIdx) {
+  heroCarousel.addEventListener('slid.bs.carousel', (e) => {
+    const n = (typeof e.to === 'number' ? e.to : 0) + 1;
+    heroSlideIdx.textContent = `0${n} / 03`;
+  });
+}
+
 renderSoundButton();
 homeView.enter();
 showView('home');
