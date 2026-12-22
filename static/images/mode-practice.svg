@@ -81,6 +81,19 @@
     </linearGradient>
   </defs>
 
+  <style>
+    .dial-spin { transform-origin: 400px 390px; animation: spinSlow 48s linear infinite; }
+    .dot-live { animation: livePulse 2s ease-in-out infinite alternate; }
+    .key-pulse-a { animation: softGlow 3.2s ease-in-out infinite alternate; }
+    .key-pulse-b { animation: softGlow 3.2s ease-in-out 1.1s infinite alternate; }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes livePulse { 0% { opacity: 0.45; } 100% { opacity: 1; } }
+    @keyframes softGlow { 0% { opacity: 0.78; } 100% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .dial-spin, .dot-live, .key-pulse-a, .key-pulse-b { animation: none; }
+    }
+  </style>
+
   <!-- Base Canvas -->
   <rect width="800" height="600" fill="url(#bgGrad)"/>
   <rect width="800" height="600" fill="url(#gridPattern)"/>
@@ -89,7 +102,7 @@
   <!-- Decorative subtle concentric arcs (precision dial motif) -->
   <g fill="none" stroke="#A6A078" stroke-opacity="0.12" stroke-width="1">
     <circle cx="400" cy="390" r="245"/>
-    <circle cx="400" cy="390" r="315" stroke-dasharray="4 10"/>
+    <circle class="dial-spin" cx="400" cy="390" r="315" stroke-dasharray="4 10"/>
     <line x1="90" y1="390" x2="710" y2="390" stroke-opacity="0.08"/>
   </g>
 
@@ -120,7 +133,7 @@
     <circle cx="152" cy="106" r="4" fill="#17251F" stroke="#D6C99A" stroke-width="2"/>
     <circle cx="268" cy="94" r="4" fill="#17251F" stroke="#D6C99A" stroke-width="2"/>
     <circle cx="386" cy="66" r="4" fill="#17251F" stroke="#D6C99A" stroke-width="2"/>
-    <circle cx="464" cy="50" r="6" fill="#F1EBDD" stroke="#344B3A" stroke-width="2.5"/>
+    <circle class="dot-live" cx="464" cy="50" r="6" fill="#F1EBDD" stroke="#344B3A" stroke-width="2.5"/>
 
     <!-- Bottom timing ticks & readout -->
     <line x1="28" y1="148" x2="464" y2="148" stroke="#65745A" stroke-opacity="0.45" stroke-width="1"/>
@@ -186,7 +199,7 @@
       <g stroke="#17251F" stroke-width="1">
         <rect x="72" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
         <!-- W highlighted in cream-sand -->
-        <rect x="120" y="0" width="44" height="38" rx="6" fill="url(#keyAccent)"/>
+        <rect x="120" y="0" width="44" height="38" rx="6" fill="url(#keyAccent)" class="key-pulse-a"/>
         <rect x="123" y="2" width="38" height="29" rx="5" fill="url(#keySand)" stroke="none"/>
         <text x="142" y="21" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700" fill="#17251F">W</text>
 
@@ -197,7 +210,7 @@
         <rect x="360" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
         <rect x="408" y="0" width="44" height="38" rx="6" fill="url(#keyDark)"/>
         <!-- P highlighted -->
-        <rect x="456" y="0" width="44" height="38" rx="6" fill="url(#keyAccent)"/>
+        <rect x="456" y="0" width="44" height="38" rx="6" fill="url(#keyAccent)" class="key-pulse-b"/>
         <rect x="459" y="2" width="38" height="29" rx="5" fill="url(#keySand)" stroke="none"/>
         <text x="478" y="21" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="13" font-weight="700" fill="#17251F">P</text>
 

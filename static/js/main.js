@@ -1,15 +1,15 @@
 /* Application bootstrap: multi-page navigation, theme & sound toggles, auth, contact, and keyboard focus. */
 
-import { initAuthView } from './auth.js?v=6';
-import { initBotRace } from './botRace.js?v=6';
-import { initContactView } from './contact.js?v=6';
-import { initHistoryView } from './historyView.js?v=6';
-import { initHomeView } from './home.js?v=8';
-import { initOnlineRace } from './onlineRace.js?v=6';
-import { initPractice } from './practice.js?v=6';
-import { Sound } from './sound.js?v=6';
-import { Settings } from './storage.js?v=6';
-import { $, toast } from './utils.js?v=6';
+import { initAuthView } from './auth.js?v=11';
+import { initBotRace } from './botRace.js?v=11';
+import { initContactView } from './contact.js?v=11';
+import { initHistoryView } from './historyView.js?v=11';
+import { initHomeView } from './home.js?v=11';
+import { initOnlineRace } from './onlineRace.js?v=11';
+import { initPractice } from './practice.js?v=11';
+import { Sound } from './sound.js?v=11';
+import { Settings } from './storage.js?v=11';
+import { $, toast } from './utils.js?v=11';
 
 const views = {
   home: $('view-home'),
@@ -42,6 +42,70 @@ function closeMobileNav() {
 }
 
 const homeHeroBand = $('home-hero-band');
+
+/* ---------- Scroll-Reveal Animations (progressive enhancement) ---------- */
+const REVEAL_SELECTOR = [
+  '.ledger-strip',
+  '.demo-strip',
+  '.mode-card',
+  '.feature-item',
+  '.rank-card',
+  '.step-serif',
+  '.cta-banner',
+  '.contact-banner-css',
+  '.auth-shell-css',
+].join(', ');
+
+const prefersReducedMotion =
+  window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let revealObserver = null;
+
+function revealVisibleIn(container) {
+  if (!container) return;
+  const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+  container.querySelectorAll('.reveal-init:not(.is-visible)').forEach((node) => {
+    const rect = node.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) return;
+    if (rect.top < vh * 0.96) node.classList.add('is-visible');
+  });
+}
+
+function initScrollReveals() {
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) return;
+
+  const nodes = Array.from(document.querySelectorAll(REVEAL_SELECTOR));
+  const staggerGroups = new Map();
+
+  nodes.forEach((node) => {
+    node.classList.add('reveal-init');
+    const parent = node.parentElement && node.parentElement.parentElement
+      ? node.parentElement.parentElement
+      : node.parentElement;
+    const isCardSibling =
+      node.classList.contains('mode-card') ||
+      node.classList.contains('feature-item') ||
+      node.classList.contains('rank-card') ||
+      node.classList.contains('step-serif');
+    if (isCardSibling && parent) {
+      const idx = staggerGroups.get(parent) || 0;
+      staggerGroups.set(parent, idx + 1);
+      node.style.setProperty('--reveal-delay', `${Math.min(idx * 75, 260)}ms`);
+    }
+  });
+
+  revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -24px 0px' },
+  );
+
+  nodes.forEach((node) => revealObserver.observe(node));
+}
 
 function showView(name) {
   currentView = name;
@@ -76,6 +140,10 @@ function showView(name) {
   if (name === 'race') botRace.reposition();
   if (name === 'online') onlineRace.reposition();
   window.scrollTo(0, 0);
+
+  if (revealObserver && views[name]) {
+    requestAnimationFrame(() => revealVisibleIn(views[name]));
+  }
 }
 
 function goTo(viewName) {
@@ -158,6 +226,7 @@ if (heroCarousel && heroSlideIdx) {
 }
 
 renderSoundButton();
+initScrollReveals();
 homeView.enter();
 showView('home');
 

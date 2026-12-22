@@ -1,6 +1,6 @@
 /* Hand-drawn SVG line chart builder with smooth gradient area fill. */
 
-import { esc } from './utils.js?v=6';
+import { esc } from './utils.js?v=11';
 
 let chartSeq = 0;
 

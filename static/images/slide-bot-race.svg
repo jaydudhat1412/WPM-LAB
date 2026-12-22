@@ -37,6 +37,19 @@
     </linearGradient>
   </defs>
 
+  <style>
+    .racer-bob-a { animation: bobUp 2.8s ease-in-out infinite alternate; }
+    .racer-bob-b { animation: bobUp 3.2s ease-in-out 0.9s infinite alternate; }
+    .chevron-pulse { animation: chevronGlow 2.8s ease-in-out infinite alternate; }
+    .lane-dash { animation: dashRun 2.2s linear infinite; }
+    @keyframes bobUp { 0% { transform: translateY(0px); } 100% { transform: translateY(-10px); } }
+    @keyframes chevronGlow { 0% { opacity: 0.35; } 100% { opacity: 0.95; } }
+    @keyframes dashRun { from { stroke-dashoffset: 48; } to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .racer-bob-a, .racer-bob-b, .chevron-pulse, .lane-dash { animation: none; }
+    }
+  </style>
+
   <rect width="1600" height="720" fill="url(#h2Bg)"/>
   <rect width="1600" height="720" fill="url(#h2Horizon)"/>
 
@@ -47,7 +60,7 @@
 
   <!-- Symmetrical Perspective Racing Lanes converging to horizon -->
   <g stroke-linecap="round">
-    <line x1="800" y1="110" x2="800" y2="720" stroke="url(#h2LaneLine)" stroke-width="1.5" stroke-dasharray="10 14"/>
+    <line class="lane-dash" x1="800" y1="110" x2="800" y2="720" stroke="url(#h2LaneLine)" stroke-width="1.5" stroke-dasharray="10 14"/>
     <line x1="690" y1="110" x2="490" y2="720" stroke="url(#h2LaneLine)" stroke-width="1.8"/>
     <line x1="910" y1="110" x2="1110" y2="720" stroke="url(#h2LaneLine)" stroke-width="1.8"/>
     <line x1="570" y1="110" x2="140" y2="720" stroke="url(#h2LaneLine)" stroke-width="1.6"/>
@@ -68,40 +81,48 @@
   <g opacity="0.78">
     <!-- Far left bot token -->
     <g transform="translate(210, 560)">
-      <circle r="28" fill="#65745A" fill-opacity="0.18"/>
-      <rect x="-18" y="-16" width="36" height="32" rx="8" fill="#344B3A" stroke="#A6A078" stroke-width="1.4"/>
-      <rect x="-10" y="-7" width="20" height="7" rx="3.5" fill="#17251F"/>
-      <circle cx="-4" cy="-3.5" r="1.5" fill="#D6C99A"/>
-      <circle cx="4" cy="-3.5" r="1.5" fill="#D6C99A"/>
+      <g class="racer-bob-a">
+        <circle r="28" fill="#65745A" fill-opacity="0.18"/>
+        <rect x="-18" y="-16" width="36" height="32" rx="8" fill="#344B3A" stroke="#A6A078" stroke-width="1.4"/>
+        <rect x="-10" y="-7" width="20" height="7" rx="3.5" fill="#17251F"/>
+        <circle cx="-4" cy="-3.5" r="1.5" fill="#D6C99A"/>
+        <circle cx="4" cy="-3.5" r="1.5" fill="#D6C99A"/>
+      </g>
     </g>
     <!-- Mid left bot token -->
     <g transform="translate(335, 398)">
-      <circle r="24" fill="#65745A" fill-opacity="0.18"/>
-      <rect x="-15" y="-14" width="30" height="28" rx="7" fill="#4B604B" stroke="#A6A078" stroke-width="1.4"/>
-      <rect x="-9" y="-6" width="18" height="6" rx="3" fill="#17251F"/>
-      <circle cx="-3.5" cy="-3" r="1.3" fill="#F1EBDD"/>
-      <circle cx="3.5" cy="-3" r="1.3" fill="#F1EBDD"/>
+      <g class="racer-bob-b">
+        <circle r="24" fill="#65745A" fill-opacity="0.18"/>
+        <rect x="-15" y="-14" width="30" height="28" rx="7" fill="#4B604B" stroke="#A6A078" stroke-width="1.4"/>
+        <rect x="-9" y="-6" width="18" height="6" rx="3" fill="#17251F"/>
+        <circle cx="-3.5" cy="-3" r="1.3" fill="#F1EBDD"/>
+        <circle cx="3.5" cy="-3" r="1.3" fill="#F1EBDD"/>
+      </g>
     </g>
     <!-- Mid right bot token -->
     <g transform="translate(1265, 398)">
-      <circle r="24" fill="#65745A" fill-opacity="0.18"/>
-      <rect x="-15" y="-14" width="30" height="28" rx="7" fill="#4B604B" stroke="#A6A078" stroke-width="1.4"/>
-      <rect x="-9" y="-6" width="18" height="6" rx="3" fill="#17251F"/>
-      <circle cx="-3.5" cy="-3" r="1.3" fill="#F1EBDD"/>
-      <circle cx="3.5" cy="-3" r="1.3" fill="#F1EBDD"/>
+      <g class="racer-bob-a">
+        <circle r="24" fill="#65745A" fill-opacity="0.18"/>
+        <rect x="-15" y="-14" width="30" height="28" rx="7" fill="#4B604B" stroke="#A6A078" stroke-width="1.4"/>
+        <rect x="-9" y="-6" width="18" height="6" rx="3" fill="#17251F"/>
+        <circle cx="-3.5" cy="-3" r="1.3" fill="#F1EBDD"/>
+        <circle cx="3.5" cy="-3" r="1.3" fill="#F1EBDD"/>
+      </g>
     </g>
     <!-- Far right bot token -->
     <g transform="translate(1390, 560)">
-      <circle r="28" fill="#65745A" fill-opacity="0.18"/>
-      <rect x="-18" y="-16" width="36" height="32" rx="8" fill="#344B3A" stroke="#A6A078" stroke-width="1.4"/>
-      <rect x="-10" y="-7" width="20" height="7" rx="3.5" fill="#17251F"/>
-      <circle cx="-4" cy="-3.5" r="1.5" fill="#D6C99A"/>
-      <circle cx="4" cy="-3.5" r="1.5" fill="#D6C99A"/>
+      <g class="racer-bob-b">
+        <circle r="28" fill="#65745A" fill-opacity="0.18"/>
+        <rect x="-18" y="-16" width="36" height="32" rx="8" fill="#344B3A" stroke="#A6A078" stroke-width="1.4"/>
+        <rect x="-10" y="-7" width="20" height="7" rx="3.5" fill="#17251F"/>
+        <circle cx="-4" cy="-3.5" r="1.5" fill="#D6C99A"/>
+        <circle cx="4" cy="-3.5" r="1.5" fill="#D6C99A"/>
+      </g>
     </g>
   </g>
 
   <!-- Subtle Centered Apex Chevron Crest above headline -->
-  <g fill="none" stroke="#D6C99A" stroke-opacity="0.28" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <g class="chevron-pulse" fill="none" stroke="#D6C99A" stroke-opacity="0.4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
     <path d="M 760 156 L 800 130 L 840 156"/>
     <path d="M 776 172 L 800 156 L 824 172"/>
   </g>

@@ -1,7 +1,7 @@
 /* Home landing page live stats, rank milestones, and animated typing preview. */
 
-import { Days, loadHistory } from './storage.js?v=6';
-import { $ } from './utils.js?v=6';
+import { Days, loadHistory } from './storage.js?v=11';
+import { $ } from './utils.js?v=11';
 
 const DEMO_PHRASES = [
   'Steady rhythm matters more than rushing every line.',
@@ -21,6 +21,34 @@ export function initHomeView() {
   let phraseIdx = 0;
   let charIdx = 0;
   let deleting = false;
+
+  let countRafs = [];
+
+  function cancelCountUps() {
+    countRafs.forEach((id) => cancelAnimationFrame(id));
+    countRafs = [];
+  }
+
+  function animateNumber(el, target, suffix = '', duration = 680) {
+    if (!el) return;
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion || target <= 0) {
+      el.textContent = target > 0 ? `${target}${suffix}` : el.textContent;
+      return;
+    }
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = `${Math.round(target * eased)}${suffix}`;
+      if (t < 1) {
+        const id = requestAnimationFrame(step);
+        countRafs.push(id);
+      }
+    };
+    el.textContent = `0${suffix}`;
+    countRafs.push(requestAnimationFrame(step));
+  }
 
   function renderRanks(best) {
     const cards = document.querySelectorAll('.rank-card[data-rank]');
@@ -42,7 +70,17 @@ export function initHomeView() {
 
     if (bar) {
       const pct = best > 0 ? Math.min(100, Math.round((best / 100) * 100)) : 0;
-      bar.style.width = `${pct}%`;
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduceMotion) {
+        bar.style.width = `${pct}%`;
+      } else {
+        bar.style.width = '0%';
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            bar.style.width = `${pct}%`;
+          });
+        });
+      }
     }
 
     if (note) {
@@ -58,6 +96,7 @@ export function initHomeView() {
   }
 
   function render() {
+    cancelCountUps();
     const hist = loadHistory().filter((h) => h && typeof h === 'object');
     const best = hist.length ? Math.max.apply(null, hist.map((h) => Number(h.wpm) || 0)) : 0;
     const avg = hist.length
@@ -65,10 +104,27 @@ export function initHomeView() {
       : 0;
     const streak = Days.streak();
 
-    if ($('home-stat-best')) $('home-stat-best').textContent = best ? `${best}` : '—';
-    if ($('home-stat-tests')) $('home-stat-tests').textContent = String(hist.length);
-    if ($('home-stat-avg')) $('home-stat-avg').textContent = avg ? `${avg}` : '—';
-    if ($('home-stat-streak')) $('home-stat-streak').textContent = `${streak}d`;
+    const bestEl = $('home-stat-best');
+    const avgEl = $('home-stat-avg');
+    const testsEl = $('home-stat-tests');
+    const streakEl = $('home-stat-streak');
+
+    if (bestEl) {
+      if (best) animateNumber(bestEl, best);
+      else bestEl.textContent = '—';
+    }
+    if (testsEl) {
+      if (hist.length) animateNumber(testsEl, hist.length);
+      else testsEl.textContent = '0';
+    }
+    if (avgEl) {
+      if (avg) animateNumber(avgEl, avg);
+      else avgEl.textContent = '—';
+    }
+    if (streakEl) {
+      if (streak) animateNumber(streakEl, streak, 'd');
+      else streakEl.textContent = '0d';
+    }
     renderRanks(best);
   }
 
@@ -137,6 +193,7 @@ export function initHomeView() {
       startDemo();
     },
     leave() {
+      cancelCountUps();
       stopDemo();
     },
     render,

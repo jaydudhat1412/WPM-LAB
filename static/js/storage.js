@@ -1,6 +1,6 @@
 /* Browser persistence: Settings, daily goals/streaks, personal bests, and history. */
 
-import { lsGet, lsSet } from './utils.js?v=6';
+import { lsGet, lsSet } from './utils.js?v=11';
 
 const SETTINGS_KEY = 'tp_settings_v2';
 export const Settings = (() => {
