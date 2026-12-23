@@ -14,7 +14,7 @@
 
   <!-- Bootstrap 5 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
-  <link rel="stylesheet" href="/static/css/styles.css?v=20">
+  <link rel="stylesheet" href="/static/css/styles.css?v=24">
 </head>
 <body class="min-vh-100 d-flex flex-column">
 
@@ -28,14 +28,14 @@
       <a href="#" data-nav-view="home" class="navbar-brand brand-lockup d-flex align-items-center gap-2 m-0 text-decoration-none">
         <svg class="brand-crest" width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true">
           <!-- Open botanical/architectural crest arc -->
-          <path d="M12.5 38.5A18.5 18.5 0 1 1 35.5 38.5" stroke="#A6A078" stroke-width="1.5" stroke-linecap="round"/>
-          <path d="M17.5 41.8A18.5 18.5 0 0 0 30.5 41.8" stroke="#65745A" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 3.2"/>
+          <path d="M12.5 38.5A18.5 18.5 0 1 1 35.5 38.5" stroke="#7FA0B2" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M17.5 41.8A18.5 18.5 0 0 0 30.5 41.8" stroke="#4A6575" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 3.2"/>
           <!-- Precision stylized W + rising race chevron -->
-          <path d="M11.5 19.5L17.2 33L24 20.5L30.8 33L36.5 19.5" stroke="#F1EBDD" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M11.5 19.5L17.2 33L24 20.5L30.8 33L36.5 19.5" stroke="#F1F5F7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
           <!-- Sharp center cursor diamond at apex -->
-          <path d="M24 10.2L26.8 13.4L24 16.6L21.2 13.4Z" fill="#D6C99A"/>
+          <path d="M24 10.2L26.8 13.4L24 16.6L21.2 13.4Z" fill="#62B6CB"/>
           <!-- Fine speed baseline rule -->
-          <line x1="15" y1="36.8" x2="33" y2="36.8" stroke="#D6C99A" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>
+          <line x1="15" y1="36.8" x2="33" y2="36.8" stroke="#62B6CB" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>
         </svg>
         <div class="d-flex flex-column lh-1">
           <span class="brand-title">WPM LAB</span>
@@ -90,19 +90,32 @@
         <!-- Slide 1: Main Brand Hero -->
         <div class="carousel-item active">
           <div class="hero-full-slide">
-            <img src="/static/images/hero-typing.svg?v=2" alt="Symmetrical dark forest mechanical keycap grid backdrop" class="hero-full-img">
+            <img src="/static/images/hero-typing.svg?v=4" alt="Symmetrical deep petrol and glacier teal mechanical keycap grid backdrop" class="hero-full-img">
+            <div class="hero-orb hero-orb-a" aria-hidden="true"></div>
+            <div class="hero-orb hero-orb-b" aria-hidden="true"></div>
             <div class="hero-full-scrim" aria-hidden="true"></div>
+            <div class="hero-float-chip hero-float-left d-none d-xl-flex" aria-hidden="true">
+              <span class="float-chip-dot"></span>
+              <span class="font-mono">0ms LAG · STRICT KEYS</span>
+            </div>
+            <div class="hero-float-chip hero-float-right d-none d-xl-flex" aria-hidden="true">
+              <span class="font-mono" style="color:var(--accent-text)">15s – 120s</span>
+              <span class="float-chip-sep">·</span>
+              <span class="font-mono">LIVE WPM</span>
+            </div>
             <div class="hero-full-content app-shell mx-auto px-3 text-center">
               <div class="hero-copy-center mx-auto">
+                <div class="hero-kicker mx-auto mb-3">
+                  <span class="kicker-dot" aria-hidden="true"></span>
+                  <span>Precision Typing &amp; Speed Lab</span>
+                </div>
                 <h1 class="hero-title mb-3">WPM LAB</h1>
                 <p class="hero-subtitle mx-auto mb-4">
                   Focused typing practice built for speed and clean accuracy. Train with timed passages, race four adaptive bots, or compete live in private rooms with friends.
                 </p>
-                <div class="hero-cta-wrap">
+                <div class="hero-cta-wrap d-flex flex-wrap align-items-center justify-content-center gap-3">
                   <button type="button" data-nav-view="test" class="btn-hero-rect">Start Practicing</button>
-                </div>
-                <div class="hero-alt-link mt-3">
-                  <button type="button" data-nav-view="race" class="hero-text-link">or try a quick bot race →</button>
+                  <button type="button" data-nav-view="race" class="btn-hero-glass">Race 4 Bots →</button>
                 </div>
               </div>
             </div>
@@ -112,19 +125,32 @@
         <!-- Slide 2: Bot Race -->
         <div class="carousel-item">
           <div class="hero-full-slide">
-            <img src="/static/images/slide-bot-race.svg?v=2" alt="Symmetrical dark forest perspective racing lanes converging toward a checkered finish band" class="hero-full-img">
+            <img src="/static/images/slide-bot-race.svg?v=4" alt="Symmetrical deep petrol and glacier teal perspective racing lanes converging toward a checkered finish band" class="hero-full-img">
+            <div class="hero-orb hero-orb-b" aria-hidden="true"></div>
+            <div class="hero-orb hero-orb-a" aria-hidden="true"></div>
             <div class="hero-full-scrim" aria-hidden="true"></div>
+            <div class="hero-float-chip hero-float-left d-none d-xl-flex" aria-hidden="true">
+              <span class="float-chip-dot float-chip-mint"></span>
+              <span class="font-mono">25 / 40 / 50 WORDS</span>
+            </div>
+            <div class="hero-float-chip hero-float-right d-none d-xl-flex" aria-hidden="true">
+              <span class="font-mono" style="color:var(--good)">4 ADAPTIVE</span>
+              <span class="float-chip-sep">·</span>
+              <span class="font-mono">BOT RACERS</span>
+            </div>
             <div class="hero-full-content app-shell mx-auto px-3 text-center">
               <div class="hero-copy-center mx-auto">
+                <div class="hero-kicker mx-auto mb-3">
+                  <span class="kicker-dot kicker-dot-mint" aria-hidden="true"></span>
+                  <span>Adaptive Head-to-Head Sprint</span>
+                </div>
                 <h2 class="hero-title mb-3">RACE FOUR BOTS</h2>
                 <p class="hero-subtitle mx-auto mb-4">
                   Choose 25, 40, or 50 shared words. Every opponent paces to your recent average WPM, and only correct letters advance your racer to the finish line.
                 </p>
-                <div class="hero-cta-wrap">
+                <div class="hero-cta-wrap d-flex flex-wrap align-items-center justify-content-center gap-3">
                   <button type="button" data-nav-view="race" class="btn-hero-rect">Start Bot Race</button>
-                </div>
-                <div class="hero-alt-link mt-3">
-                  <button type="button" data-nav-view="history" class="hero-text-link">view your past sessions →</button>
+                  <button type="button" data-nav-view="history" class="btn-hero-glass">Past Sessions →</button>
                 </div>
               </div>
             </div>
@@ -134,19 +160,32 @@
         <!-- Slide 3: Online Multiplayer -->
         <div class="carousel-item">
           <div class="hero-full-slide">
-            <img src="/static/images/slide-online.svg?v=2" alt="Symmetrical dark forest WebSocket network globe and synchronized player nodes" class="hero-full-img">
+            <img src="/static/images/slide-online.svg?v=4" alt="Symmetrical deep petrol and glacier teal WebSocket network globe and synchronized player nodes" class="hero-full-img">
+            <div class="hero-orb hero-orb-a" aria-hidden="true"></div>
+            <div class="hero-orb hero-orb-b" aria-hidden="true"></div>
             <div class="hero-full-scrim" aria-hidden="true"></div>
+            <div class="hero-float-chip hero-float-left d-none d-xl-flex" aria-hidden="true">
+              <span class="float-chip-dot float-chip-mint"></span>
+              <span class="font-mono">WEBSOCKET /WS SYNC</span>
+            </div>
+            <div class="hero-float-chip hero-float-right d-none d-xl-flex" aria-hidden="true">
+              <span class="font-mono" style="color:var(--accent-text)">UP TO 5</span>
+              <span class="float-chip-sep">·</span>
+              <span class="font-mono">LIVE PLAYERS</span>
+            </div>
             <div class="hero-full-content app-shell mx-auto px-3 text-center">
               <div class="hero-copy-center mx-auto">
+                <div class="hero-kicker mx-auto mb-3">
+                  <span class="kicker-dot" aria-hidden="true"></span>
+                  <span>Real-Time Multiplayer Rooms</span>
+                </div>
                 <h2 class="hero-title mb-3">LIVE ONLINE RACES</h2>
                 <p class="hero-subtitle mx-auto mb-4">
                   Jump into Quick Race or open a private room with a four-letter invite link. Up to five players race side by side on the exact same 25-word passage.
                 </p>
-                <div class="hero-cta-wrap">
+                <div class="hero-cta-wrap d-flex flex-wrap align-items-center justify-content-center gap-3">
                   <button type="button" data-nav-view="online" class="btn-hero-rect">Open Online Lobby</button>
-                </div>
-                <div class="hero-alt-link mt-3">
-                  <button type="button" data-nav-view="login" class="hero-text-link">create a player profile →</button>
+                  <button type="button" data-nav-view="login" class="btn-hero-glass">Create Profile →</button>
                 </div>
               </div>
             </div>
@@ -196,20 +235,40 @@
       <!-- Ledger Metrics Strip -->
       <div class="ledger-strip row g-0 mb-4 mb-md-5">
         <div class="col-6 col-md-3 ledger-cell">
-          <div class="stat-label">Best WPM</div>
-          <div id="home-stat-best" class="stat-value fs-3" style="color:var(--accent-text)">—</div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="ledger-icon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </span>
+            <div class="stat-label mb-0">Best WPM</div>
+          </div>
+          <div id="home-stat-best" class="stat-value ledger-num" style="color:var(--accent-text)">—</div>
         </div>
         <div class="col-6 col-md-3 ledger-cell">
-          <div class="stat-label">Average WPM</div>
-          <div id="home-stat-avg" class="stat-value fs-3">—</div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="ledger-icon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+            </span>
+            <div class="stat-label mb-0">Average WPM</div>
+          </div>
+          <div id="home-stat-avg" class="stat-value ledger-num">—</div>
         </div>
         <div class="col-6 col-md-3 ledger-cell">
-          <div class="stat-label">Tests finished</div>
-          <div id="home-stat-tests" class="stat-value fs-3" style="color:var(--good)">0</div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="ledger-icon ledger-icon-mint" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+            </span>
+            <div class="stat-label mb-0">Tests finished</div>
+          </div>
+          <div id="home-stat-tests" class="stat-value ledger-num" style="color:var(--good)">0</div>
         </div>
         <div class="col-6 col-md-3 ledger-cell">
-          <div class="stat-label">Daily streak</div>
-          <div id="home-stat-streak" class="stat-value fs-3">0d</div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="ledger-icon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.4 1 2 2 2-.5-3 0-6 1-8z"/></svg>
+            </span>
+            <div class="stat-label mb-0">Daily streak</div>
+          </div>
+          <div id="home-stat-streak" class="stat-value ledger-num">0d</div>
         </div>
       </div>
 
@@ -218,8 +277,11 @@
         <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 p-3 p-sm-4">
           <div class="flex-grow-1 min-w-0">
             <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-              <span class="stat-label mb-0">Live sample passage</span>
-              <span class="text-xs font-mono" style="color:var(--muted)"><strong id="home-demo-wpm" style="color:var(--ink)">68</strong> wpm · 100%</span>
+              <span class="stat-label mb-0 d-inline-flex align-items-center gap-2">
+                <span class="live-pulse-dot" aria-hidden="true"></span>
+                Live sample passage
+              </span>
+              <span class="demo-wpm-pill text-xs font-mono"><strong id="home-demo-wpm" style="color:var(--ink)">68</strong> wpm · 100%</span>
             </div>
             <div class="demo-line font-mono" aria-live="off">
               <span id="home-demo-typed" class="demo-typed"></span><span class="demo-caret" aria-hidden="true"></span><span id="home-demo-rest" class="demo-rest"></span>
@@ -242,7 +304,7 @@
         <div class="modes-css-grid">
           <article class="mode-card">
             <div class="mode-card-media">
-              <img src="/static/images/mode-practice.svg?v=2" alt="Dark forest and sand editorial illustration of a mechanical keyboard and live typing speed curve">
+              <img src="/static/images/mode-practice.svg?v=4" alt="Deep petrol and glacier teal editorial illustration of a mechanical keyboard and live typing speed curve">
               <span class="mode-photo-tag">01 · Solo</span>
             </div>
             <div class="mode-card-body">
@@ -257,7 +319,7 @@
 
           <article class="mode-card mode-card-featured">
             <div class="mode-card-media">
-              <img src="/static/images/mode-bot-race.svg?v=2" alt="Dark forest and sand editorial illustration of racing four bots across five climbing lanes">
+              <img src="/static/images/mode-bot-race.svg?v=4" alt="Deep petrol and glacier teal editorial illustration of racing four bots across five climbing lanes">
               <span class="mode-photo-tag mode-photo-tag-sand">02 · Bots</span>
             </div>
             <div class="mode-card-body">
@@ -272,7 +334,7 @@
 
           <article class="mode-card">
             <div class="mode-card-media">
-              <img src="/static/images/mode-online.svg?v=2" alt="Dark forest and sand editorial illustration of a live multiplayer room code and WebSocket sync">
+              <img src="/static/images/mode-online.svg?v=4" alt="Deep petrol and glacier teal editorial illustration of a live multiplayer room code and WebSocket sync">
               <span class="mode-photo-tag">03 · Live</span>
             </div>
             <div class="mode-card-body">
@@ -294,44 +356,52 @@
           <h2 class="section-title h2 mb-0">Built to stay out of your way</h2>
         </div>
 
-        <div class="row g-4">
+        <div class="row g-3 g-lg-4">
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="feature-item h-100">
-              <svg class="mb-3" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
-              </svg>
+              <div class="feature-icon-pod mb-3" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+                </svg>
+              </div>
               <h3 class="h6 fw-semibold mb-1">Immediate key response</h3>
               <p class="text-sm mb-0" style="color:var(--muted)">Every letter updates directly on keydown with a smooth caret and zero lag during strict races.</p>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="feature-item h-100">
-              <svg class="mb-3" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"/>
-                <path d="M9 12l2 2 4-4"/>
-              </svg>
+              <div class="feature-icon-pod mb-3" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M9 12l2 2 4-4"/>
+                </svg>
+              </div>
               <h3 class="h6 fw-semibold mb-1">Fair shared passages</h3>
               <p class="text-sm mb-0" style="color:var(--muted)">Everyone in a race receives the exact same words. Wrong keys flash red and pause progress until corrected.</p>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="feature-item h-100">
-              <svg class="mb-3" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 3v18h18"/>
-                <path d="M7 15l4-4 3 3 5-6"/>
-              </svg>
+              <div class="feature-icon-pod mb-3" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 3v18h18"/>
+                  <path d="M7 15l4-4 3 3 5-6"/>
+                </svg>
+              </div>
               <h3 class="h6 fw-semibold mb-1">Honest numbers</h3>
               <p class="text-sm mb-0" style="color:var(--muted)">Track net WPM, raw WPM, accuracy, consistency, and per-second speed charts kept locally in your browser.</p>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <div class="feature-item h-100">
-              <svg class="mb-3" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M11 5 6 9H3v6h3l5 4z"/>
-                <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>
-              </svg>
+              <div class="feature-icon-pod mb-3" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 5 6 9H3v6h3l5 4z"/>
+                  <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>
+                </svg>
+              </div>
               <h3 class="h6 fw-semibold mb-1">Calm focus &amp; sound</h3>
-              <p class="text-sm mb-0" style="color:var(--muted)">Calm dark-forest reading surface paired with optional synthesized keystroke audio.</p>
+              <p class="text-sm mb-0" style="color:var(--muted)">Deep slate-teal reading surface paired with optional synthesized keystroke audio.</p>
             </div>
           </div>
         </div>
@@ -398,22 +468,28 @@
       </div>
 
       <!-- How It Works -->
-      <div class="mb-5 px-1">
-        <div class="row g-4">
+      <div class="mb-5">
+        <div class="row g-3 g-md-4 steps-row">
           <div class="col-12 col-md-4">
-            <div class="step-serif mb-2">1.</div>
-            <h3 class="h6 fw-semibold mb-1">Pick a session</h3>
-            <p class="text-sm mb-0" style="color:var(--muted)">Open a solo drill, choose a bot pace, or start a private lobby with friends.</p>
+            <div class="step-card h-100">
+              <div class="step-badge mb-3">01</div>
+              <h3 class="h6 fw-semibold mb-2">Pick a session</h3>
+              <p class="text-sm mb-0" style="color:var(--muted)">Open a solo drill, choose a bot pace, or start a private lobby with friends.</p>
+            </div>
           </div>
           <div class="col-12 col-md-4">
-            <div class="step-serif mb-2">2.</div>
-            <h3 class="h6 fw-semibold mb-1">Type cleanly</h3>
-            <p class="text-sm mb-0" style="color:var(--muted)">Mistakes show up immediately so you build accuracy alongside speed.</p>
+            <div class="step-card h-100">
+              <div class="step-badge mb-3">02</div>
+              <h3 class="h6 fw-semibold mb-2">Type cleanly</h3>
+              <p class="text-sm mb-0" style="color:var(--muted)">Mistakes show up immediately so you build accuracy alongside speed.</p>
+            </div>
           </div>
           <div class="col-12 col-md-4">
-            <div class="step-serif mb-2">3.</div>
-            <h3 class="h6 fw-semibold mb-1">Check back daily</h3>
-            <p class="text-sm mb-0" style="color:var(--muted)">Your history, goal progress, and personal bests stay saved right in your browser.</p>
+            <div class="step-card h-100">
+              <div class="step-badge mb-3">03</div>
+              <h3 class="h6 fw-semibold mb-2">Check back daily</h3>
+              <p class="text-sm mb-0" style="color:var(--muted)">Your history, goal progress, and personal bests stay saved right in your browser.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -1137,11 +1213,11 @@
           <div class="auth-art-scrim" aria-hidden="true"></div>
           <div class="auth-art-overlay">
             <svg class="brand-crest mb-3" width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M12.5 38.5A18.5 18.5 0 1 1 35.5 38.5" stroke="#D6C99A" stroke-width="1.5" stroke-linecap="round"/>
-              <path d="M17.5 41.8A18.5 18.5 0 0 0 30.5 41.8" stroke="#A6A078" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 3.2"/>
-              <path d="M11.5 19.5L17.2 33L24 20.5L30.8 33L36.5 19.5" stroke="#F1EBDD" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M24 10.2L26.8 13.4L24 16.6L21.2 13.4Z" fill="#D6C99A"/>
-              <line x1="15" y1="36.8" x2="33" y2="36.8" stroke="#D6C99A" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>
+              <path d="M12.5 38.5A18.5 18.5 0 1 1 35.5 38.5" stroke="#62B6CB" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M17.5 41.8A18.5 18.5 0 0 0 30.5 41.8" stroke="#7FA0B2" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 3.2"/>
+              <path d="M11.5 19.5L17.2 33L24 20.5L30.8 33L36.5 19.5" stroke="#F1F5F7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M24 10.2L26.8 13.4L24 16.6L21.2 13.4Z" fill="#62B6CB"/>
+              <line x1="15" y1="36.8" x2="33" y2="36.8" stroke="#62B6CB" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>
             </svg>
             <h2 class="auth-quote mb-2">Small daily practice compounds faster than occasional marathons.</h2>
             <p class="text-xs mb-0" style="color:rgba(241,235,221,0.82)">
@@ -1273,11 +1349,11 @@
         <div class="col-12 col-md-5">
           <div class="d-flex align-items-center gap-3 mb-3">
             <svg class="brand-crest" width="38" height="38" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M12.5 38.5A18.5 18.5 0 1 1 35.5 38.5" stroke="#A6A078" stroke-width="1.5" stroke-linecap="round"/>
-              <path d="M17.5 41.8A18.5 18.5 0 0 0 30.5 41.8" stroke="#65745A" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 3.2"/>
-              <path d="M11.5 19.5L17.2 33L24 20.5L30.8 33L36.5 19.5" stroke="#F1EBDD" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M24 10.2L26.8 13.4L24 16.6L21.2 13.4Z" fill="#D6C99A"/>
-              <line x1="15" y1="36.8" x2="33" y2="36.8" stroke="#D6C99A" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>
+              <path d="M12.5 38.5A18.5 18.5 0 1 1 35.5 38.5" stroke="#7FA0B2" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M17.5 41.8A18.5 18.5 0 0 0 30.5 41.8" stroke="#4A6575" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 3.2"/>
+              <path d="M11.5 19.5L17.2 33L24 20.5L30.8 33L36.5 19.5" stroke="#F1F5F7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M24 10.2L26.8 13.4L24 16.6L21.2 13.4Z" fill="#62B6CB"/>
+              <line x1="15" y1="36.8" x2="33" y2="36.8" stroke="#62B6CB" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>
             </svg>
             <div class="d-flex flex-column lh-1">
               <span class="brand-title">WPM LAB</span>
@@ -1329,6 +1405,6 @@
 
   <!-- Bootstrap 5 JS Bundle (for navbar collapse, carousel & FAQ accordion) -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
-  <script type="module" src="/static/js/main.js?v=11"></script>
+  <script type="module" src="/static/js/main.js?v=15"></script>
 </body>
 </html>

@@ -6,22 +6,36 @@ Run it with:   python main.py      then open http://localhost:8000
 """
 import os
 import sys
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
+import pymysql
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+import db
 from config import ALLOWED_ORIGINS, PORT, STATIC_DIR
 from race_manager import router as race_router
 from routes.api import router as api_router
 from routes.pages import router as pages_router
 
-app = FastAPI(title="WPM LAB")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        db.init_db()
+        print("[MySQL] Connected and schema ready.")
+    except pymysql.MySQLError as exc:
+        print(f"[MySQL] Warning: database not ready ({exc}). Practice & online races still work.")
+    yield
+
+
+app = FastAPI(title="WPM LAB", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

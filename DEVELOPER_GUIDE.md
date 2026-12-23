@@ -1,13 +1,13 @@
 # WPM LAB — Developer Guide
 
-WPM LAB is a full typing-speed web application with a landing page, timed solo practice, animated AI bot races, real-time WebSocket multiplayer races, progress history/charts, a Contact Us page, and Login/Register accounts backed by SQLite.
+WPM LAB is a full typing-speed web application with a landing page, timed solo practice, animated AI bot races, real-time WebSocket multiplayer races, progress history/charts, a Contact Us page, and Login/Register accounts backed by **MySQL**.
 
 ---
 
 ## Tech Stack (Strict)
 
 - **Frontend:** HTML5, CSS3, **Bootstrap 5.3.3** (navbar collapse, responsive grid, FAQ accordion), Vanilla **JavaScript ES Modules**
-- **Backend:** **Python 3.11+**, **FastAPI**, **Uvicorn**, **WebSockets**, built-in **`sqlite3`**
+- **Backend:** **Python 3.11+**, **FastAPI**, **Uvicorn**, **WebSockets**, **MySQL (`PyMySQL` + `cryptography` + `python-dotenv`)**
 - **Browser APIs:** `localStorage`, Web Audio API, `ResizeObserver`, `requestAnimationFrame`, `Fetch API`, `WebSocket API`
 - **Tests:** `pytest` + FastAPI `TestClient`
 - **Images:** 6 custom editorial 3D images in `static/images/`
@@ -19,15 +19,17 @@ WPM LAB is a full typing-speed web application with a landing page, timed solo p
 ```text
 WPM-LAB-main/
 ├── main.py                  # FastAPI entry point, CORS, no-store cache middleware, routers
-├── config.py                # Central tuning constants & DB_PATH
+├── config.py                # Central tuning constants & MySQL env settings
+├── db.py                    # MySQL connection helper & table schema init
+├── schema.sql               # MySQL 8 CREATE DATABASE / TABLE script
+├── .env.example             # Sample MySQL environment variables
 ├── race_manager.py          # Multiplayer Room/Player state & WebSocket (/ws) handler
 ├── words.py                 # Server-side word pools & shared passage generator
 ├── build_static.py          # Builds ./dist for static hosting with injected WS URL
 ├── render.yaml              # Render Blueprint (static frontend + Python API backend)
-├── requirements.txt         # FastAPI & Uvicorn dependencies
-├── wpm_lab.db               # Local SQLite database (gitignored)
+├── requirements.txt         # FastAPI, Uvicorn & MySQL dependencies
 ├── routes/
-│   ├── api.py               # REST API: auth + contact messages + SQLite schema
+│   ├── api.py               # REST API: auth + contact messages (MySQL)
 │   └── pages.py             # Serves index.html (with tp-server="on") & /health
 ├── static/
 │   ├── index.html           # All 8 SPA views, navbar, footer, Bootstrap 5 bundle
@@ -97,7 +99,12 @@ Browsers aggressively cache ES module files (e.g., `typer.js`, `cliff.js`). Send
 ```python
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
-DB_PATH = Path(os.environ.get("DB_PATH", str(BASE_DIR / "wpm_lab.db")))
+load_dotenv(BASE_DIR / ".env")
+
+MYSQL_URL = os.environ.get("MYSQL_URL", "")
+MYSQL_HOST = os.environ.get("MYSQL_HOST", "localhost")
+MYSQL_PORT = int(os.environ.get("MYSQL_PORT", "3306"))
+MYSQL_DATABASE = os.environ.get("MYSQL_DATABASE", "wpm_lab")
 
 MAX_PLAYERS = 5
 COUNTDOWN = 1.8
@@ -335,15 +342,15 @@ Up to **5 players** join either a **Quick race** (public auto-starting lobby) or
 
 ---
 
-## Part 10 — Backend REST API & SQLite Database (`routes/api.py`)
+## Part 10 — Backend REST API & MySQL Database (`db.py` & `routes/api.py`)
 
-### Database Schema (`wpm_lab.db`)
-Python's built-in `sqlite3` creates 3 tables automatically via `init_db()`:
+### Database Schema (`schema.sql`)
+`db.init_db()` creates 3 `InnoDB` `utf8mb4` tables automatically if they do not exist:
 - **`users`**: `id`, `name`, `email` (`UNIQUE`), `pw_salt`, `pw_hash`, `created_at`
 - **`sessions`**: `token_hash` (`PRIMARY KEY`, SHA-256 of bearer token), `user_id` (`FK → users.id`), `created_at`
 - **`contact_messages`**: `id`, `name`, `email`, `topic`, `message`, `created_at`
 
-> Typing history, daily goals, streaks, personal bests, theme, and sound stay in **browser `localStorage`**, not SQLite.
+> Typing history, daily goals, streaks, personal bests, and sound stay in **browser `localStorage`**, not MySQL.
 
 ### Endpoints
 | Method & Path | Purpose | Status Codes |
@@ -358,13 +365,15 @@ Python's built-in `sqlite3` creates 3 tables automatically via `init_db()`:
 ### Security Practices
 - Passwords hashed with **`hashlib.scrypt`** (`n=2**14, r=8, p=1`) + random 16-byte per-user salt.
 - Constant-time hash comparison via **`hmac.compare_digest`**.
-- Session tokens generated with `secrets.token_urlsafe(32)`; only their **SHA-256 hash** is stored in SQLite.
-- Parameterized SQL queries (`?` placeholders) prevent SQL injection.
-- **Deployment Note:** Render's free tier uses an ephemeral filesystem (data resets on redeploy/restart). For permanent cloud accounts/messages, swap `_get_conn()` in `routes/api.py` to PostgreSQL (e.g., Render Postgres or Supabase).
+- Session tokens generated with `secrets.token_urlsafe(32)`; only their **SHA-256 hash** is stored in MySQL.
+- Parameterized SQL queries (`%s` placeholders) prevent SQL injection.
+- If MySQL is not yet configured or unreachable, startup logs a warning (so Practice & WebSocket races still work) and `/api/*` returns a clean HTTP `503`.
 
-### Inspecting `wpm_lab.db` Locally
-```powershell
-python -c "import sqlite3; c=sqlite3.connect('wpm_lab.db'); print(list(c.execute('SELECT id, name, email FROM users'))); print(list(c.execute('SELECT id, name, email, topic, message FROM contact_messages')))"
+### Inspecting MySQL Locally
+```sql
+USE wpm_lab;
+SELECT id, name, email, created_at FROM users;
+SELECT id, name, email, topic, message FROM contact_messages;
 ```
 
 ---
@@ -387,9 +396,11 @@ Tests verify:
 1. `/` serves HTML with `tp-server="on"`, Bootstrap 5, all 7 main view IDs, and zero forbidden frameworks.
 2. `/health` returns CORS header and counts.
 3. Every JS, CSS, and JPG asset returns `200 OK`.
-4. Full register → duplicate check → `/me` → bad/good login → logout → contact validation/save flow on a temporary SQLite DB (`tmp_path`).
-5. WebSocket private room create & join flow.
-6. `build_static.py` URL normalization & `<meta name="tp-ws-url">` injection.
+4. MySQL URL/env config parsing (`db.get_mysql_config()`).
+5. Full register → duplicate check → `/me` → bad/good login → logout → contact validation/save flow via an in-memory PyMySQL cursor asserting `%s` placeholders.
+6. Clean `503` response when MySQL is unavailable.
+7. WebSocket private room create & join flow.
+8. `build_static.py` URL normalization & `<meta name="tp-ws-url">` injection.
 
 ### Keeping Private/Generated Files Out of GitHub
-- `.gitignore` excludes `*.db`, `*.sqlite3`, `dist/`, `__pycache__/`, and `.pytest_cache/`, so local databases and build artifacts stay out of version control.
+- `.gitignore` excludes `.env`, `*.db`, `*.sqlite3`, `dist/`, `__pycache__/`, and `.pytest_cache/`, so local secrets and build artifacts stay out of version control.

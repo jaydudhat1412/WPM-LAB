@@ -259,7 +259,12 @@ export function createTyper(cfg) {
       e.preventDefault();
       input.focus();
     });
-    cfg.card.addEventListener('click', () => input.focus());
+    cfg.card.addEventListener('click', () => {
+      input.focus();
+      if (cfg.startOnClick && !t.started && !t.done && !t.locked) {
+        begin();
+      }
+    });
   }
 
   /* ---------- Public Controller API ---------- */

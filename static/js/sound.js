@@ -1,6 +1,6 @@
 /* Sound effects synthesized in the browser via Web Audio API. */
 
-import { Settings } from './storage.js?v=11';
+import { Settings } from './storage.js?v=15';
 
 export const Sound = (() => {
   let ctx = null;

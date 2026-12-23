@@ -1,15 +1,15 @@
 /* Application bootstrap: multi-page navigation, theme & sound toggles, auth, contact, and keyboard focus. */
 
-import { initAuthView } from './auth.js?v=11';
-import { initBotRace } from './botRace.js?v=11';
-import { initContactView } from './contact.js?v=11';
-import { initHistoryView } from './historyView.js?v=11';
-import { initHomeView } from './home.js?v=11';
-import { initOnlineRace } from './onlineRace.js?v=11';
-import { initPractice } from './practice.js?v=11';
-import { Sound } from './sound.js?v=11';
-import { Settings } from './storage.js?v=11';
-import { $, toast } from './utils.js?v=11';
+import { initAuthView } from './auth.js?v=15';
+import { initBotRace } from './botRace.js?v=15';
+import { initContactView } from './contact.js?v=15';
+import { initHistoryView } from './historyView.js?v=15';
+import { initHomeView } from './home.js?v=15';
+import { initOnlineRace } from './onlineRace.js?v=15';
+import { initPractice } from './practice.js?v=15';
+import { Sound } from './sound.js?v=15';
+import { Settings } from './storage.js?v=15';
+import { $, toast } from './utils.js?v=15';
 
 const views = {
   home: $('view-home'),
@@ -50,7 +50,7 @@ const REVEAL_SELECTOR = [
   '.mode-card',
   '.feature-item',
   '.rank-card',
-  '.step-serif',
+  '.step-card',
   '.cta-banner',
   '.contact-banner-css',
   '.auth-shell-css',
@@ -85,7 +85,7 @@ function initScrollReveals() {
       node.classList.contains('mode-card') ||
       node.classList.contains('feature-item') ||
       node.classList.contains('rank-card') ||
-      node.classList.contains('step-serif');
+      node.classList.contains('step-card');
     if (isCardSibling && parent) {
       const idx = staggerGroups.get(parent) || 0;
       staggerGroups.set(parent, idx + 1);
@@ -225,8 +225,23 @@ if (heroCarousel && heroSlideIdx) {
   });
 }
 
+/* ---------- Cursor Spotlight Sheen on Premium Cards ---------- */
+function initCardSpotlights() {
+  if (!window.matchMedia || !window.matchMedia('(hover: hover)').matches) return;
+  document.querySelectorAll('.mode-card, .feature-item, .rank-card, .step-card').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / Math.max(r.width, 1)) * 100;
+      const y = ((e.clientY - r.top) / Math.max(r.height, 1)) * 100;
+      card.style.setProperty('--mx', `${x.toFixed(1)}%`);
+      card.style.setProperty('--my', `${y.toFixed(1)}%`);
+    });
+  });
+}
+
 renderSoundButton();
 initScrollReveals();
+initCardSpotlights();
 homeView.enter();
 showView('home');
 

@@ -1,75 +1,75 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Dark forest and sand editorial illustration of racing four bots on shared tracks">
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#17251F"/>
-      <stop offset="52%" stop-color="#22352B"/>
-      <stop offset="100%" stop-color="#141F1A"/>
+      <stop offset="0%" stop-color="#0D1418"/>
+      <stop offset="52%" stop-color="#192831"/>
+      <stop offset="100%" stop-color="#0B1216"/>
     </linearGradient>
 
     <radialGradient id="spotLight" cx="50%" cy="40%" r="58%">
-      <stop offset="0%" stop-color="#D6C99A" stop-opacity="0.22"/>
-      <stop offset="48%" stop-color="#65745A" stop-opacity="0.12"/>
-      <stop offset="100%" stop-color="#17251F" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#62B6CB" stop-opacity="0.22"/>
+      <stop offset="48%" stop-color="#4A6575" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0D1418" stop-opacity="0"/>
     </radialGradient>
 
     <linearGradient id="panelBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#22352C" stop-opacity="0.96"/>
-      <stop offset="100%" stop-color="#17251F" stop-opacity="0.96"/>
+      <stop offset="0%" stop-color="#192831" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#0D1418" stop-opacity="0.96"/>
     </linearGradient>
 
     <linearGradient id="chassisTop" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#344B3A"/>
-      <stop offset="100%" stop-color="#1F3028"/>
+      <stop offset="0%" stop-color="#263B47"/>
+      <stop offset="100%" stop-color="#142027"/>
     </linearGradient>
 
     <linearGradient id="chassisEdge" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#26392F"/>
-      <stop offset="100%" stop-color="#121C17"/>
+      <stop offset="0%" stop-color="#1D2E38"/>
+      <stop offset="100%" stop-color="#0B1115"/>
     </linearGradient>
 
     <linearGradient id="sandGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#A6A078"/>
-      <stop offset="55%" stop-color="#D6C99A"/>
-      <stop offset="100%" stop-color="#F1EBDD"/>
+      <stop offset="0%" stop-color="#7FA0B2"/>
+      <stop offset="55%" stop-color="#62B6CB"/>
+      <stop offset="100%" stop-color="#F1F5F7"/>
     </linearGradient>
 
     <linearGradient id="sandVert" x1="0%" y1="100%" x2="0%" y2="0%">
-      <stop offset="0%" stop-color="#A6A078"/>
-      <stop offset="60%" stop-color="#D6C99A"/>
-      <stop offset="100%" stop-color="#F1EBDD"/>
+      <stop offset="0%" stop-color="#7FA0B2"/>
+      <stop offset="60%" stop-color="#62B6CB"/>
+      <stop offset="100%" stop-color="#F1F5F7"/>
     </linearGradient>
 
     <linearGradient id="mossBar" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#344B3A"/>
-      <stop offset="100%" stop-color="#65745A"/>
+      <stop offset="0%" stop-color="#263B47"/>
+      <stop offset="100%" stop-color="#4A6575"/>
     </linearGradient>
 
     <linearGradient id="ribbon" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#17251F"/>
-      <stop offset="22%" stop-color="#344B3A"/>
-      <stop offset="45%" stop-color="#65745A"/>
-      <stop offset="68%" stop-color="#A6A078"/>
-      <stop offset="86%" stop-color="#D6C99A"/>
-      <stop offset="100%" stop-color="#F1EBDD"/>
+      <stop offset="0%" stop-color="#0D1418"/>
+      <stop offset="22%" stop-color="#263B47"/>
+      <stop offset="45%" stop-color="#4A6575"/>
+      <stop offset="68%" stop-color="#7FA0B2"/>
+      <stop offset="86%" stop-color="#62B6CB"/>
+      <stop offset="100%" stop-color="#F1F5F7"/>
     </linearGradient>
 
     <filter id="softShadow" x="-15%" y="-15%" width="130%" height="140%">
-      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#0B130F" flood-opacity="0.65"/>
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#070C0F" flood-opacity="0.65"/>
     </filter>
 
     <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="140%">
-      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#0B130F" flood-opacity="0.5"/>
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#070C0F" flood-opacity="0.5"/>
     </filter>
 
     <pattern id="gridPattern" width="48" height="48" patternUnits="userSpaceOnUse">
-      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#A6A078" stroke-width="0.7" stroke-opacity="0.11"/>
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#7FA0B2" stroke-width="0.7" stroke-opacity="0.11"/>
     </pattern>
 
     <pattern id="checker" width="16" height="12" patternUnits="userSpaceOnUse">
-      <rect width="8" height="6" fill="#D6C99A"/>
-      <rect x="8" width="8" height="6" fill="#24372D"/>
-      <rect y="6" width="8" height="6" fill="#24372D"/>
-      <rect x="8" y="6" width="8" height="6" fill="#D6C99A"/>
+      <rect width="8" height="6" fill="#62B6CB"/>
+      <rect x="8" width="8" height="6" fill="#1B2B34"/>
+      <rect y="6" width="8" height="6" fill="#1B2B34"/>
+      <rect x="8" y="6" width="8" height="6" fill="#62B6CB"/>
     </pattern>
   </defs>
 
@@ -92,7 +92,7 @@
   <rect width="800" height="600" fill="url(#spotLight)"/>
 
   <!-- Precision concentric arcs -->
-  <g fill="none" stroke="#A6A078" stroke-opacity="0.12" stroke-width="1">
+  <g fill="none" stroke="#7FA0B2" stroke-opacity="0.12" stroke-width="1">
     <circle cx="400" cy="390" r="245"/>
     <circle class="dial-spin" cx="400" cy="390" r="315" stroke-dasharray="4 10"/>
     <line x1="90" y1="390" x2="710" y2="390" stroke-opacity="0.08"/>
@@ -100,69 +100,69 @@
 
   <!-- Upper Telemetry Card: Shared Race Bars -->
   <g filter="url(#cardShadow)" transform="translate(154, 72)">
-    <rect x="0" y="0" width="492" height="176" rx="14" fill="url(#panelBg)" stroke="#65745A" stroke-opacity="0.6" stroke-width="1.2"/>
+    <rect x="0" y="0" width="492" height="176" rx="14" fill="url(#panelBg)" stroke="#4A6575" stroke-opacity="0.6" stroke-width="1.2"/>
     <rect x="24" y="0" width="444" height="2.5" rx="1.25" fill="url(#ribbon)" opacity="0.9"/>
 
-    <text x="28" y="34" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.6" fill="#A6A078">BOT RACE · 40 WORDS</text>
-    <rect x="380" y="19" width="84" height="24" rx="5" fill="#344B3A" stroke="#D6C99A" stroke-opacity="0.55"/>
-    <text x="422" y="35" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" fill="#F1EBDD">1ST PLACE</text>
+    <text x="28" y="34" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.6" fill="#7FA0B2">BOT RACE · 40 WORDS</text>
+    <rect x="380" y="19" width="84" height="24" rx="5" fill="#263B47" stroke="#62B6CB" stroke-opacity="0.55"/>
+    <text x="422" y="35" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" fill="#F1F5F7">1ST PLACE</text>
 
     <!-- Horizontal race progress rows -->
     <g font-family="ui-monospace, Consolas, monospace" font-size="10.5">
       <!-- YOU -->
-      <text x="28" y="66" font-weight="700" fill="#F1EBDD">YOU</text>
-      <rect x="78" y="57" width="332" height="10" rx="5" fill="#131E19" stroke="#344B3A"/>
+      <text x="28" y="66" font-weight="700" fill="#F1F5F7">YOU</text>
+      <rect x="78" y="57" width="332" height="10" rx="5" fill="#0C1317" stroke="#263B47"/>
       <rect x="78" y="57" width="276" height="10" rx="5" fill="url(#sandGrad)"/>
-      <circle class="head-pulse" cx="354" cy="62" r="5" fill="#F1EBDD" stroke="#17251F" stroke-width="1.5"/>
-      <text x="464" y="66" text-anchor="end" font-weight="700" fill="#D6C99A">48 WPM</text>
+      <circle class="head-pulse" cx="354" cy="62" r="5" fill="#F1F5F7" stroke="#0D1418" stroke-width="1.5"/>
+      <text x="464" y="66" text-anchor="end" font-weight="700" fill="#62B6CB">48 WPM</text>
 
       <!-- ADA -->
-      <text x="28" y="90" fill="#A6A078">ADA</text>
-      <rect x="78" y="81" width="332" height="9" rx="4.5" fill="#131E19" stroke="#2D4235"/>
+      <text x="28" y="90" fill="#7FA0B2">ADA</text>
+      <rect x="78" y="81" width="332" height="9" rx="4.5" fill="#0C1317" stroke="#233642"/>
       <rect x="78" y="81" width="234" height="9" rx="4.5" fill="url(#mossBar)"/>
-      <text x="464" y="90" text-anchor="end" fill="#C2BA9A">43 WPM</text>
+      <text x="464" y="90" text-anchor="end" fill="#9FB3BE">43 WPM</text>
 
       <!-- BOLT -->
-      <text x="28" y="114" fill="#A6A078">BOLT</text>
-      <rect x="78" y="105" width="332" height="9" rx="4.5" fill="#131E19" stroke="#2D4235"/>
+      <text x="28" y="114" fill="#7FA0B2">BOLT</text>
+      <rect x="78" y="105" width="332" height="9" rx="4.5" fill="#0C1317" stroke="#233642"/>
       <rect x="78" y="105" width="204" height="9" rx="4.5" fill="url(#mossBar)" opacity="0.88"/>
-      <text x="464" y="114" text-anchor="end" fill="#C2BA9A">39 WPM</text>
+      <text x="464" y="114" text-anchor="end" fill="#9FB3BE">39 WPM</text>
 
       <!-- CLEO -->
-      <text x="28" y="138" fill="#A6A078">CLEO</text>
-      <rect x="78" y="129" width="332" height="9" rx="4.5" fill="#131E19" stroke="#2D4235"/>
+      <text x="28" y="138" fill="#7FA0B2">CLEO</text>
+      <rect x="78" y="129" width="332" height="9" rx="4.5" fill="#0C1317" stroke="#233642"/>
       <rect x="78" y="129" width="172" height="9" rx="4.5" fill="url(#mossBar)" opacity="0.72"/>
-      <text x="464" y="138" text-anchor="end" fill="#C2BA9A">35 WPM</text>
+      <text x="464" y="138" text-anchor="end" fill="#9FB3BE">35 WPM</text>
 
       <!-- DASH -->
-      <text x="28" y="160" fill="#A6A078">DASH</text>
-      <rect x="78" y="151" width="332" height="9" rx="4.5" fill="#131E19" stroke="#2D4235"/>
+      <text x="28" y="160" fill="#7FA0B2">DASH</text>
+      <rect x="78" y="151" width="332" height="9" rx="4.5" fill="#0C1317" stroke="#233642"/>
       <rect x="78" y="151" width="138" height="9" rx="4.5" fill="url(#mossBar)" opacity="0.58"/>
-      <text x="464" y="160" text-anchor="end" fill="#C2BA9A">31 WPM</text>
+      <text x="464" y="160" text-anchor="end" fill="#9FB3BE">31 WPM</text>
     </g>
   </g>
 
   <!-- Lower Recessed 5-Lane Climbing Arena Deck -->
   <g filter="url(#softShadow)" transform="translate(88, 286)">
-    <rect x="0" y="20" width="624" height="224" rx="18" fill="url(#chassisEdge)" stroke="#101914" stroke-width="1.5"/>
-    <rect x="0" y="0" width="624" height="218" rx="18" fill="url(#chassisTop)" stroke="#65745A" stroke-width="1.6"/>
-    <rect x="18" y="18" width="588" height="182" rx="11" fill="#131E19" stroke="#1E2F26" stroke-width="1.2"/>
+    <rect x="0" y="20" width="624" height="224" rx="18" fill="url(#chassisEdge)" stroke="#0A1014" stroke-width="1.5"/>
+    <rect x="0" y="0" width="624" height="218" rx="18" fill="url(#chassisTop)" stroke="#4A6575" stroke-width="1.6"/>
+    <rect x="18" y="18" width="588" height="182" rx="11" fill="#0C1317" stroke="#142027" stroke-width="1.2"/>
     <rect x="266" y="7" width="92" height="3.5" rx="2" fill="url(#sandGrad)" opacity="0.85"/>
 
     <!-- Finish checkered tape across all 5 lanes -->
-    <rect x="36" y="28" width="552" height="12" rx="3" fill="url(#checker)" stroke="#65745A" stroke-opacity="0.5" stroke-width="0.8"/>
+    <rect x="36" y="28" width="552" height="12" rx="3" fill="url(#checker)" stroke="#4A6575" stroke-opacity="0.5" stroke-width="0.8"/>
 
     <!-- 5 Climbing Lanes -->
     <g transform="translate(36, 46)">
       <!-- Horizontal grid ticks -->
-      <g stroke="#A6A078" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="3 5">
+      <g stroke="#7FA0B2" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="3 5">
         <line x1="0" y1="36" x2="552" y2="36"/>
         <line x1="0" y1="72" x2="552" y2="72"/>
         <line x1="0" y1="108" x2="552" y2="108"/>
       </g>
 
       <!-- Lane backgrounds -->
-      <g fill="#1B2A22" stroke="#2D4235" stroke-width="1">
+      <g fill="#121D23" stroke="#233642" stroke-width="1">
         <rect x="0" y="0" width="96" height="128" rx="8"/>
         <rect x="114" y="0" width="96" height="128" rx="8"/>
         <rect x="228" y="0" width="96" height="128" rx="8"/>
@@ -171,7 +171,7 @@
       </g>
 
       <!-- Center dashed climbing ropes -->
-      <g stroke="#65745A" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 5">
+      <g stroke="#4A6575" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 5">
         <line x1="48" y1="4" x2="48" y2="124"/>
         <line x1="162" y1="4" x2="162" y2="124"/>
         <line x1="276" y1="4" x2="276" y2="124"/>
@@ -181,64 +181,64 @@
 
       <!-- Active trailing ropes -->
       <rect x="46.5" y="24" width="3" height="102" rx="1.5" fill="url(#sandVert)"/>
-      <rect x="160.5" y="54" width="3" height="72" rx="1.5" fill="#A6A078" opacity="0.7"/>
-      <rect x="274.5" y="68" width="3" height="58" rx="1.5" fill="#65745A" opacity="0.8"/>
-      <rect x="388.5" y="80" width="3" height="46" rx="1.5" fill="#65745A" opacity="0.65"/>
-      <rect x="502.5" y="92" width="3" height="34" rx="1.5" fill="#4B5B44" opacity="0.75"/>
+      <rect x="160.5" y="54" width="3" height="72" rx="1.5" fill="#7FA0B2" opacity="0.7"/>
+      <rect x="274.5" y="68" width="3" height="58" rx="1.5" fill="#4A6575" opacity="0.8"/>
+      <rect x="388.5" y="80" width="3" height="46" rx="1.5" fill="#4A6575" opacity="0.65"/>
+      <rect x="502.5" y="92" width="3" height="34" rx="1.5" fill="#365160" opacity="0.75"/>
 
       <!-- Lane 1: YOU (Champion Sand Token) -->
       <g transform="translate(48, 22)">
         <g class="you-bob">
-          <circle r="17" fill="#D6C99A" fill-opacity="0.16"/>
-          <rect x="-13" y="-12" width="26" height="24" rx="7" fill="url(#sandGrad)" stroke="#17251F" stroke-width="1.6"/>
-          <rect x="-8" y="-6" width="16" height="6" rx="3" fill="#17251F"/>
-          <circle cx="-3.5" cy="-3" r="1.3" fill="#F1EBDD"/>
-          <circle cx="3.5" cy="-3" r="1.3" fill="#F1EBDD"/>
-          <path d="M -5 -16 L 0 -22 L 5 -16 Z" fill="#F1EBDD"/>
+          <circle r="17" fill="#62B6CB" fill-opacity="0.16"/>
+          <rect x="-13" y="-12" width="26" height="24" rx="7" fill="url(#sandGrad)" stroke="#0D1418" stroke-width="1.6"/>
+          <rect x="-8" y="-6" width="16" height="6" rx="3" fill="#0D1418"/>
+          <circle cx="-3.5" cy="-3" r="1.3" fill="#F1F5F7"/>
+          <circle cx="3.5" cy="-3" r="1.3" fill="#F1F5F7"/>
+          <path d="M -5 -16 L 0 -22 L 5 -16 Z" fill="#F1F5F7"/>
         </g>
       </g>
 
       <!-- Lane 2: BOT ADA -->
       <g transform="translate(162, 52)">
         <g class="bot-bob">
-          <rect x="-12" y="-11" width="24" height="22" rx="6" fill="#65745A" stroke="#17251F" stroke-width="1.4"/>
-          <rect x="-7.5" y="-5" width="15" height="5.5" rx="2.5" fill="#17251F"/>
-          <circle cx="-3" cy="-2.2" r="1.1" fill="#D6C99A"/>
-          <circle cx="3" cy="-2.2" r="1.1" fill="#D6C99A"/>
+          <rect x="-12" y="-11" width="24" height="22" rx="6" fill="#4A6575" stroke="#0D1418" stroke-width="1.4"/>
+          <rect x="-7.5" y="-5" width="15" height="5.5" rx="2.5" fill="#0D1418"/>
+          <circle cx="-3" cy="-2.2" r="1.1" fill="#62B6CB"/>
+          <circle cx="3" cy="-2.2" r="1.1" fill="#62B6CB"/>
         </g>
       </g>
 
       <!-- Lane 3: BOT BOLT -->
       <g transform="translate(276, 66)">
-        <rect x="-12" y="-11" width="24" height="22" rx="6" fill="#526B55" stroke="#17251F" stroke-width="1.4"/>
-        <rect x="-7.5" y="-5" width="15" height="5.5" rx="2.5" fill="#17251F"/>
-        <circle cx="-3" cy="-2.2" r="1.1" fill="#D6C99A"/>
-        <circle cx="3" cy="-2.2" r="1.1" fill="#D6C99A"/>
+        <rect x="-12" y="-11" width="24" height="22" rx="6" fill="#3E5B6C" stroke="#0D1418" stroke-width="1.4"/>
+        <rect x="-7.5" y="-5" width="15" height="5.5" rx="2.5" fill="#0D1418"/>
+        <circle cx="-3" cy="-2.2" r="1.1" fill="#62B6CB"/>
+        <circle cx="3" cy="-2.2" r="1.1" fill="#62B6CB"/>
       </g>
 
       <!-- Lane 4: BOT CLEO -->
       <g transform="translate(390, 78)">
-        <rect x="-12" y="-11" width="24" height="22" rx="6" fill="#465C4A" stroke="#17251F" stroke-width="1.4"/>
-        <rect x="-7.5" y="-5" width="15" height="5.5" rx="2.5" fill="#17251F"/>
-        <circle cx="-3" cy="-2.2" r="1.1" fill="#A6A078"/>
-        <circle cx="3" cy="-2.2" r="1.1" fill="#A6A078"/>
+        <rect x="-12" y="-11" width="24" height="22" rx="6" fill="#304856" stroke="#0D1418" stroke-width="1.4"/>
+        <rect x="-7.5" y="-5" width="15" height="5.5" rx="2.5" fill="#0D1418"/>
+        <circle cx="-3" cy="-2.2" r="1.1" fill="#7FA0B2"/>
+        <circle cx="3" cy="-2.2" r="1.1" fill="#7FA0B2"/>
       </g>
 
       <!-- Lane 5: BOT DASH -->
       <g transform="translate(504, 90)">
-        <rect x="-12" y="-11" width="24" height="22" rx="6" fill="#3B4F40" stroke="#17251F" stroke-width="1.4"/>
-        <rect x="-7.5" y="-5" width="15" height="5.5" rx="2.5" fill="#17251F"/>
-        <circle cx="-3" cy="-2.2" r="1.1" fill="#A6A078"/>
-        <circle cx="3" cy="-2.2" r="1.1" fill="#A6A078"/>
+        <rect x="-12" y="-11" width="24" height="22" rx="6" fill="#283E4B" stroke="#0D1418" stroke-width="1.4"/>
+        <rect x="-7.5" y="-5" width="15" height="5.5" rx="2.5" fill="#0D1418"/>
+        <circle cx="-3" cy="-2.2" r="1.1" fill="#7FA0B2"/>
+        <circle cx="3" cy="-2.2" r="1.1" fill="#7FA0B2"/>
       </g>
 
       <!-- Lane labels -->
       <g font-family="ui-monospace, Consolas, monospace" font-size="9.5" font-weight="700" text-anchor="middle">
-        <text x="48" y="145" fill="#D6C99A">YOU</text>
-        <text x="162" y="145" fill="#A6A078">ADA</text>
-        <text x="276" y="145" fill="#A6A078">BOLT</text>
-        <text x="390" y="145" fill="#A6A078">CLEO</text>
-        <text x="504" y="145" fill="#A6A078">DASH</text>
+        <text x="48" y="145" fill="#62B6CB">YOU</text>
+        <text x="162" y="145" fill="#7FA0B2">ADA</text>
+        <text x="276" y="145" fill="#7FA0B2">BOLT</text>
+        <text x="390" y="145" fill="#7FA0B2">CLEO</text>
+        <text x="504" y="145" fill="#7FA0B2">DASH</text>
       </g>
     </g>
   </g>

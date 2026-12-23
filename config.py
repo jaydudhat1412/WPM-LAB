@@ -2,9 +2,22 @@
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
-DB_PATH = Path(os.environ.get("DB_PATH", str(BASE_DIR / "wpm_lab.db")))
+
+# Load local .env if present (ignored in Git; Render uses dashboard env vars)
+load_dotenv(BASE_DIR / ".env")
+
+# MySQL settings: use MYSQL_URL (or DATABASE_URL) OR the individual MYSQL_* values
+MYSQL_URL = (os.environ.get("MYSQL_URL") or os.environ.get("DATABASE_URL") or "").strip()
+MYSQL_HOST = os.environ.get("MYSQL_HOST", "localhost").strip()
+MYSQL_PORT = int(os.environ.get("MYSQL_PORT", "3306"))
+MYSQL_USER = os.environ.get("MYSQL_USER", "root").strip()
+MYSQL_PASSWORD = os.environ.get("MYSQL_PASSWORD", "")
+MYSQL_DATABASE = os.environ.get("MYSQL_DATABASE", "wpm_lab").strip()
+MYSQL_SSL = os.environ.get("MYSQL_SSL", "").strip().lower() in ("1", "true", "yes", "required")
 
 MAX_PLAYERS = 5
 COUNTDOWN = 1.8              # seconds between "start" and GO

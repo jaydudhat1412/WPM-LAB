@@ -1,7 +1,7 @@
 /* Cliff climbing visualization, animated cartoon climbers, countdowns, and standings. */
 
-import { Sound } from './sound.js?v=11';
-import { el, ordinal } from './utils.js?v=11';
+import { Sound } from './sound.js?v=15';
+import { el, ordinal } from './utils.js?v=15';
 
 export function initials(name) {
   const s = String(name || '?').replace(/[^A-Za-z0-9]/g, '');
@@ -9,9 +9,9 @@ export function initials(name) {
 }
 
 export function climberAvatarSVG(isYou, isBot) {
-  const suit = isYou ? '#D6C99A' : 'var(--c, #65745A)';
-  const pack = isYou ? '#A6A078' : '#344B3A';
-  const visor = isBot ? '#F1EBDD' : '#17251F';
+  const suit = isYou ? '#62B6CB' : 'var(--c, #4A6575)';
+  const pack = isYou ? '#7FA0B2' : '#263B47';
+  const visor = isBot ? '#F1F5F7' : '#0D1418';
 
   return (
     `<svg class="climber-svg" viewBox="0 0 48 54" aria-hidden="true">` +
@@ -84,7 +84,7 @@ export function createCliff(container, players) {
 
     const climber = el('div', `climber${p.you ? ' you' : ''}${p.bot ? ' bot' : ''}`);
     if (!p.you) {
-      const botPalette = ['#65745A', '#7F9170', '#A6A078', '#526B55', '#8E8A64'];
+      const botPalette = ['#74C69D', '#9BB3C2', '#E2A87C', '#7F9BC4', '#A8B8C2'];
       climber.style.setProperty('--c', botPalette[i % botPalette.length]);
     }
     climber.innerHTML = climberAvatarSVG(!!p.you, !!p.bot);

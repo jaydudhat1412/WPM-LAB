@@ -1,7 +1,7 @@
 /* Home landing page live stats, rank milestones, and animated typing preview. */
 
-import { Days, loadHistory } from './storage.js?v=11';
-import { $ } from './utils.js?v=11';
+import { Days, loadHistory } from './storage.js?v=15';
+import { $ } from './utils.js?v=15';
 
 const DEMO_PHRASES = [
   'Steady rhythm matters more than rushing every line.',

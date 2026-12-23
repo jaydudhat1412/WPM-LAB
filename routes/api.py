@@ -1,62 +1,20 @@
-"""REST API routes for authentication (register/login/logout/me) and contact messages."""
+"""REST API routes for authentication (register/login/logout/me) and contact messages (MySQL)."""
 import hashlib
 import hmac
 import re
 import secrets
-import sqlite3
 import time
-from pathlib import Path
 
+import pymysql
 from fastapi import APIRouter, Header, Request
 from fastapi.responses import JSONResponse
 
-import config
+import db
 
 router = APIRouter(prefix="/api")
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 VALID_TOPICS = {"general", "bug", "feature", "feedback", "multiplayer"}
-
-
-def _get_conn() -> sqlite3.Connection:
-    db_path = Path(config.DB_PATH)
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(db_path))
-    conn.row_factory = sqlite3.Row
-    return conn
-
-
-def init_db() -> None:
-    """Create SQLite tables if they do not exist."""
-    with _get_conn() as conn:
-        conn.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                email TEXT NOT NULL UNIQUE,
-                pw_salt TEXT NOT NULL,
-                pw_hash TEXT NOT NULL,
-                created_at INTEGER NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS sessions (
-                token_hash TEXT PRIMARY KEY,
-                user_id INTEGER NOT NULL,
-                created_at INTEGER NOT NULL,
-                FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-            );
-
-            CREATE TABLE IF NOT EXISTS contact_messages (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                email TEXT NOT NULL,
-                topic TEXT NOT NULL,
-                message TEXT NOT NULL,
-                created_at INTEGER NOT NULL
-            );
-            """
-        )
 
 
 def _hash_password(password: str, salt_hex: str | None = None) -> tuple[str, str]:
@@ -82,16 +40,16 @@ def _extract_bearer(authorization: str | None) -> str:
     return ""
 
 
-def _create_session(conn: sqlite3.Connection, user_id: int) -> str:
+def _create_session(cur, user_id: int) -> str:
     token = secrets.token_urlsafe(32)
-    conn.execute(
-        "INSERT INTO sessions (token_hash, user_id, created_at) VALUES (?, ?, ?)",
+    cur.execute(
+        "INSERT INTO sessions (token_hash, user_id, created_at) VALUES (%s, %s, %s)",
         (_hash_token(token), user_id, int(time.time())),
     )
     return token
 
 
-def _user_dict(row: sqlite3.Row) -> dict:
+def _user_dict(row: dict) -> dict:
     return {
         "id": row["id"],
         "name": row["name"],
@@ -100,7 +58,14 @@ def _user_dict(row: sqlite3.Row) -> dict:
     }
 
 
-init_db()
+def _db_error_response() -> JSONResponse:
+    return JSONResponse(
+        {
+            "ok": False,
+            "error": "MySQL database is not connected. Check your MYSQL_HOST / MYSQL_URL settings in .env.",
+        },
+        status_code=503,
+    )
 
 
 @router.post("/auth/register")
@@ -125,18 +90,23 @@ async def register(request: Request):
     salt_hex, pw_hash = _hash_password(password)
     now = int(time.time())
 
-    init_db()
-    with _get_conn() as conn:
-        existing = conn.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
-        if existing:
-            return JSONResponse({"ok": False, "error": "An account with this email already exists."}, status_code=409)
+    try:
+        db.init_db()
+        with db.db_cursor() as cur:
+            cur.execute("SELECT id FROM users WHERE email = %s", (email,))
+            if cur.fetchone():
+                return JSONResponse({"ok": False, "error": "An account with this email already exists."}, status_code=409)
 
-        cur = conn.execute(
-            "INSERT INTO users (name, email, pw_salt, pw_hash, created_at) VALUES (?, ?, ?, ?, ?)",
-            (name, email, salt_hex, pw_hash, now),
-        )
-        user_id = cur.lastrowid
-        token = _create_session(conn, user_id)
+            cur.execute(
+                "INSERT INTO users (name, email, pw_salt, pw_hash, created_at) VALUES (%s, %s, %s, %s, %s)",
+                (name, email, salt_hex, pw_hash, now),
+            )
+            user_id = cur.lastrowid
+            token = _create_session(cur, user_id)
+    except pymysql.err.IntegrityError:
+        return JSONResponse({"ok": False, "error": "An account with this email already exists."}, status_code=409)
+    except pymysql.MySQLError:
+        return _db_error_response()
 
     return JSONResponse(
         {
@@ -162,17 +132,21 @@ async def login(request: Request):
     if not email or not password:
         return JSONResponse({"ok": False, "error": "Email and password are required."}, status_code=400)
 
-    init_db()
-    with _get_conn() as conn:
-        row = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
-        if not row:
-            return JSONResponse({"ok": False, "error": "Incorrect email or password."}, status_code=401)
+    try:
+        db.init_db()
+        with db.db_cursor() as cur:
+            cur.execute("SELECT * FROM users WHERE email = %s", (email,))
+            row = cur.fetchone()
+            if not row:
+                return JSONResponse({"ok": False, "error": "Incorrect email or password."}, status_code=401)
 
-        _, expected_hash = _hash_password(password, row["pw_salt"])
-        if not hmac.compare_digest(expected_hash, row["pw_hash"]):
-            return JSONResponse({"ok": False, "error": "Incorrect email or password."}, status_code=401)
+            _, expected_hash = _hash_password(password, row["pw_salt"])
+            if not hmac.compare_digest(expected_hash, row["pw_hash"]):
+                return JSONResponse({"ok": False, "error": "Incorrect email or password."}, status_code=401)
 
-        token = _create_session(conn, row["id"])
+            token = _create_session(cur, row["id"])
+    except pymysql.MySQLError:
+        return _db_error_response()
 
     return JSONResponse({"ok": True, "token": token, "user": _user_dict(row)})
 
@@ -184,17 +158,21 @@ async def auth_me(authorization: str | None = Header(default=None)):
     if not token:
         return JSONResponse({"ok": False, "error": "Not signed in."}, status_code=401)
 
-    init_db()
-    with _get_conn() as conn:
-        row = conn.execute(
-            """
-            SELECT u.id, u.name, u.email, u.created_at
-            FROM sessions s
-            JOIN users u ON u.id = s.user_id
-            WHERE s.token_hash = ?
-            """,
-            (_hash_token(token),),
-        ).fetchone()
+    try:
+        db.init_db()
+        with db.db_cursor() as cur:
+            cur.execute(
+                """
+                SELECT u.id, u.name, u.email, u.created_at
+                FROM sessions s
+                JOIN users u ON u.id = s.user_id
+                WHERE s.token_hash = %s
+                """,
+                (_hash_token(token),),
+            )
+            row = cur.fetchone()
+    except pymysql.MySQLError:
+        return _db_error_response()
 
     if not row:
         return JSONResponse({"ok": False, "error": "Session expired or invalid."}, status_code=401)
@@ -207,9 +185,12 @@ async def logout(authorization: str | None = Header(default=None)):
     """Invalidate the current session token."""
     token = _extract_bearer(authorization)
     if token:
-        init_db()
-        with _get_conn() as conn:
-            conn.execute("DELETE FROM sessions WHERE token_hash = ?", (_hash_token(token),))
+        try:
+            db.init_db()
+            with db.db_cursor() as cur:
+                cur.execute("DELETE FROM sessions WHERE token_hash = %s", (_hash_token(token),))
+        except pymysql.MySQLError:
+            return _db_error_response()
     return JSONResponse({"ok": True})
 
 
@@ -236,13 +217,16 @@ async def submit_contact(request: Request):
         return JSONResponse({"ok": False, "error": "Message must be at least 10 characters long."}, status_code=400)
 
     now = int(time.time())
-    init_db()
-    with _get_conn() as conn:
-        cur = conn.execute(
-            "INSERT INTO contact_messages (name, email, topic, message, created_at) VALUES (?, ?, ?, ?, ?)",
-            (name, email, topic, message, now),
-        )
-        msg_id = cur.lastrowid
+    try:
+        db.init_db()
+        with db.db_cursor() as cur:
+            cur.execute(
+                "INSERT INTO contact_messages (name, email, topic, message, created_at) VALUES (%s, %s, %s, %s, %s)",
+                (name, email, topic, message, now),
+            )
+            msg_id = cur.lastrowid
+    except pymysql.MySQLError:
+        return _db_error_response()
 
     return JSONResponse(
         {
