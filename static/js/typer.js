@@ -20,6 +20,8 @@ export function createTyper(cfg) {
     done: false,
     locked: false,
   };
+  let hintRevealed = false;
+  let hintHideTimer = null;
 
   /* ---------- Rendering & Highlighting ---------- */
   function render() {
@@ -83,14 +85,19 @@ export function createTyper(cfg) {
     autoScroll(y);
   }
 
+  function hideHint() {
+    if (!hintEl || hintRevealed) return;
+    hintRevealed = true;
+    hintEl.style.opacity = '0';
+    clearTimeout(hintHideTimer);
+    hintHideTimer = setTimeout(() => {
+      if (hintRevealed) hintEl.style.display = 'none';
+    }, 160);
+  }
+
   function begin() {
     t.started = true;
-    if (hintEl) {
-      hintEl.style.opacity = '0';
-      setTimeout(() => {
-        if (t.started) hintEl.style.display = 'none';
-      }, 160);
-    }
+    hideHint();
     if (cfg.onStart) cfg.onStart();
   }
 
@@ -261,8 +268,8 @@ export function createTyper(cfg) {
     });
     cfg.card.addEventListener('click', () => {
       input.focus();
-      if (cfg.startOnClick && !t.started && !t.done && !t.locked) {
-        begin();
+      if (cfg.revealOnClick && !t.done && !t.locked) {
+        hideHint();
       }
     });
   }
@@ -284,6 +291,8 @@ export function createTyper(cfg) {
     recolor('');
 
     if (hintEl) {
+      clearTimeout(hintHideTimer);
+      hintRevealed = false;
       hintEl.style.display = 'flex';
       hintEl.style.opacity = '1';
     }

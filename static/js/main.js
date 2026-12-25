@@ -1,15 +1,15 @@
 /* Application bootstrap: multi-page navigation, theme & sound toggles, auth, contact, and keyboard focus. */
 
-import { initAuthView } from './auth.js?v=15';
-import { initBotRace } from './botRace.js?v=15';
-import { initContactView } from './contact.js?v=15';
-import { initHistoryView } from './historyView.js?v=15';
-import { initHomeView } from './home.js?v=15';
-import { initOnlineRace } from './onlineRace.js?v=15';
-import { initPractice } from './practice.js?v=15';
-import { Sound } from './sound.js?v=15';
-import { Settings } from './storage.js?v=15';
-import { $, toast } from './utils.js?v=15';
+import { initAuthView } from './auth.js?v=16';
+import { initBotRace } from './botRace.js?v=16';
+import { initContactView } from './contact.js?v=16';
+import { initHistoryView } from './historyView.js?v=16';
+import { initHomeView } from './home.js?v=16';
+import { initOnlineRace } from './onlineRace.js?v=16';
+import { initPractice } from './practice.js?v=16';
+import { Sound } from './sound.js?v=16';
+import { Settings } from './storage.js?v=16';
+import { $, toast } from './utils.js?v=16';
 
 const views = {
   home: $('view-home'),

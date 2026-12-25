@@ -1,8 +1,8 @@
 /* Login / Register view and navbar account session manager. */
 
-import { apiFetch } from './api.js?v=15';
-import { Days, loadHistory, Settings } from './storage.js?v=15';
-import { $, lsGet, lsSet, toast } from './utils.js?v=15';
+import { apiFetch } from './api.js?v=16';
+import { Days, loadHistory, Settings } from './storage.js?v=16';
+import { $, lsGet, lsSet, toast } from './utils.js?v=16';
 
 const TOKEN_KEY = 'tp_auth_token_v1';
 const USER_KEY = 'tp_auth_user_v1';

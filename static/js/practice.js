@@ -1,11 +1,11 @@
 /* Practice mode (timed typing test) and results view. */
 
-import { buildLineChartSVG } from './charts.js?v=15';
-import { Sound } from './sound.js?v=15';
-import { addonCode, Days, PB, saveHistoryEntry, Settings } from './storage.js?v=15';
-import { createTyper } from './typer.js?v=15';
-import { $, addonNames, capitalize, el, formatClock, setActivePill, srSay, toast } from './utils.js?v=15';
-import { buildText } from './words.js?v=15';
+import { buildLineChartSVG } from './charts.js?v=16';
+import { Sound } from './sound.js?v=16';
+import { addonCode, Days, PB, saveHistoryEntry, Settings } from './storage.js?v=16';
+import { createTyper } from './typer.js?v=16';
+import { $, addonNames, capitalize, el, formatClock, setActivePill, srSay, toast } from './utils.js?v=16';
+import { buildText } from './words.js?v=16';
 
 export function initPractice({ showView }) {
   const P = {
@@ -43,7 +43,7 @@ export function initPractice({ showView }) {
     caret: $('caret'),
     card: $('typing-card'),
     hint: $('start-hint'),
-    startOnClick: true,
+    revealOnClick: true,
     onStart: () => practiceBegin(),
     onKey: (ok) => Sound.key(ok),
     onInput: (len) => {
