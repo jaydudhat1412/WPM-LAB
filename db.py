@@ -1,132 +1,112 @@
-"""MySQL database connection pool helper and schema initialization."""
-import ssl
+"""SQLite database helper and schema initialization."""
+import sqlite3
 from contextlib import contextmanager
-from urllib.parse import parse_qs, unquote, urlparse
-
-import pymysql
-from pymysql.cursors import DictCursor
+from pathlib import Path
 
 import config
 
-_schema_ready = False
+SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    pw_salt TEXT NOT NULL,
+    pw_hash TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
 
-SCHEMA_STATEMENTS = (
-    """
-    CREATE TABLE IF NOT EXISTS users (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-        name VARCHAR(32) NOT NULL,
-        email VARCHAR(120) NOT NULL UNIQUE,
-        pw_salt CHAR(32) NOT NULL,
-        pw_hash CHAR(128) NOT NULL,
-        created_at BIGINT UNSIGNED NOT NULL
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-    """,
-    """
-    CREATE TABLE IF NOT EXISTS sessions (
-        token_hash CHAR(64) NOT NULL PRIMARY KEY,
-        user_id BIGINT UNSIGNED NOT NULL,
-        created_at BIGINT UNSIGNED NOT NULL,
-        INDEX idx_sessions_user_id (user_id),
-        CONSTRAINT fk_sessions_user
-            FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-    """,
-    """
-    CREATE TABLE IF NOT EXISTS contact_messages (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-        name VARCHAR(80) NOT NULL,
-        email VARCHAR(120) NOT NULL,
-        topic VARCHAR(32) NOT NULL,
-        message TEXT NOT NULL,
-        created_at BIGINT UNSIGNED NOT NULL
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-    """,
-)
+CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
 
+CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions (user_id);
 
-def _truthy_ssl(value: str) -> bool:
-    return value.strip().lower() in ("1", "true", "yes", "require", "required", "verify_ca", "verify_identity")
+CREATE TABLE IF NOT EXISTS typing_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    mode TEXT NOT NULL,
+    duration INTEGER NOT NULL DEFAULT 0,
+    difficulty TEXT NOT NULL DEFAULT 'medium',
+    addons TEXT NOT NULL DEFAULT '',
+    wpm INTEGER NOT NULL DEFAULT 0,
+    raw_wpm INTEGER NOT NULL DEFAULT 0,
+    accuracy INTEGER NOT NULL DEFAULT 100,
+    mistakes INTEGER NOT NULL DEFAULT 0,
+    consistency INTEGER NULL,
+    elapsed_seconds INTEGER NOT NULL DEFAULT 0,
+    place INTEGER NULL,
+    players INTEGER NULL,
+    samples_json TEXT NULL,
+    created_at INTEGER NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
 
+CREATE INDEX IF NOT EXISTS idx_typing_history_user_date ON typing_history (user_id, created_at);
 
-def get_mysql_config() -> dict:
-    """Build PyMySQL connect() keyword arguments from MYSQL_URL or MYSQL_* env vars."""
-    if config.MYSQL_URL:
-        parsed = urlparse(config.MYSQL_URL)
-        if parsed.scheme not in ("mysql", "mysql+pymysql"):
-            raise ValueError(f"Unsupported database URL scheme: {parsed.scheme!r} (expected mysql://)")
-        query = parse_qs(parsed.query)
-        ssl_mode = (
-            query.get("ssl-mode", [""])[0]
-            or query.get("ssl_mode", [""])[0]
-            or query.get("ssl", [""])[0]
-        )
-        use_ssl = config.MYSQL_SSL or _truthy_ssl(ssl_mode)
-        params = {
-            "host": parsed.hostname or "localhost",
-            "port": parsed.port or 3306,
-            "user": unquote(parsed.username or "root"),
-            "password": unquote(parsed.password or ""),
-            "database": parsed.path.lstrip("/") or "wpm_lab",
-        }
-    else:
-        use_ssl = config.MYSQL_SSL
-        params = {
-            "host": config.MYSQL_HOST,
-            "port": config.MYSQL_PORT,
-            "user": config.MYSQL_USER,
-            "password": config.MYSQL_PASSWORD,
-            "database": config.MYSQL_DATABASE,
-        }
+CREATE TABLE IF NOT EXISTS daily_progress (
+    user_id INTEGER NOT NULL,
+    day_key TEXT NOT NULL,
+    seconds INTEGER NOT NULL DEFAULT 0,
+    tests_count INTEGER NOT NULL DEFAULT 0,
+    goal_met INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, day_key),
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
 
-    params.update(
-        {
-            "charset": "utf8mb4",
-            "cursorclass": DictCursor,
-            "autocommit": False,
-            "connect_timeout": 5,
-            "read_timeout": 10,
-            "write_timeout": 10,
-        }
-    )
+CREATE TABLE IF NOT EXISTS personal_bests (
+    user_id INTEGER NOT NULL,
+    pb_key TEXT NOT NULL,
+    wpm INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, pb_key),
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
 
-    if use_ssl:
-        params["ssl"] = ssl.create_default_context()
-
-    return params
+CREATE TABLE IF NOT EXISTS contact_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    topic TEXT NOT NULL,
+    message TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+"""
 
 
-def get_conn() -> pymysql.connections.Connection:
-    """Open a new MySQL connection using the configured settings."""
-    return pymysql.connect(**get_mysql_config())
+def _dict_factory(cursor: sqlite3.Cursor, row: tuple) -> dict:
+    return {col[0]: row[idx] for idx, col in enumerate(cursor.description)}
+
+
+def get_conn() -> sqlite3.Connection:
+    """Open a SQLite connection to config.DB_PATH with dict rows and foreign keys enabled."""
+    db_path = Path(config.DB_PATH)
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(db_path), timeout=10)
+    conn.row_factory = _dict_factory
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
 
 
 @contextmanager
 def db_cursor():
-    """Yield a DictCursor inside a transaction, committing on success and rolling back on error."""
+    """Yield a dict-returning SQLite cursor inside a transaction."""
     conn = get_conn()
+    cur = conn.cursor()
     try:
-        with conn.cursor() as cur:
-            yield cur
+        yield cur
         conn.commit()
     except Exception:
         conn.rollback()
         raise
     finally:
+        cur.close()
         conn.close()
 
 
-def init_db(force: bool = False) -> None:
-    """Create the MySQL tables if they do not already exist."""
-    global _schema_ready
-    if _schema_ready and not force:
-        return
-    with db_cursor() as cur:
-        for stmt in SCHEMA_STATEMENTS:
-            cur.execute(stmt)
-    _schema_ready = True
-
-
-def reset_schema_cache() -> None:
-    """Reset the cached schema-initialized flag (useful in tests)."""
-    global _schema_ready
-    _schema_ready = False
+def init_db() -> None:
+    """Create the SQLite database file and tables if they do not already exist."""
+    with get_conn() as conn:
+        conn.executescript(SCHEMA_SQL)

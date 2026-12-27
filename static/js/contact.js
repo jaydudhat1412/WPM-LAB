@@ -1,7 +1,7 @@
 /* Contact Us page form validation, API submission, and offline fallback. */
 
-import { apiFetch } from './api.js?v=16';
-import { $, lsGet, lsSet, toast } from './utils.js?v=16';
+import { apiFetch } from './api.js?v=18';
+import { $, lsGet, lsSet, toast } from './utils.js?v=18';
 
 const OUTBOX_KEY = 'tp_contact_outbox_v1';
 

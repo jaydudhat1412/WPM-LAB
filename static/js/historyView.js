@@ -1,10 +1,24 @@
 /* History view rendering and reset controls. */
 
-import { buildLineChartSVG } from './charts.js?v=16';
-import { clearHistory, loadHistory } from './storage.js?v=16';
-import { $, addonNames, capitalize, esc, ordinal } from './utils.js?v=16';
+import { buildLineChartSVG } from './charts.js?v=18';
+import { clearHistory, getStorageMode, loadHistory } from './storage.js?v=18';
+import { $, addonNames, capitalize, esc, ordinal } from './utils.js?v=18';
 
-export function initHistoryView() {
+export function initHistoryView({ getUser } = {}) {
+  function updateStorageNote() {
+    const note = $('history-storage-note');
+    if (!note) return;
+    const mode = getStorageMode();
+    const user = getUser ? getUser() : null;
+    if (mode === 'guest' && user && user.expiresAt) {
+      const daysLeft = Math.max(1, Math.ceil((user.expiresAt - Date.now()) / (24 * 60 * 60 * 1000)));
+      note.textContent = `Guest mode · saved in this browser only (${daysLeft}d left before auto-delete)`;
+    } else if (mode === 'user') {
+      note.textContent = 'Saved to your SQLite account';
+    } else {
+      note.textContent = 'Sign in or continue as guest to save your history';
+    }
+  }
   function formatDate(ts) {
     try {
       return new Date(ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -21,6 +35,7 @@ export function initHistoryView() {
   }
 
   function render() {
+    updateStorageNote();
     const hist = loadHistory().filter((h) => h && typeof h === 'object');
     if (!hist.length) {
       $('history-empty').classList.remove('hidden');
@@ -53,7 +68,11 @@ export function initHistoryView() {
   }
 
   $('clear-history-btn').addEventListener('click', () => {
-    if (window.confirm('Clear all saved test history on this device? This cannot be undone.')) {
+    const isGuest = getStorageMode() === 'guest';
+    const msg = isGuest
+      ? 'Clear your guest test history stored in this browser? This cannot be undone.'
+      : 'Clear your saved test history from your account and this device? This cannot be undone.';
+    if (window.confirm(msg)) {
       clearHistory();
       render();
     }

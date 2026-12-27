@@ -1,15 +1,22 @@
 /* Application bootstrap: multi-page navigation, theme & sound toggles, auth, contact, and keyboard focus. */
 
-import { initAuthView } from './auth.js?v=16';
-import { initBotRace } from './botRace.js?v=16';
-import { initContactView } from './contact.js?v=16';
-import { initHistoryView } from './historyView.js?v=16';
-import { initHomeView } from './home.js?v=16';
-import { initOnlineRace } from './onlineRace.js?v=16';
-import { initPractice } from './practice.js?v=16';
-import { Sound } from './sound.js?v=16';
-import { Settings } from './storage.js?v=16';
-import { $, toast } from './utils.js?v=16';
+import { initAuthView } from './auth.js?v=18';
+import { initBotRace } from './botRace.js?v=18';
+import { initContactView } from './contact.js?v=18';
+import { initHistoryView } from './historyView.js?v=18';
+import { initHomeView } from './home.js?v=18';
+import { initOnlineRace } from './onlineRace.js?v=18';
+import { initPractice } from './practice.js?v=18';
+import { Sound } from './sound.js?v=18';
+import { Settings } from './storage.js?v=18';
+import { $, toast } from './utils.js?v=18';
+
+const PROTECTED_VIEWS = {
+  test: 'Practice',
+  race: 'Bot Race',
+  online: 'Online Multiplayer',
+  history: 'History',
+};
 
 const views = {
   home: $('view-home'),
@@ -28,8 +35,14 @@ const homeView = initHomeView();
 const practice = initPractice({ showView });
 const botRace = initBotRace();
 const onlineRace = initOnlineRace();
-const historyView = initHistoryView();
-const authView = initAuthView({ showView: goTo });
+const historyView = initHistoryView({ getUser: () => authView.getUser() });
+const authView = initAuthView({
+  showView: goTo,
+  onSessionChange: () => {
+    if (currentView === 'home') homeView.render();
+    if (currentView === 'history') historyView.render();
+  },
+});
 const contactView = initContactView({ getUser: () => authView.getUser() });
 
 /* ---------- View Navigation ---------- */
@@ -148,6 +161,14 @@ function showView(name) {
 
 function goTo(viewName) {
   if (!views[viewName]) return;
+  authView.checkExpiry();
+  if (PROTECTED_VIEWS[viewName] && !authView.isAuthenticated()) {
+    authView.requireFor(viewName, PROTECTED_VIEWS[viewName]);
+    closeMobileNav();
+    showView('login');
+    return;
+  }
+
   if (currentView === 'home') homeView.leave();
   if (currentView === 'test' || currentView === 'results') practice.leave();
   if (currentView === 'race') botRace.leave();

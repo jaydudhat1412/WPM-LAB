@@ -1,7 +1,7 @@
 """
 WPM LAB - application entry point.
 
-Serves the static frontend, API routes, and live multiplayer WebSocket (/ws).
+Serves the static frontend, API routes, SQLite database, and live multiplayer WebSocket (/ws).
 Run it with:   python main.py      then open http://localhost:8000
 """
 import os
@@ -13,11 +13,11 @@ BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
-import pymysql
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+import config
 import db
 from config import ALLOWED_ORIGINS, PORT, STATIC_DIR
 from race_manager import router as race_router
@@ -27,11 +27,8 @@ from routes.pages import router as pages_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    try:
-        db.init_db()
-        print("[MySQL] Connected and schema ready.")
-    except pymysql.MySQLError as exc:
-        print(f"[MySQL] Warning: database not ready ({exc}). Practice & online races still work.")
+    db.init_db()
+    print(f"[SQLite] Database ready at {config.DB_PATH}")
     yield
 
 
@@ -41,7 +38,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=list(ALLOWED_ORIGINS) if ALLOWED_ORIGINS else ["*"],
     allow_credentials=False,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
 )
 

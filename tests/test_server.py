@@ -1,9 +1,7 @@
-"""Smoke and integration tests for WPM LAB server, MySQL API layer, and static assets."""
+"""Smoke and integration tests for WPM LAB server, SQLite API layer, and static assets."""
 import sys
-from contextlib import contextmanager
 from pathlib import Path
 
-import pymysql
 from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -12,92 +10,9 @@ if str(ROOT) not in sys.path:
 
 from build_static import build_static, normalize_ws_url  # noqa: E402
 import config  # noqa: E402
-import db  # noqa: E402
 from main import app  # noqa: E402
 
 client = TestClient(app)
-
-
-class FakeMySQLStore:
-    """In-memory fake simulating PyMySQL DictCursor behavior for API unit tests."""
-
-    def __init__(self):
-        self.users = {}
-        self.sessions = {}
-        self.messages = []
-        self._user_seq = 0
-        self._msg_seq = 0
-
-    def cursor(self):
-        return FakeMySQLCursor(self)
-
-
-class FakeMySQLCursor:
-    def __init__(self, store: FakeMySQLStore):
-        self.store = store
-        self._row = None
-        self.lastrowid = None
-
-    def execute(self, sql: str, params=()):
-        assert "?" not in sql, f"Found SQLite placeholder '?' in MySQL query: {sql}"
-        norm = " ".join(sql.strip().split())
-        if norm.startswith("SELECT id FROM users WHERE email = %s"):
-            row = self.store.users.get(params[0])
-            self._row = {"id": row["id"]} if row else None
-        elif norm.startswith("INSERT INTO users"):
-            name, email, pw_salt, pw_hash, created_at = params
-            if email in self.store.users:
-                raise pymysql.err.IntegrityError(1062, "Duplicate entry")
-            self.store._user_seq += 1
-            self.lastrowid = self.store._user_seq
-            self.store.users[email] = {
-                "id": self.lastrowid,
-                "name": name,
-                "email": email,
-                "pw_salt": pw_salt,
-                "pw_hash": pw_hash,
-                "created_at": created_at,
-            }
-            self._row = None
-        elif norm.startswith("SELECT * FROM users WHERE email = %s"):
-            row = self.store.users.get(params[0])
-            self._row = dict(row) if row else None
-        elif norm.startswith("INSERT INTO sessions"):
-            token_hash, user_id, created_at = params
-            self.store.sessions[token_hash] = {"user_id": user_id, "created_at": created_at}
-            self._row = None
-        elif "FROM sessions s JOIN users u" in norm:
-            sess = self.store.sessions.get(params[0])
-            if not sess:
-                self._row = None
-            else:
-                user = next((u for u in self.store.users.values() if u["id"] == sess["user_id"]), None)
-                self._row = (
-                    {k: user[k] for k in ("id", "name", "email", "created_at")} if user else None
-                )
-        elif norm.startswith("DELETE FROM sessions WHERE token_hash = %s"):
-            self.store.sessions.pop(params[0], None)
-            self._row = None
-        elif norm.startswith("INSERT INTO contact_messages"):
-            name, email, topic, message, created_at = params
-            self.store._msg_seq += 1
-            self.lastrowid = self.store._msg_seq
-            self.store.messages.append(
-                {
-                    "id": self.lastrowid,
-                    "name": name,
-                    "email": email,
-                    "topic": topic,
-                    "message": message,
-                    "created_at": created_at,
-                }
-            )
-            self._row = None
-        else:
-            raise AssertionError(f"Unhandled SQL query in FakeMySQLCursor: {norm}")
-
-    def fetchone(self):
-        return self._row
 
 
 def test_index_serves_html_with_server_flag():
@@ -160,38 +75,8 @@ def test_static_assets_are_served():
         assert resp.status_code == 200, f"Expected 200 for {path}, got {resp.status_code}"
 
 
-def test_mysql_config_parsing(monkeypatch):
-    monkeypatch.setattr(config, "MYSQL_URL", "mysql://wpmuser:p%40ssword@db.example.com:3307/wpmdb?ssl-mode=REQUIRED")
-    monkeypatch.setattr(config, "MYSQL_SSL", False)
-    cfg = db.get_mysql_config()
-    assert cfg["host"] == "db.example.com"
-    assert cfg["port"] == 3307
-    assert cfg["user"] == "wpmuser"
-    assert cfg["password"] == "p@ssword"
-    assert cfg["database"] == "wpmdb"
-    assert "ssl" in cfg
-
-    monkeypatch.setattr(config, "MYSQL_URL", "")
-    monkeypatch.setattr(config, "MYSQL_HOST", "127.0.0.1")
-    monkeypatch.setattr(config, "MYSQL_PORT", 3306)
-    monkeypatch.setattr(config, "MYSQL_USER", "root")
-    monkeypatch.setattr(config, "MYSQL_PASSWORD", "secret")
-    monkeypatch.setattr(config, "MYSQL_DATABASE", "wpm_lab")
-    cfg_local = db.get_mysql_config()
-    assert cfg_local["host"] == "127.0.0.1"
-    assert cfg_local["database"] == "wpm_lab"
-    assert "ssl" not in cfg_local
-
-
-def test_auth_and_contact_api(monkeypatch):
-    store = FakeMySQLStore()
-
-    @contextmanager
-    def fake_cursor():
-        yield store.cursor()
-
-    monkeypatch.setattr(db, "init_db", lambda force=False: None)
-    monkeypatch.setattr(db, "db_cursor", fake_cursor)
+def test_auth_user_data_and_contact_api(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "test_wpm.db")
 
     # Register new account
     reg = client.post(
@@ -225,6 +110,82 @@ def test_auth_and_contact_api(monkeypatch):
     assert good.status_code == 200
     assert good.json()["ok"] is True
 
+    # Unauthenticated user-data routes rejected
+    assert client.get("/api/user/data").status_code == 401
+    assert client.post("/api/user/history", json={"entry": {"mode": "practice", "wpm": 50}}).status_code == 401
+    assert client.delete("/api/user/history").status_code == 401
+
+    # Save & load SQLite history, daily progress, and PB
+    save_resp = client.post(
+        "/api/user/history",
+        headers={"Authorization": f"Bearer {token}"},
+        json={
+            "entry": {
+                "date": 1766643600000,
+                "mode": "practice",
+                "duration": 60,
+                "difficulty": "medium",
+                "addons": "",
+                "wpm": 64,
+                "rawWpm": 68,
+                "accuracy": 96,
+                "mistakes": 2,
+                "consistency": 84,
+                "elapsedSeconds": 60,
+                "samples": [58, 62, 66],
+            },
+            "dayKey": "2026-12-27",
+            "day": {"s": 60, "t": 1, "m": 0},
+            "pbKey": "60|medium|plain",
+            "pbWpm": 64,
+        },
+    )
+    assert save_resp.status_code == 201
+
+    # Upsert daily progress & PB with higher values
+    save_resp2 = client.post(
+        "/api/user/history",
+        headers={"Authorization": f"Bearer {token}"},
+        json={
+            "entry": {
+                "date": 1766643900000,
+                "mode": "practice",
+                "duration": 60,
+                "difficulty": "medium",
+                "addons": "",
+                "wpm": 72,
+                "rawWpm": 75,
+                "accuracy": 97,
+                "mistakes": 1,
+                "consistency": 88,
+                "elapsedSeconds": 60,
+                "samples": [66, 70, 76],
+            },
+            "dayKey": "2026-12-27",
+            "day": {"s": 120, "t": 2, "m": 0},
+            "pbKey": "60|medium|plain",
+            "pbWpm": 72,
+        },
+    )
+    assert save_resp2.status_code == 201
+
+    data_resp = client.get("/api/user/data", headers={"Authorization": f"Bearer {token}"})
+    assert data_resp.status_code == 200
+    payload = data_resp.json()
+    assert payload["ok"] is True
+    assert len(payload["history"]) == 2
+    assert payload["history"][-1]["wpm"] == 72
+    assert payload["days"]["2026-12-27"]["s"] == 120
+    assert payload["days"]["2026-12-27"]["t"] == 2
+    assert payload["pbs"]["60|medium|plain"] == 72
+
+    # Clear user history
+    del_resp = client.delete("/api/user/history", headers={"Authorization": f"Bearer {token}"})
+    assert del_resp.status_code == 200
+    after_del = client.get("/api/user/data", headers={"Authorization": f"Bearer {token}"}).json()
+    assert after_del["history"] == []
+    assert after_del["pbs"]["60|medium|plain"] == 72
+
     # Logout invalidates token
     out = client.post("/api/auth/logout", headers={"Authorization": f"Bearer {token}"})
     assert out.status_code == 200
@@ -243,20 +204,6 @@ def test_auth_and_contact_api(monkeypatch):
     )
     assert ok_msg.status_code == 201
     assert ok_msg.json()["ok"] is True
-    assert len(store.messages) == 1
-
-
-def test_mysql_unavailable_returns_503(monkeypatch):
-    def fail_init(force=False):
-        raise pymysql.err.OperationalError(2003, "Can't connect to MySQL server")
-
-    monkeypatch.setattr(db, "init_db", fail_init)
-    resp = client.post(
-        "/api/contact",
-        json={"name": "Jay", "email": "jay@example.com", "topic": "general", "message": "Testing DB down fallback message"},
-    )
-    assert resp.status_code == 503
-    assert resp.json()["ok"] is False
 
 
 def test_websocket_private_room_create_and_join():

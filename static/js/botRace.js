@@ -1,11 +1,11 @@
 /* Bot race mode: race against 4 AI players on the same shared word passage. */
 
-import { clearTimers, createCliff, renderStandings, runCountdown } from './cliff.js?v=16';
-import { Sound } from './sound.js?v=16';
-import { Days, recentAverageWpm, saveHistoryEntry } from './storage.js?v=16';
-import { createTyper } from './typer.js?v=16';
-import { $, el, ordinal, setActivePill, srSay, toast } from './utils.js?v=16';
-import { buildText } from './words.js?v=16';
+import { clearTimers, createCliff, renderStandings, runCountdown } from './cliff.js?v=18';
+import { Sound } from './sound.js?v=18';
+import { Days, recentAverageWpm, saveHistoryEntry } from './storage.js?v=18';
+import { createTyper } from './typer.js?v=18';
+import { $, el, ordinal, setActivePill, srSay, toast } from './utils.js?v=18';
+import { buildText } from './words.js?v=18';
 
 const BOT_NAMES = ['Ada', 'Bolt', 'Cleo', 'Dash', 'Echo', 'Finn', 'Gigi', 'Hugo', 'Iris', 'Jax', 'Kai', 'Luna'];
 const SPEED = { relaxed: 0.68, even: 0.88, fierce: 1.08 };

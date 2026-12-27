@@ -14,7 +14,7 @@ services:
           name: wpm-lab-api
           envVarKey: RENDER_EXTERNAL_URL
 
-  # Python FastAPI backend for live multiplayer WebSockets (/ws) and /health
+  # Python FastAPI backend for live multiplayer WebSockets (/ws), API, and SQLite
   - type: web
     name: wpm-lab-api
     runtime: python
@@ -25,5 +25,3 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.0
-      - key: MYSQL_URL
-        sync: false

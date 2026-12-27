@@ -1935,6 +1935,66 @@ table.history-table tbody tr:hover { background: rgba(74, 101, 117, 0.2); }
 .app-alert-error { border: 1px solid var(--bad); background: rgba(238, 108, 116, 0.12); color: var(--cream); }
 .app-alert-success { border: 1px solid var(--good); background: rgba(116, 198, 157, 0.14); color: var(--cream); }
 
+/* ---------- Auth Gate Banner & Guest Option ---------- */
+.auth-gate-banner {
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(98, 182, 203, 0.48);
+  background: rgba(98, 182, 203, 0.11);
+  color: var(--cream);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.auth-or-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.auth-or-divider::before,
+.auth-or-divider::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--border);
+}
+
+.btn-guest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 2px;
+  border: 1px dashed rgba(159, 179, 190, 0.55);
+  background: rgba(13, 20, 24, 0.55);
+  color: var(--cream);
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+}
+
+.btn-guest:hover {
+  border-style: solid;
+  border-color: var(--good);
+  background: rgba(116, 198, 157, 0.12);
+  color: var(--cream);
+}
+
+.nav-auth-btn.guest-mode .nav-auth-dot {
+  background: linear-gradient(135deg, #98D7B6 0%, #74C69D 100%);
+  color: var(--pine);
+}
+
 /* ---------- Footer ---------- */
 .site-footer {
   background: linear-gradient(180deg, #111A20 0%, #0D1418 100%);
